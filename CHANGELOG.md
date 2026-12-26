@@ -4,6 +4,12 @@ Todas as mudanças notaveis deste marketplace serao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/); versionamento
 segue [Semantic Versioning](https://semver.org/).
 
+## [1.18.24] - 2026-12-26
+
+Adicionado:
+
+- `dataframeit` (plugin 1.3.6): `references/modelos-parametros.md` diz qual `prompt_cache_options` passar na OpenAI e no Azure, com e sem busca web, por modelo e por versao do dataframeit, e manda perguntar o modelo em vez de deduzi-lo do nome do deployment. O `SKILL.md` e o `references/runs-longos.md` apontam para a secao.
+
 ## [1.18.22] - 2026-11-16
 
 Corrigido:

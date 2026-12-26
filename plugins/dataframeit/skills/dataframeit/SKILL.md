@@ -107,6 +107,8 @@ resultado = dataframeit(
 )
 ```
 
+- No Azure com GPT-5.6 em diante, passe também `prompt_cache_options`, para não pagar a gravação do texto da linha no cache. O valor depende do modelo e da busca web, e modelo anterior responde 400: ver `references/modelos-parametros.md §Cache de prompt`.
+
 **Registrar sempre** (em pesquisa empírica): `provider`, `model`, `temperature`, `seed`, `top_p` (se alterado) e data. Sem isso, o pipeline não é reprodutível mesmo com o código disponível, porque modelos mudam em silêncio.
 
 ### 4. Busca web (opcional)
@@ -256,7 +258,7 @@ Cada reference é independente. Leia apenas quando a tarefa pedir.
 | **`references/busca-web.md`** | Tavily e Exa, `search_per_field`, `search_groups`, `max_search_calls`, custos, rate limit da busca |
 | **`references/runs-longos.md`** | `parallel_requests`, `rate_limit_delay`, perfis, custo por provedor, resume, `batch_size`/`checkpoint_path`, truncamento de saída, trace |
 | **`references/exemplos.md`** | 3 workflows completos (classificação de sentimento, extração com busca web e condicionais, pipeline de produção grande) |
-| **`references/modelos-parametros.md`** | Hiperparâmetros aceitos por família de modelo, com §Claude Code e §Codex completos |
+| **`references/modelos-parametros.md`** | Hiperparâmetros aceitos por família de modelo, cache de prompt na OpenAI e no Azure, e §Claude Code e §Codex completos |
 
 ## Integração com outras skills
 

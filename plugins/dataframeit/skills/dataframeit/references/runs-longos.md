@@ -100,7 +100,7 @@ custo = (total_input * preco_entrada + total_output * preco_saida) / 1_000_000
 print(f"Custo estimado: ${custo:.4f}")
 ```
 
-Em modelos de raciocínio, os tokens de raciocínio são cobrados como saída e já estão em `total_output`. Tokens lidos de cache costumam custar menos que a entrada comum; a fórmula acima os cobra pelo preço cheio e superestima o custo quando `total_cache` é alto.
+Em modelos de raciocínio, os tokens de raciocínio são cobrados como saída e já estão em `total_output`. Tokens lidos de cache costumam custar menos que a entrada comum; a fórmula acima os cobra pelo preço cheio e superestima o custo quando `total_cache` é alto. Na OpenAI e no Azure, do GPT-5.6 em diante, gravar no cache custa mais que a entrada comum, e nenhuma coluna mostra essa parcela: ver `modelos-parametros.md §Cache de prompt`.
 
 **Estimativa prévia**: o melhor caminho é rodar uma amostra (`df.sample(30)`) e escalar pelo tamanho do dataset. Sem amostra, `len(df) × ~500 tokens/linha × preço` é uma aproximação conservadora. Para datasets com mais de 1000 linhas, mostre a estimativa ao usuário e peça confirmação.
 
