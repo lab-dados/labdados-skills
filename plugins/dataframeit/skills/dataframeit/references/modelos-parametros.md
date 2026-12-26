@@ -304,6 +304,42 @@ O dataframeit documenta receitas para rodar em São Paulo via Vertex AI (`southa
 
 ---
 
+## Cache de prompt (OpenAI e Azure)
+
+Toda linha repete o schema e o trecho do prompt antes de `{texto}`. Ler essa parte fixa do cache custa no máximo um décimo da entrada. Na OpenAI e no Azure, do GPT-5.6 em diante, gravar custa 1,25 vez a entrada, e o modo padrão grava também o texto da linha, que nenhuma outra aproveita. A opção que controla isso é o `prompt_cache_options`, dentro de `model_kwargs`:
+
+| Onde o modelo roda | Sem busca web | Com `use_search=True` |
+|---|---|---|
+| OpenAI (`api.openai.com`), dataframeit posterior à 0.15.0 | Nada a passar | Nada a passar |
+| OpenAI (`api.openai.com`), GPT-5.6 em diante, dataframeit até a 0.15.0 | `{'mode': 'explicit'}` | Nada a passar |
+| Azure, GPT-5.6 em diante, pago por uso | `{'mode': 'explicit'}` | `{'mode': 'implicit'}` |
+| Azure, GPT-6 em diante, provisionado (PTU) | `{'mode': 'explicit'}` | `{'mode': 'implicit'}` |
+| Azure, GPT-5.6 provisionado (PTU) | Não passe | Não passe |
+| Azure, modelos anteriores ao GPT-5.6 | Não passe: erro 400 em toda linha | Não passe: erro 400 em toda linha |
+| Outros modelos do Foundry e outros providers | Não passe | Não passe |
+
+```python
+resultado = dataframeit(
+    df, Modelo, PROMPT,
+    provider='azure_openai',
+    model='gpt-6-luna',  # o ID do modelo que está no deployment
+    model_kwargs={
+        'azure_deployment': '<nome-do-deployment>',
+        'prompt_cache_options': {'mode': 'explicit'},  # com use_search=True, 'implicit'
+    },
+)
+```
+
+- **Não deduza o modelo do nome do deployment: pergunte ao usuário.** Sem a resposta, deixe a opção de fora; a extração funciona igual, só sai mais cara.
+- Ponha as instruções antes de `{texto}`, e `{texto}` no fim. O que vem depois dele não é reaproveitado.
+- A parte fixa só entra no cache se ela e o schema somarem 1.024 tokens ou mais.
+- **Versão** (`pip show dataframeit`): a marca que separa a parte fixa do texto só existe depois da 0.15.0. Até ela, `'explicit'` evita a cobrança da gravação, mas não guarda a parte fixa, e acrescentar a opção no meio de uma execução invalida o checkpoint.
+- Para conferir, rode umas 5 linhas com `parallel_requests=1`: numa versão posterior à 0.15.0, `_cached_input_tokens` deve ficar acima de zero da segunda linha em diante.
+
+Os preços vêm da documentação da OpenAI. Tabela completa em https://brunodcdo.com.br/dataframeit/guides/performance/#qual-opcao-de-cache-usar.
+
+---
+
 ## Registrar no protocolo (obrigatório)
 
 Para reprodutibilidade, registre no protocolo de pesquisa:
