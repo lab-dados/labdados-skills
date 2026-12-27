@@ -9,8 +9,8 @@ O script importa o raspe instalado, sem fazer pedido a portal nenhum, e sai com 
 
 - o raspe tem fonte que a skill nao deixa achar. Basta citar ``raspe.<fonte>()``; a tabela nova de uma
   familia ja citada (``senado_sessoes_x``, com ``raspe.senado_sessoes()`` na skill) passa, porque a
-  ``references/dados-abertos.md`` ensina a listar a familia no pacote;
-- a skill cita fonte, parametro de ``raspar()`` (na chamada ou na coluna de filtros das tabelas de comandos)
+  ``references/dados-abertos.md`` ensina a listar a familia no pacote. Sai so um aviso;
+- a skill cita fonte, parametro de ``raspar()`` (na chamada ou na ultima coluna das tabelas de comandos)
   ou coluna de ``text_column`` que nao existe no raspe;
 - uma reference nao e citada na ``SKILL.md``;
 - a ``references/<fonte>.md`` de uma fonte com schema de saida nao tem a tabela de colunas, ou a tem
@@ -40,26 +40,24 @@ FIM = "<!-- colunas-raspe:tabela:fim -->"
 TITULO_TEXT_COLUMN = "## Nomes de coluna em dataframeit"
 
 _CITADA = re.compile(r"\braspe\.(\w+)\(")
-_VARIAVEL = re.compile(r"^(\w+) = raspe\.(\w+)\([^()]*\)[ \t]*$", re.MULTILINE)
-_CHAMADA = re.compile(r"\braspe\.(\w+)\([^()]*\)\s*\.raspar\(")
+_VARIAVEL = re.compile(r"^(\w+) = raspe\.(\w+)[ \t]*$", re.MULTILINE)
+_CHAMADA = re.compile(r"\b(?:raspe\.)?(\w+)\s*\.raspar(\([^()]*\))")
 _TEXTO = re.compile(r"\"[^\"\n]*\"|'[^'\n]*'")
 _COMENTARIO = re.compile(r"#[^\n]*")
-_ANINHADO = re.compile(r"\([^()]*\)|\[[^\[\]]*\]|\{[^{}]*\}")
-_LINHA_DE_COMANDO = re.compile(r"^\| `raspe\.(\w+)\(\)` \|.*\|([^|]*)\|$", re.MULTILINE)
+_AGRUPADO = re.compile(r"(?<!\.raspar)\([^()]*\)|\[[^][()]*\]|\{[^{}()]*\}")
 _PARAMETRO = re.compile(r"[(,]\s*(\w+)\s*[=:]")
+# Linha de tabela cuja primeira celula e o comando e a ultima, os parametros: `nome` ou `nome: tipo = padrao`.
+_LINHA_DE_COMANDO = re.compile(r"^\| `raspe\.(\w+)\([^)]*\)` \|.*(?<!\\)\|((?:\\\||[^|\n])*)\|$", re.MULTILINE)
+_PARAMETRO_NA_TABELA = re.compile(r"`(\w+)(?::[^`]*)?`")
 
 
 @dataclass
 class Fonte:
-    """O que o raspe expoe de uma fonte; ``tabela`` vazia na fonte sem schema de saida."""
+    """O que o raspe expoe de uma fonte; sem ``colunas`` nem ``tabela`` na que nao tem schema de saida."""
 
     parametros: set[str]
+    colunas: list[str] = field(default_factory=list)
     tabela: list[str] = field(default_factory=list)
-
-    @property
-    def colunas(self) -> list[str]:
-        """Nomes das colunas (a primeira celula de cada linha, sem o cabecalho)."""
-        return [linha.split("|")[1].strip(" `") for linha in self.tabela[2:]]
 
 
 def _primeira_tabela(texto: str) -> list[str]:
@@ -85,7 +83,11 @@ def ler_raspe() -> tuple[dict[str, Fonte], set[str]]:
     tabelas = ler_tabelas(documentacao.gerar_documento_colunas())
     fabricas = documentacao.fabricas_por_raspador()
     fontes = {
-        nome: Fonte(set(classe.schema_entrada.model_fields), tabelas.get(nome, []))
+        nome: Fonte(
+            parametros=set(classe.schema_entrada.model_fields),
+            colunas=classe.schema_saida.colunas() if classe.schema_saida else [],
+            tabela=tabelas.get(nome, []),
+        )
         for classe in documentacao.descobrir_raspadores()
         for nome in fabricas.get(classe.__name__, [])
     }
@@ -95,19 +97,17 @@ def ler_raspe() -> tuple[dict[str, Fonte], set[str]]:
 def parametros_citados(texto: str) -> list[tuple[str, set[str]]]:
     """Fonte e parametros de cada ``raspe.<fonte>(...).raspar(...)`` e de cada linha das tabelas de comandos."""
     citados = [
-        (fonte, set(re.findall(r"`(\w+)`", filtros))) for fonte, filtros in _LINHA_DE_COMANDO.findall(texto)
+        (fonte, set(_PARAMETRO_NA_TABELA.findall(celula))) for fonte, celula in _LINHA_DE_COMANDO.findall(texto)
     ]
     texto = _COMENTARIO.sub("", _TEXTO.sub("0", texto))
-    for variavel, fonte in _VARIAVEL.findall(texto):
-        texto = re.sub(rf"\b{variavel}\.raspar\(", f"raspe.{fonte}().raspar(", texto)
-    for chamada in _CHAMADA.finditer(texto):
-        resto = texto[chamada.end() - 1 :]
-        # Tira os parenteses, colchetes e chaves de dentro para fora; o da chamada sai por ultimo.
-        while (abertura := _ANINHADO.search(resto)) and abertura.start() != 0:
-            resto = resto[: abertura.start()] + "0" + resto[abertura.end() :]
-        if abertura:
-            citados.append((chamada[1], set(_PARAMETRO.findall(abertura[0]))))
-    return citados
+    # Esvazia, de dentro para fora, o que esta entre parenteses, colchetes e chaves, menos os argumentos de raspar().
+    trocas = 1
+    while trocas:
+        texto, trocas = _AGRUPADO.subn("", texto)
+    variaveis = dict(_VARIAVEL.findall(texto))
+    return citados + [
+        (variaveis.get(quem, quem), set(_PARAMETRO.findall(argumentos))) for quem, argumentos in _CHAMADA.findall(texto)
+    ]
 
 
 def _se_acha(fonte: str, citadas: set[str]) -> bool:
@@ -121,7 +121,7 @@ def conferir_citacoes(fontes: dict[str, Fonte], publicos: set[str]) -> list[str]
     entrada = textos[Path("SKILL.md")]
     erros, citadas = [], set()
     for caminho, texto in sorted(textos.items()):
-        if caminho.name != "SKILL.md" and str(caminho.as_posix()) not in entrada:
+        if caminho.name != "SKILL.md" and caminho.as_posix() not in entrada:
             erros.append(f"{caminho}: a SKILL.md nao cita esta reference")
         nomes = set(_CITADA.findall(texto))
         citadas |= nomes
@@ -129,6 +129,9 @@ def conferir_citacoes(fontes: dict[str, Fonte], publicos: set[str]) -> list[str]
         for fonte, parametros in parametros_citados(texto):
             if fonte in fontes and (fora := sorted(parametros - fontes[fonte].parametros)):
                 erros.append(f"{caminho}: `raspe.{fonte}()` nao aceita {', '.join(fora)}")
+    for fonte in sorted(fontes.keys() - citadas):
+        if _se_acha(fonte, citadas):
+            print(f"aviso: a skill cita a familia de `raspe.{fonte}()`, mas nao a propria tabela")
     erros += [
         f"nada na skill leva a `raspe.{fonte}()`: cite-a na reference da area (veja a raspe-skill-sync.md da "
         "raspe-builder)"

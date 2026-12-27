@@ -79,7 +79,7 @@ the `description` must name every scraper. `colunas-raspe.yml` does the same for
 skill: `scripts/colunas_raspe.py` imports the package from `bdcdo/raspe`'s `main` and fails when a source
 cannot be found from the skill, when the skill cites a source, parameter or `text_column` that does not
 exist, or when a column table between `colunas-raspe` markers (only in `references/<source>.md`) is stale.
-A new table of a family the skill already cites (`senado_sessoes_*`) needs no text: the area references
+A new table of a family the skill already cites (`senado_sessoes_*`) only gets a warning: the area references
 send the reader to the schemas of the installed package. `caminhos-builders.yml` checks that every
 `src/…`, `tests/…`, `docs/…` path the builder skills cite in backticks still exists in the `main` of
 `jtrecenti/juscraper` or `bdcdo/raspe` (`scripts/caminhos_builders.py`); section titles are not checked.

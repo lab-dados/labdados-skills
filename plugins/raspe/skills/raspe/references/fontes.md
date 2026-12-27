@@ -25,22 +25,7 @@ Visão comparada das fontes da biblioteca. Use este arquivo quando precisar esco
 
 ### Tabelas de Dados Abertos
 
-Sem busca por termo: pedem-se por id, período ou código. Todas por HTTP, sem autenticação.
-
-| Área | Lista de partida | Reference |
-|---|---|---|
-| Deputados, cota parlamentar, discursos, partidos, blocos, líderes, Mesa, frentes | `raspe.camara_deputados()` | `references/camara-deputados.md` |
-| Votações, votos, orientações, órgãos e eventos da Câmara | `raspe.camara_votacoes()`, `raspe.camara_orgaos()`, `raspe.camara_eventos()` | `references/camara-votacoes-eventos.md` |
-| Arquivos anuais inteiros e códigos da Câmara | `raspe.camara_arquivos()`, `raspe.camara_referencias()` | `references/camara-arquivos.md` |
-| Autores, temas e tramitação de proposições da Câmara | `raspe.camara_proposicoes()` | `references/camara_proposicoes.md` |
-| Senadores, lideranças, discursos, CEAPS e gabinetes | `raspe.senado_senadores()`, `raspe.senado_ceaps()` | `references/senado-senadores.md` |
-| Votações, sessões, vetos e notas taquigráficas do Senado e do Congresso | `raspe.senado_votacoes()`, `raspe.senado_sessoes()`, `raspe.senado_vetos()` | `references/senado-plenario.md` |
-| Comissões, mesas e reuniões do Senado e do Congresso | `raspe.senado_comissoes()`, `raspe.senado_reunioes()` | `references/senado-comissoes.md` |
-| Documentos, emendas, relatorias e prazos de processos do Senado | `raspe.senado_processos()` | `references/senado_processos.md` |
-| Catálogo de normas federais, emendas ao orçamento e códigos do Senado | `raspe.senado_normas()`, `raspe.senado_referencias()` | `references/senado-normas-orcamento.md` |
-| Servidores, folha de pagamento e quadros do Senado | `raspe.senado_servidores()`, `raspe.senado_remuneracoes()` | `references/senado-servidores.md` |
-| Contratos, licitações, terceirizados e suprimento de fundos do Senado | `raspe.senado_contratos()` | `references/senado-contratacoes.md` |
-| Texto integral e relações entre atos da Receita | `raspe.receita()` | `references/receita.md` |
+Sem busca por termo: pedem-se por id, período ou código. Todas por HTTP, sem autenticação. A lista por área, com a fonte de partida e a reference de cada uma, está em "Tabelas de Dados Abertos da Câmara e do Senado", na `SKILL.md`. O texto integral e as relações entre atos da Receita, também pedidos por id, estão em `references/receita.md`.
 
 ## Colunas retornadas
 

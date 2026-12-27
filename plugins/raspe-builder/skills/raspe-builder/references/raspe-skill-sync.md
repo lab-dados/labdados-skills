@@ -12,7 +12,7 @@ O que a skill precisa dizer é **como achar a fonte certa, como chamá-la e o qu
 | Tabela de Dados Abertos de área nova | Reference nova de área e roteamento (itens 1 e 3) |
 | Fonte com site próprio (agência, órgão, jornal) | Reference própria, roteamento e `fontes.md` (itens 2, 3 e 4) |
 
-O script do item 5 aceita sem texto novo a tabela de família já citada (`raspe.senado_sessoes_x()`, com `raspe.senado_sessoes()` na skill). Mesmo assim, acrescente a linha: é ela que diz ao agente que a tabela existe.
+O script do item 5 aceita sem texto novo, só com um aviso, a tabela de família já citada (`raspe.senado_sessoes_x()`, com `raspe.senado_sessoes()` na skill). Mesmo assim, acrescente a linha: é ela que diz ao agente que a tabela existe.
 
 ## 1. Linha na reference da área
 

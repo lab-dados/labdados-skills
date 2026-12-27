@@ -55,7 +55,9 @@ FONTES_MD = """## Nomes de coluna em dataframeit / analise
 
 ## Outra secao
 """
-SENADO_MD = """| Comando | Uma linha por | Filtros |
+SENADO_MD = """| `raspe.senado_sessoes(debug=...)` | `debug` | `data_inicio: str \\| None = None` |
+
+| Comando | Uma linha por | Filtros |
 |---|---|---|
 | `raspe.senado_sessoes()` | sessao | `data_inicio` (obrigatoria, como `"2024-01-01"`) |
 
@@ -67,7 +69,7 @@ SENADO_MD = """| Comando | Uma linha por | Filtros |
 def fontes():
     tabelas = colunas_raspe.ler_tabelas(DOCUMENTO)
     return {
-        "cfm": colunas_raspe.Fonte({"pesquisa", "ano"}, tabelas["cfm"]),
+        "cfm": colunas_raspe.Fonte({"pesquisa", "ano"}, ["ementa", "termo_busca"], tabelas["cfm"]),
         "senado_sessoes": colunas_raspe.Fonte({"data_inicio"}),
     }
 
@@ -96,7 +98,7 @@ def test_ler_tabelas_divide_a_secao_e_pega_so_a_primeira_tabela():
     tabelas = colunas_raspe.ler_tabelas(DOCUMENTO)
     assert list(tabelas) == ["ans", "anvisa", "cfm"]
     assert tabelas["ans"] == tabelas["anvisa"]
-    assert colunas_raspe.Fonte(set(), tabelas["cfm"]).colunas == ["ementa", "termo_busca"]
+    assert tabelas["cfm"][-1] == "| `termo_busca` | texto |"
 
 
 def test_check_acusa_a_tabela_velha_sem_gravar_e_o_script_a_grava(skill, capsys):
@@ -109,22 +111,18 @@ def test_check_acusa_a_tabela_velha_sem_gravar_e_o_script_a_grava(skill, capsys)
     assert colunas_raspe.main(["--check"]) == 0
 
 
-def test_tabela_nova_de_familia_citada_passa(skill, fontes):
+def test_tabela_nova_de_familia_citada_passa_com_aviso(skill, fontes, capsys):
     fontes["senado_sessoes_pauta"] = colunas_raspe.Fonte({"id_sessao"})
     assert colunas_raspe.main([]) == 0
+    assert "raspe.senado_sessoes_pauta()" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("nova", ["senado_vetos", "carf"])
+# `cfm_pareceres`: fonte de uma palavra so, como `cfm` ou `senado`, nao cobre a familia.
+@pytest.mark.parametrize("nova", ["senado_vetos", "carf", "cfm_pareceres"])
 def test_fonte_de_area_nova_reprova(skill, fontes, capsys, nova):
     fontes[nova] = colunas_raspe.Fonte(set())
     assert colunas_raspe.main([]) == 1
     assert f"nada na skill leva a `raspe.{nova}()`" in capsys.readouterr().err
-
-
-def test_fonte_de_uma_palavra_nao_cobre_a_familia(skill, fontes, capsys):
-    fontes["cfm_pareceres"] = colunas_raspe.Fonte(set())
-    assert colunas_raspe.main([]) == 1
-    assert "raspe.cfm_pareceres()" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
@@ -132,6 +130,7 @@ def test_fonte_de_uma_palavra_nao_cobre_a_familia(skill, fontes, capsys):
     [
         ("references/senado.md", "raspe.expand()", "raspe.sumiu()", "`raspe.sumiu()` nao existe"),
         ("references/senado.md", "`data_inicio`", "`inicio`", "`raspe.senado_sessoes()` nao aceita inicio"),
+        ("references/senado.md", "`data_inicio: str", "`dia: str", "`raspe.senado_sessoes()` nao aceita dia"),
         ("references/cfm.md", "    ano: int", "    exercicio: int", "`raspe.cfm()` nao aceita exercicio"),
         ("references/cfm.md", 'ano=max(1, int("2"))', "uf=1", "`raspe.cfm()` nao aceita uf"),
         ("references/fontes.md", "`ementa`", "`resumo`", "text_column de 'cfm' cita `resumo`"),

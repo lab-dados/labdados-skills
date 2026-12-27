@@ -46,4 +46,4 @@ tipos = raspe.camara_referencias().raspar(tabela="eventos/codTipoEvento")
 varias = raspe.camara_referencias().raspar(tabela=["orgaos/codTipoOrgao", "proposicoes/codTema"])
 ```
 
-As tabelas: `deputados/codSituacao`, `deputados/codTipoProfissao`, `deputados/siglaUF`, `deputados/tipoDespesa`, `eventos/codSituacaoEvento`, `eventos/codTipoEvento`, `orgaos/codSituacao`, `orgaos/codTipoOrgao`, `proposicoes/codSituacao`, `proposicoes/codTema`, `proposicoes/codTipoAutor`, `proposicoes/codTipoTramitacao` e `proposicoes/siglaTipo`. A área sozinha (`"eventos"`) traz as listas dela, com o nome de cada uma na coluna `lista`.
+As tabelas: `deputados/codSituacao`, `deputados/codTipoProfissao`, `deputados/siglaUF`, `deputados/tipoDespesa`, `eventos/codSituacaoEvento`, `eventos/codTipoEvento`, `orgaos/codSituacao`, `orgaos/codTipoOrgao`, `proposicoes/codSituacao`, `proposicoes/codTema`, `proposicoes/codTipoAutor`, `proposicoes/codTipoTramitacao` e `proposicoes/siglaTipo`. A área sozinha (`"eventos"`) traz as listas dela, com o nome de cada uma na coluna `lista`. A lista da versão instalada: `raspe.camara_referencias().schema_entrada.model_fields["tabela"].annotation`.

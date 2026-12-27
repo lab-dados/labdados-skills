@@ -91,6 +91,7 @@ Sem `pesquisa`: comece pela fonte de partida, pegue os ids e leve-os às demais 
 | Comissões, CPIs, CPMIs, conselhos, mesas e reuniões do Senado e do Congresso | `raspe.senado_comissoes()`, `raspe.senado_reunioes()` | `references/senado-comissoes.md` |
 | Lista completa de normas federais por tipo e ano, o que alterou uma lei, emendas ao orçamento | `raspe.senado_normas()`, `raspe.senado_orcamento_lotes()` | `references/senado-normas-orcamento.md` |
 | Servidores, remuneração, horas extras, estagiários e quadros do Senado | `raspe.senado_servidores()`, `raspe.senado_remuneracoes()` | `references/senado-servidores.md` |
+| Códigos e siglas que os filtros aceitam | `raspe.camara_referencias()`, `raspe.senado_referencias()` | `references/camara-arquivos.md`, `references/senado-normas-orcamento.md` |
 | Contratos, licitações, empenhos, fornecedores, terceirizados e suprimento de fundos do Senado | `raspe.senado_contratos()`, `raspe.senado_licitacoes()` | `references/senado-contratacoes.md` |
 
 Para detalhes de cobertura, limites e quirks de cada fonte, leia a reference dela **antes** de gerar código. A comparação entre fontes e os limites estão em `references/fontes.md`.
@@ -209,7 +210,7 @@ Leia a referência apropriada **antes** de gerar código. A tabela abaixo indica
 
 | Arquivo | Quando ler |
 |---|---|
-| `references/api.md` | Sempre antes de gerar código. Assinaturas exatas das fontes com busca por termo, parâmetros comuns, utilitários, exceções. |
+| `references/api.md` | Antes de usar fonte com busca por termo; nas tabelas de Dados Abertos, só para exceções, retry e `timeout`. Assinaturas exatas das fontes com busca por termo, parâmetros comuns, utilitários, exceções. |
 | `references/fontes.md` | Quando precisar escolher entre fontes, comparar cobertura ou checar limites (NYT rate limit, teto da Folha, SELECT de ANS/ANVISA). |
 | `references/dados-abertos.md` | Antes de usar qualquer tabela de Dados Abertos (`camara_*`, `senado_*`): regras comuns, como ver parâmetros e colunas no pacote, dados pessoais. |
 | `references/playwright.md` | Quando for usar `ans`, `anvisa` ou `saudelegis`. Cobre instalação, Cloudflare, `headless`/`debug`, sintomas de falha. |
