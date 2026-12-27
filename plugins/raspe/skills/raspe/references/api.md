@@ -79,9 +79,9 @@ Em `raspe.*`:
 
 | Função | Uso |
 |---|---|
-| `expand(expressao)` | Recebe uma expressão com `E`, `OU` e parênteses e devolve a lista de buscas equivalentes: `"doença E (rara OU órfã)"` vira `["doença rara", "doença órfã"]`, que serve de `pesquisa`. Cada termo precisa ser **uma palavra só**: com `"inteligência artificial E saúde"`, a função corta o resto sem avisar e devolve `["inteligência"]`. Confira a lista antes de usar. |
+| `expand(expressao)` | Recebe uma expressão com `E`, `OU` e parênteses e devolve a lista de buscas equivalentes: `"doença E (rara OU órfã)"` vira `["doença rara", "doença órfã"]`, que serve de `pesquisa`. Palavras seguidas sem operador formam um termo só: `"inteligência artificial E saúde"` vira `["inteligência artificial saúde"]`. O que está entre aspas fica inteiro. Expressão que não se lê até o fim (operador sem termo, parêntese ou aspas sem par) levanta `ValueError`. Versão do raspe instalada antes de 27/12/2026 corta os termos de várias palavras sem avisar: atualize. |
 | `remove_duplicates(df)` | Junta as linhas de mesmo `link` e soma os termos em `termo_busca`. Só serve a DataFrame com essas duas colunas; nos demais, use `df.drop_duplicates(subset=...)`. |
-| `extract(df, col)` | Baixa a página de cada endereço da coluna `col`, um pedido por linha, e põe o texto em `<col>_content`. O link que falha sai com texto vazio, só com um `print`. |
+| `extract(df, col)` | Baixa a página de cada endereço da coluna `col`, um pedido por linha, e põe o texto em `<col>_content`. O link que falha (erro de conexão ou HTTP, PDF e outros arquivos, `file://`, linha sem link) sai com texto vazio, e um `UserWarning` no fim diz quantos e quais. |
 | `check(df)` | Conta quantas vezes cada palavra de `termo_busca` aparece em `link_content` (depois de `extract(df, "link")`), uma coluna por palavra. |
 | `validar_data(data_str)` | Normaliza string de data para `YYYY-MM-DD`. |
 | `validar_intervalo_datas(inicio, fim)` | Valida e normaliza intervalo. |
