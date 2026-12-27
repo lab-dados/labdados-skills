@@ -4,7 +4,7 @@ Assinaturas públicas exportadas em `raspe/__init__.py`. Todas as factories reto
 
 ## Factories
 
-As fontes com busca por termo estão nas duas tabelas abaixo. As tabelas de Dados Abertos da Câmara e do Senado (`raspe.camara_votacoes()`, `raspe.senado_servidores()` e outras) e as de atos da Receita não têm busca por termo: os filtros de cada uma estão na reference da área, e as regras comuns, em `references/dados-abertos.md`.
+As fontes com busca por termo estão nas duas tabelas abaixo. As tabelas de Dados Abertos da Câmara e do Senado (`raspe.camara_votacoes()`, `raspe.senado_servidores()` e outras), as de atos da Receita e `raspe.carf_inteiro_teor()` não têm busca por termo: os filtros de cada uma estão na reference da área, e as regras comuns, em `references/dados-abertos.md`.
 
 ### Fontes HTTP (não precisam de `[browser]`)
 
@@ -22,6 +22,8 @@ O construtor de todas aceita `debug: bool = True`, que guarda em disco as respos
 | `raspe.cfm()` | `debug` | `pesquisa: str \| list[str] = ''`, `uf: str = ''`, `revogada: str = ''`, `numero: str = ''`, `ano: int = None`, `paginas: range = None` |
 | `raspe.folha()` | `debug` | `pesquisa: str \| list[str]`, `site: Literal['todos','online','jornal'] = 'todos'`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
 | `raspe.receita()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `numero: str = ''`, `tipo: str = ''`, `orgao: str = ''`, `apenas_vigentes: bool = False`, `paginas: range = None` |
+| `raspe.carf()` | `debug` | `pesquisa: str \| list[str] = ''`, `data_inicio: str = None`, `data_fim: str = None`, `processo: str = ''`, `acordao: str = ''`, `secao: str = ''`, `camara: str = ''`, `turma: str = ''`, `relator: str = ''`, `texto_decisao: str = ''`, `ano_sessao: int = None`, `ano_publicacao: int = None`, `mes_publicacao: str = ''`, `data_sessao_inicio: str = None`, `data_sessao_fim: str = None`, `exportacao: bool = False`, `paginas: range = None` |
+| `raspe.drj()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `numero: str = ''`, `tipo: str = ''`, `unidade: str = ''`, `assunto: str = ''`, `paginas: range = None` |
 | `raspe.nyt(api_key=...)` | `debug`; `api_key: str \| None = None` (fallback: env `NYT_API_KEY`) | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `sort: Literal['best','newest','oldest','relevance'] = 'newest'`, `filtro: str = ''`, `paginas: range = None` |
 
 ### Fontes Playwright (requerem `raspe[browser]`)
@@ -95,8 +97,8 @@ Em `raspe.exceptions` (todas também disponíveis em `raspe.*`). O que fazer com
 | `ScraperError` | Base de todas. Sozinha: resposta inicial que não é página de resultados (manutenção, acesso recusado, verificação anti-robô, layout novo); nenhuma página baixada rendeu linhas (a mensagem traz o erro de cada página, e o primeiro fica em `__cause__`; página em que nenhum item pôde ser lido conta como sem linhas, com esse erro); nas fontes Playwright, página da contagem que não abre | — |
 | `APIKeyError` | NYT sem API key (no construtor) ou com key inválida (401) | — |
 | `RateLimitError` | 429 persistente após `max_retries`, em qualquer página | `retry_after: int \| None` (o `Retry-After` do servidor, em segundos) |
-| `APIError` | 5xx persistente após `max_retries`, em qualquer página; no NYT, também outro 4xx na página 1 ou resposta sem a contagem de resultados | `status_code: int`, `response_text: str` (truncado em 500 chars) |
-| `ValidationError` | Parâmetro inválido ou desconhecido (data mal formatada, valor fora de enum, `pesquisa` vazia onde é obrigatória), antes de qualquer requisição | — |
+| `APIError` | 5xx persistente após `max_retries`, em qualquer página; em algumas fontes (`nyt`, `carf`, `drj`), também outro 4xx na página 1 ou resposta que não é a esperada | `status_code: int`, `response_text: str` (truncado em 500 chars) |
+| `ValidationError` | Parâmetro inválido ou desconhecido (data mal formatada, valor fora de enum, `pesquisa` vazia onde é obrigatória), antes de qualquer requisição; em algumas fontes, o nome que um filtro recebe é conferido no portal, depois de um pedido | — |
 | `BrowserError` | Falha em Playwright (elemento não encontrado, timeout, bypass de Cloudflare) | — |
 | `DriverNotInstalledError` | Fonte Playwright sem o extra `[browser]`, no `.raspar()`; subclasse de `BrowserError` | — |
 
@@ -110,7 +112,7 @@ Nas fontes HTTP, toda requisição, da página 1 (que também dá a contagem de 
 - **5xx (erro de servidor)**: espera `2^tentativa` segundos. Esgotadas as tentativas, `APIError`.
 - **Falha de conexão** (inclusive `ConnectTimeout` e resposta cortada no meio): mesmo esquema. Esgotadas as tentativas, sobe o `requests.ConnectionError`.
 - **`ReadTimeout`** (o servidor recebeu o pedido e não respondeu dentro de `timeout`): sobe na hora, sem nova tentativa.
-- **Outro 4xx**: sem nova tentativa; sobe como `requests.HTTPError` (no NYT, na página 1, como `APIKeyError` ou `APIError`).
+- **Outro 4xx**: sem nova tentativa; sobe como `requests.HTTPError` (na página 1, no NYT, como `APIKeyError` ou `APIError`, e no `carf` e no `drj`, como `APIError`).
 
 Qualquer um desses erros interrompe a coleta e sobe para quem chamou `.raspar()`: nenhuma página é pulada. Numa busca com lista, interrompe só a coleta daquele valor, que fica de fora com `UserWarning`.
 

@@ -17,6 +17,8 @@ Visão comparada das fontes da biblioteca. Use este arquivo quando precisar esco
 | CAPES Periódicos | `raspe.capes()` | www.periodicos.capes.gov.br/.../buscador.html | HTTP GET | nenhuma | `pesquisa` |
 | CFM | `raspe.cfm()` | portal.cfm.org.br/buscar-normas-cfm-e-crm | HTTP GET | nenhuma | `pesquisa` |
 | Receita Federal | `raspe.receita()` | normas.receita.fazenda.gov.br | HTTP (JSON) | nenhuma | `pesquisa` |
+| CARF | `raspe.carf()` | acordaos.economia.gov.br | HTTP POST (JSON) | nenhuma | `pesquisa` |
+| Receita Federal (julgamentos das DRJ) | `raspe.drj()` | atosdecisorios.receita.fazenda.gov.br | HTTP POST | nenhuma | `pesquisa` |
 | Folha de São Paulo | `raspe.folha()` | search.folha.uol.com.br | HTTP GET | nenhuma | `pesquisa` |
 | New York Times | `raspe.nyt(api_key=...)` | api.nytimes.com (Article Search API) | HTTP GET (JSON) | API key | `pesquisa` |
 | SaudeLegis (Min. Saúde) | `raspe.saudelegis()` | saudelegis.saude.gov.br | Playwright | nenhuma | `pesquisa` |
@@ -25,7 +27,7 @@ Visão comparada das fontes da biblioteca. Use este arquivo quando precisar esco
 
 ### Tabelas de Dados Abertos
 
-Sem busca por termo: pedem-se por id, período ou código. Todas por HTTP, sem autenticação. A lista por área, com a fonte de partida e a reference de cada uma, está em "Tabelas de Dados Abertos da Câmara e do Senado", na `SKILL.md`. O texto integral e as relações entre atos da Receita, também pedidos por id, estão em `references/receita.md`.
+Sem busca por termo: pedem-se por id, período ou código. Todas por HTTP, sem autenticação. A lista por área, com a fonte de partida e a reference de cada uma, está em "Tabelas de Dados Abertos da Câmara e do Senado", na `SKILL.md`. O texto integral e as relações entre atos da Receita, também pedidos por id, estão em `references/receita.md`, e os PDFs do CARF, em `references/carf.md`.
 
 ## Colunas retornadas
 
@@ -44,6 +46,8 @@ A tabela de colunas de cada fonte com busca por termo está na reference dela. A
 | `capes` | nenhum explícito; o tamanho da página vem dos itens da página 1 (30 hoje) | Buscas genéricas passam de 1 milhão de páginas: sempre use `paginas=range(1, N)` com N pequeno |
 | `cfm` | 15 itens/página, 1-based | — |
 | `receita` | nenhum explícito; 1.000 itens/página (200 com `paginas`) | Sem filtro, a base inteira: cerca de 117 mil atos |
+| `carf` | **20.000 acórdãos (200 páginas de 100)**; 100.000 com `exportacao=True` | Acima de 20 mil, `UserWarning`. Como dividir sem perder os acórdãos sem data, e quando usar a exportação: `references/carf.md` |
+| `drj` | nenhum explícito; 1.000 itens/página (100 com `paginas`) | Sem `pesquisa` nem filtro, `ValidationError` |
 | Tabelas de Dados Abertos | nenhum explícito | Uma consulta por id pedido, a 0,5 s cada. Para um ano inteiro da Câmara, `raspe.camara_arquivos()` baixa tudo num pedido |
 | `folha` | **10.000 resultados (400 páginas)** | Biblioteca emite `UserWarning` ao atingir o teto; divida por `data_inicio`/`data_fim` |
 | `nyt` | **1000 resultados (100 páginas), 5 req/min, 500 req/dia** | Scraper já aplica `sleep_time=12s`. Acima de 1000 resultados, `UserWarning`; divida por `ano` ou datas |
@@ -57,6 +61,7 @@ A tabela de colunas de cada fonte com busca por termo está na reference dela. A
 - **Proposições e processos legislativos**: `camara_proposicoes` e `senado_processos` leem as APIs oficiais de Dados Abertos e listam projetos de lei, PECs, requerimentos e demais proposições, tenham virado norma ou não. A do Senado inclui os processos do Congresso Nacional e traz autoria, situação e norma gerada; a da Câmara traz só identificação, ementa e data de apresentação.
 - **Atividade parlamentar e gestão das Casas**: as tabelas de Dados Abertos cobrem votações, discursos, comissões, gastos de gabinete e tramitação das duas casas, e os servidores e contratos do Senado. As séries começam em anos diferentes, e algumas têm lacunas: a reference da área diz quais.
 - **Atos tributários e aduaneiros**: `receita` traz os atos da Receita Federal, inclusive os revogados, com o texto integral em `raspe.receita_textos()`.
+- **Contencioso administrativo fiscal**: `carf` traz os acórdãos da segunda instância, inclusive os dos antigos Conselhos de Contribuintes, com o PDF do inteiro teor em `raspe.carf_inteiro_teor()`; `drj` traz os da primeira, só com a ementa, e outros atos decisórios da Receita (filtre com `tipo="Acórdão"`).
 - **Atos regulatórios**: ANS (saúde suplementar), ANVISA (vigilância sanitária), SaudeLegis (Ministério da Saúde em geral), CFM (ética médica). Juntos cobrem quase todo o universo normativo de saúde pública no Brasil.
 - **CAPES Periódicos**: base bibliográfica acadêmica indexada via OpenAlex, com 29+ milhões de itens (artigos, livros, capítulos). Cobre tanto produção nacional quanto internacional, com flags para acesso aberto e revisão por pares. Acesso ao **texto completo** dos artigos geralmente exige login institucional via CAFe — o raspador coleta apenas metadados da página pública de busca.
 - **Imprensa**: Folha cobre desde 1994 para jornal impresso, online varia por período. NYT tem cobertura desde 1851 na API.
@@ -74,6 +79,8 @@ Ao aplicar `dataframeit-skill` sobre um DataFrame coletado, identifique o campo 
 | `senado_processos` | `ementa` |
 | `receita` | `ementa` |
 | `receita_textos` | `texto_compilado` (fallback: `texto_original`) |
+| `carf` | `ementa` (para o resultado do julgamento, `decisao`) |
+| `drj` | `ementa` |
 | `camara_discursos` | `transcricao` |
 | `senado_discursos_texto` | `texto` |
 | `senado_normas` | `ementa` |
@@ -94,6 +101,7 @@ Pedidos comuns e estratégia:
 - **"Como o deputado ou senador X votou, gastou, discursou"**: ache o código em `raspe.camara_deputados()` ou `raspe.senado_senadores()` e leve-o às tabelas de votos, despesas e discursos. Os códigos das duas casas são diferentes: quem foi deputado e senador tem um em cada.
 - **"O caminho de uma lei"**: `raspe.senado_processos().raspar(numero_norma=13989, ano_norma=2020)` acha o processo que a gerou; a `identificacao` dele leva à proposição na Câmara, e as votações e vetos saem pelo id.
 - **"Projetos de lei sobre X"**: rode `camara_proposicoes` + `senado_processos`. O mesmo projeto aparece nas duas casas com `id` diferente: para cruzar, compare `sigla_tipo`, `numero` e `ano` da Câmara com a `identificacao` do Senado (`PL 696/2020`).
+- **"O que o contencioso administrativo fiscal decidiu sobre X"**: rode `drj` com `tipo="Acórdão"` (primeira instância) + `carf` (segunda). Não compare os volumes: o `carf` procura no inteiro teor, e o `drj`, só na ementa, com regras de busca mais estritas (`references/drj.md`). As bases não se cruzam caso a caso, porque o `drj` não traz o número do processo. Para normas e soluções de consulta, some `receita`.
 - **"Tudo o que ANS, ANVISA e Ministério da Saúde publicaram sobre X"**: rode `ans` + `anvisa` + `saudelegis`. Cada um retorna ementas próprias.
 - **"Como a imprensa cobriu X"**: rode `folha` + `nyt`. Atenção: NYT retorna em inglês, Folha em português — ao usar `dataframeit` para classificar, rode em batches separados ou peça ao LLM que seja língua-agnóstico.
 - **Cross-referência legislação <-> notícia**: colete a legislação e, em seguida, use a data de publicação como `data_inicio` em `folha`/`nyt` para ver a cobertura midiática.

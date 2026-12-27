@@ -4,6 +4,12 @@ Todas as mudanças notaveis deste marketplace serao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/); versionamento
 segue [Semantic Versioning](https://semver.org/).
 
+## [1.18.28] - 2026-12-27
+
+Adicionado:
+
+- `raspe` (plugin 1.3.0): contencioso administrativo fiscal, conforme bdcdo/raspe#193 e bdcdo/raspe#194. `references/carf.md` cobre `raspe.carf()` (acordaos do CARF e dos antigos Conselhos de Contribuintes) e `raspe.carf_inteiro_teor()` (PDFs), e `references/drj.md`, `raspe.drj()` (ementas das Delegacias de Julgamento): operadores da busca, acordaos que o filtro de data perde, busca normal ou exportacao, e a diferenca para `raspe.receita()`. A `description` ganha o gatilho, e o encaminhamento de acordaos para a `juscraper` passa a valer so para os judiciais.
+
 ## [1.18.27] - 2026-12-27
 
 Corrigido:
