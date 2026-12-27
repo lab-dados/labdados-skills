@@ -4,6 +4,12 @@ Todas as mudanças notaveis deste marketplace serao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/); versionamento
 segue [Semantic Versioning](https://semver.org/).
 
+## [1.18.27] - 2026-12-27
+
+Corrigido:
+
+- `raspe` (plugin 1.2.1): `expand` e `extract` em `references/api.md`, conforme bdcdo/raspe#195: termo de varias palavras fica inteiro, expressao malformada levanta `ValueError`, e o link que falha entra num `UserWarning`.
+
 ## [1.18.26] - 2026-12-27
 
 Modificado:
