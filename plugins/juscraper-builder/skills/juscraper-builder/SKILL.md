@@ -1,145 +1,121 @@
 ---
 name: juscraper-builder
-description: "Usar quando pedirem raspador de tribunal ou agregador novo no juscraper, cjsg, cjpg, cpopg ou cposg num tribunal, ou engenharia reversa de página de consulta judicial para virar código. Não confundir com juscraper-builder-captcha (formulário com captcha), juscraper (só usar a biblioteca) nem raspe-builder (fonte não judicial)."
+description: "Usar quando pedirem raspador novo no juscraper para tribunal (inclusive tribunal de contas) ou agregador, cjsg, cjpg, cpopg ou cposg num tribunal, ou engenharia reversa de página de consulta de tribunal para virar código. Não confundir com juscraper-builder-captcha (formulário com captcha), juscraper (só usar a biblioteca) nem raspe-builder (fonte que não é tribunal)."
 ---
 
 # Juscraper Builder
 
-Esta skill é o fluxo de trabalho para levar um tribunal do formulário no navegador até um PR no juscraper. As convenções em si moram no repositório do juscraper e não são copiadas aqui: cada etapa aponta a seção que é a fonte única. Onde a skill e o repositório divergirem, o repositório vence; quando isso acontecer, avise o usuário para que a skill seja corrigida.
+Esta skill é o fluxo de trabalho para levar um tribunal do formulário no navegador até um PR no juscraper. As regras moram no repositório `jtrecenti/juscraper` e não são copiadas aqui: cada etapa aponta a fonte. Onde a skill e o repositório divergirem, vale o repositório; avise o usuário para que a skill seja corrigida.
+
+## O que entra no juscraper
+
+- **Todo tribunal**, inclusive os tribunais de contas, e os agregadores de dados de tribunais. As demais fontes vão para o raspe (skill `raspe-builder`), e só o que não couber em nenhuma das duas bibliotecas ganha programa próprio (`raspador-builder`).
+- **Tribunal que publica os dados em arquivos** (dump, CSV, ZIP) também entra. Se o que a pesquisa pede está nesses arquivos, eles vêm antes da raspagem da busca, e o raspador baixa tudo uma vez, guarda num cache local e, nas chamadas seguintes, baixa só o que é novo ou mudou no portal. Antes de desenhar o cache, veja no código e nos PRs abertos se já há um raspador que faça isso; se não houver, apresente o desenho ao usuário.
 
 ## Princípio
 
-O navegador serve só para entender o site. O raspador final faz requisições HTTP com `requests`, pela sessão do `HTTPScraper`, e não importa Selenium nem Playwright. A única exceção hoje é o desafio JavaScript do AWS WAF: `src/juscraper/core/waf.py` obtém o cookie `aws-waf-token` com Playwright num extra opcional (`juscraper[waf]`), com import lazy, e a raspagem segue em `requests` (STF e consulta pública do TJPE). Repetir esse desenho exige autorização do usuário depois de mostrar que não há alternativa.
+O navegador serve para entender o site. O raspador final pede por HTTP, na sessão do `HTTPScraper`. O juscraper só abre navegador para obter um cookie ou um token que depois segue nos pedidos HTTP, em dois módulos do núcleo: `src/juscraper/core/waf.py` (desafio JavaScript do AWS WAF) e `src/juscraper/core/token_no_navegador.py` (captcha que um Chrome comum entrega sem desafio; ver a skill `juscraper-builder-captcha`). Usar um deles num tribunal novo depende de mostrar ao usuário que não há alternativa e ter o ok dele.
 
 ## Etapa 0. Preparação
 
-1. Confirme que está num clone do juscraper e trabalhe numa worktree com branch de feature, como manda o `CLAUDE.md` do juscraper, seção "Worktree e GitHub". Ambiente: `uv sync --extra dev`.
-2. Leia, nesta ordem, antes de qualquer código:
-   - `CLAUDE.md` do juscraper inteiro (é curto);
-   - `CONTRIBUTING.md`, seções "Tests", "Adding a new tribunal", "Schemas pydantic" e "Docstrings de métodos públicos com kwargs" (e "Adding an eSAJ tribunal" se o site for eSAJ);
-   - `docs/api-conventions.qmd`, para nomes de parâmetros, datas e paginação.
-3. Leia dois raspadores recentes completos, cliente e testes. O mapa de quais ler e por quê está em `references/juscraper-conventions.md`. O código atual vence qualquer resumo, inclusive o desta skill.
+1. Trabalhe num clone do juscraper, em worktree com branch de feature (`CLAUDE.md`, "Worktree e GitHub"), com `uv sync --extra dev`.
+2. Procure issue, PR aberto ou branch de outra pessoa sobre o tribunal. Se houver, parta dali, com crédito.
+3. Veja se o tribunal já foi estudado: `_SEM_RASPADOR` em `src/juscraper/__init__.py`, `docs/captcha/` e "Portais bloqueados" em `docs/setup.md`.
+4. Leia `CLAUDE.md` e `CONTRIBUTING.md` inteiros e, em `docs/api-conventions.md`, "Nomes padronizados dos parâmetros".
+5. Leia o modelo inteiro, com testes e captura. O código atual vence qualquer resumo:
+   - `src/juscraper/courts/tjdft/`, `tests/tjdft/` e `tests/fixtures/capture/tjdft.py`: o menor, sobre `CjsgScraper`, com backend JSON;
+   - `src/juscraper/courts/tjro/` e `tests/tjro/`: listas de opções do portal, divisão da busca por data e portal que exige cabeçalhos de navegador.
 
 ## Etapa 1. Reconhecimento do site
 
-**1.1 Captcha primeiro.** Antes de mapear campos, veja se o formulário ou a resposta da busca traz captcha (imagem, reCAPTCHA, hCaptcha, Cloudflare Turnstile) ou desafio de bot manager. Havendo captcha, interrompa este fluxo e siga a skill `juscraper-builder-captcha`, que começa testando se o backend de fato valida o captcha. Desafio JavaScript de WAF sem captcha (STF, TJPE) não é caso daquela skill: veja o Princípio acima.
+**1.1 Captcha primeiro.** Antes de mapear campos, veja se o formulário ou a resposta da busca traz captcha. Havendo, siga a skill `juscraper-builder-captcha`, que começa testando se o servidor de fato o confere. Bloqueio sem captcha (AWS WAF, Akamai, F5) fica aqui: o que já funcionou contra cada um está em "CAPTCHAs por fonte", em `docs/setup.md`.
 
-**1.2 Família.** Antes de criar um raspador do zero, veja se o site pertence a uma família já implementada: eSAJ vira subclasse de `EsajSearchScraper` (`courts/_esaj/`) e PJe consulta pública vira subclasse de `TRFConsultaScraper` (`courts/_trf/`). A regra de quando generalizar está no `CLAUDE.md` do juscraper, seção "Arquitetura".
+**1.2 Família.** Se o sistema já tem família, o tribunal novo é uma subclasse dela, e não um raspador do zero:
 
-**1.3 Ferramenta.** Use o que a sessão oferecer. Qualquer navegador automatizado com acesso ao tráfego de rede serve (Playwright MCP, Claude in Chrome, navegador embutido do app): abra o formulário, submeta uma busca de reconhecimento e leia as requisições `fetch`, `xhr` e `document`, o bastante para saber o nome de cada campo no corpo. Sem navegador, baixe a página com `curl` ou `requests` e leia o `<form>`, os campos ocultos e o JavaScript que monta a requisição; em SPA, procure no bundle JS a URL da API e o formato do corpo. As duas vias podem ser combinadas, e o JavaScript costuma ser lido de qualquer jeito (ver 1.4).
+| Sinal no site | Família |
+|---|---|
+| eSAJ (`esaj.` na URL, `cjsg/resultadoCompleta.do`) | `src/juscraper/courts/_esaj/` |
+| PJe, consulta pública em HTML (`ConsultaPublica/listView.seam`) | `src/juscraper/courts/_trf/` |
+| PJe, consulta pública pela API JSON `/v1` | `src/juscraper/courts/_pje_api/` |
+| eproc, inteiro teor (`download_inteiro_teor`) | `src/juscraper/courts/_eproc.py` |
+| Busca de jurisprudência de sistema próprio | base `CjsgScraper`, em `src/juscraper/courts/_cjsg.py` |
 
-**1.4 Mapear TODOS os campos do formulário.** Liste cada campo de busca, não só os óbvios. Para cada um, registre:
+**1.3 Ferramenta.** Use o navegador automatizado que a sessão oferecer e leia as requisições `fetch`, `xhr` e `document` de uma busca. Sem navegador, baixe a página e leia o `<form>`, os campos ocultos e o JavaScript que monta a requisição; em SPA, procure no bundle a URL da API e o formato do corpo.
+
+**1.4 Mapear TODOS os campos do formulário**, não só os óbvios. Para cada um:
 
 - rótulo na tela e nome do campo no corpo da requisição;
-- tipo: texto, data, dropdown, checkbox, radio, aba ou base de pesquisa;
-- valores possíveis dos dropdowns, e se o servidor recebe o ID ou o texto da opção;
-- campos ocultos e o que o JavaScript faz antes do envio: copiar texto para campo oculto, reescrever valor, montar molde de campo indexado. No TRF3, o servidor ignora o ID do dropdown e pesquisa o texto que o JS copia para campos ocultos;
-- campos que só existem em uma aba ou base, e combinações que o formulário recusa;
-- o nome canônico que o campo vai ter no juscraper, conforme `docs/api-conventions.qmd` e as bases em `src/juscraper/schemas/`.
+- tipo (texto, data, dropdown, checkbox, aba, base de pesquisa) e valores possíveis, e se o servidor recebe o ID ou o texto da opção;
+- campos ocultos e o que o JavaScript faz antes do envio. No TRF3, o servidor ignora o ID do dropdown e pesquisa o texto que o JavaScript copia para campos ocultos;
+- campos que só existem numa aba ou base, e combinações que o formulário recusa;
+- o nome canônico no juscraper, por `docs/api-conventions.md` e as bases em `src/juscraper/schemas/`.
 
-**1.5 Confirmação do usuário (obrigatória).** Apresente a lista completa ao usuário e espere a confirmação antes da captura da Etapa 2 (filtros testados um a um, paginação, samples) e antes de escrever código. Diga também quais campos você propõe deixar de fora e por quê. Exemplo de formato:
+**1.5 Confirmação do usuário (obrigatória).** Apresente a lista completa e espere a confirmação antes da captura e do código. Diga o que propõe deixar de fora e por quê: filtro fora do schema é recusado, e o esquecido aqui só aparece quando alguém precisar dele.
 
 ```
 Campos de busca do {TRIBUNAL} ({URL}):
 
-| Tela               | Campo no corpo        | Tipo     | Nome no juscraper        | Observação                    |
-|--------------------|-----------------------|----------|--------------------------|-------------------------------|
-| Pesquisa livre     | texto                 | texto    | pesquisa                 |                               |
-| Julgamento de/até  | dtIni / dtFim         | data     | data_julgamento_inicio/fim | DD/MM/AAAA                  |
-| Órgão julgador     | orgao (texto da opção)| dropdown | orgao_julgador           | 42 opções; ID ignorado        |
-| Base               | aba `home/index/{n}` | aba      | base                     | acórdãos, monocráticas, ...   |
+| Tela              | Campo no corpo         | Tipo     | Nome no juscraper          | Observação             |
+|-------------------|------------------------|----------|----------------------------|------------------------|
+| Pesquisa livre    | texto                  | texto    | pesquisa                   |                        |
+| Julgamento de/até | dtIni / dtFim          | data     | data_julgamento_inicio/fim | DD/MM/AAAA             |
+| Órgão julgador    | orgao (texto da opção) | dropdown | orgao_julgador             | 42 opções; ID ignorado |
 
 Fora do escopo proposto: {campo}, porque {motivo}.
 Confirma o mapeamento?
 ```
 
-Filtro que não entrar no schema fica rejeitado pelo `extra="forbid"`; filtro esquecido aqui só aparece depois que alguém precisar dele.
+## Etapa 2. Medição do portal
 
-## Etapa 2. Captura das requisições
+Planeje a sondagem para gastar poucos pedidos: junte as perguntas numa busca só, guarde cada resposta em arquivo e analise dali. O que medir:
 
-1. Submeta uma busca com termo genérico ("dano moral", "direito") e capture a requisição principal: URL, método, Content-Type, corpo, cookies e cabeçalhos. Ignore assets.
-2. Vá para a página 2 e compare com a 1 para entender a paginação (offset, número de página, cursor, estado na sessão do servidor). Descubra de onde vem o total de resultados.
-3. Descubra a sequência mínima: se é preciso um GET prévio para abrir sessão (JSESSIONID, `ASP.NET_SessionId`), token CSRF, ou um passo que grava estado no servidor. No TRF3, sem o GET da aba o POST cai em sessão expirada.
-4. **Cabeçalhos: meça, não chute.** Reproduza a requisição com `requests` primeiro com o User-Agent padrão do `HTTPScraper` (`juscraper/<versão>`). Só se ele falhar (403, conexão pendurada, página de desafio, resposta diferente da do navegador), teste o conjunto mínimo de cabeçalhos de navegador que faz o portal responder. Anote o que foi medido, porque isso vira o comentário do `_configure_session` (ver Etapa 3).
-5. Teste cada filtro mapeado na Etapa 1 pelo menos uma vez, para saber como ele aparece no corpo e se o servidor de fato o aplica.
+1. **Requisição mínima**: URL, método, corpo, e se é preciso um GET prévio (cookie de sessão, token CSRF, passo que grava estado no servidor).
+2. **Cabeçalhos: meça, não chute.** Comece com o User-Agent padrão do `HTTPScraper`. Só se ele falhar, procure o conjunto mínimo de cabeçalhos de navegador que faz o portal responder. O que foi medido vira comentário no código, com a data.
+3. **Paginação**: a página 2 diferente da 1, de onde vem o total, se há teto de resultados e a maior página que o portal serve com folga (`CONTRIBUTING.md`, "Pedidos aos portais").
+4. **Filtros**: cada filtro mapeado, ao menos uma vez, para saber se o servidor o aplica. Os que recebem o nome de uma opção têm regra própria (`CONTRIBUTING.md`, "Filtro pelo nome da opção").
+5. **Resultado incompleto sem erro**: se o portal corta, troca ou ignora algo sem avisar, o caso entra em `docs/condutas-dos-sistemas.md`.
 
-Os scripts `scripts/analyze_requests.py` (pontua requisições capturadas em JSON e sugere o endpoint) e o roteiro de `references/tribunal-patterns.md` ajudam nesta etapa.
+## Etapa 3. Código e testes
 
-## Etapa 3. Código
+Parta da estrutura do modelo lido na Etapa 0. Onde está cada regra:
 
-O template em `assets/template_tribunal/` traz os cinco módulos (`__init__`, `client`, `download`, `parse`, `schemas`) para adaptar, com placeholders `TJXX`/`tjxx`. Quando o tribunal tiver endpoints de sistemas diferentes, a divisão por endpoint (`cjsg_download.py`, `cjsg_parse.py`, `cjsg_schemas.py`) também é praticada no repositório. Para cada parte, a fonte única:
-
-| Parte | Onde está a regra |
+| Assunto | Fonte |
 |---|---|
-| Classe base, sessão, retry | `CONTRIBUTING.md` > "Adding a new tribunal", item da base `HTTPScraper`; código em `src/juscraper/core/http.py` (`_request_with_retry`, `RequestPolicy`, `perfis_http`) |
-| Payload builder público e constantes de URL | `CONTRIBUTING.md` > "Adding a new tribunal", item dos payload builders |
-| Schemas `Input*`/`Output*` | `CONTRIBUTING.md` > "Schemas pydantic" (bases, mixins, nomes canônicos, `BACKEND_DATE_FORMAT`, checklist do tribunal novo) |
-| Wiring da entrada | `CONTRIBUTING.md` > "Schemas pydantic" > "Pipeline canônico (wiring)"; implementação em `src/juscraper/utils/params.py::apply_input_pipeline_search` |
-| Nomes de parâmetros, datas, paginação, aliases | `docs/api-conventions.qmd`; `CLAUDE.md` do juscraper, seções "API pública" e "Política de deprecação" |
-| Docstrings | `CONTRIBUTING.md` > "Docstrings de métodos públicos com kwargs" |
-| Registro na factory | dict `_SCRAPERS` em `src/juscraper/__init__.py`, formato `"módulo:Classe"` |
+| Regras de todo PR, testes, lint e supressões | `CONTRIBUTING.md` |
+| Em que camada fica cada módulo | `CLAUDE.md`, "Camadas de arquitetura"; `tests/test_grafo_de_camadas.py` |
+| Construtor, `cjsg_download`, `cjsg_parse`, `retomada`, catálogos | `src/juscraper/courts/_cjsg.py` |
+| Sessão, timeout, novas tentativas (`RequestPolicy`, `perfis_http`) | `src/juscraper/core/http.py` |
+| Nomes de parâmetros, datas, `paginas`, `tamanho_pagina` | `docs/api-conventions.md` |
+| Datas e texto na saída | `CONTRIBUTING.md`, "Datas na saída" e "Texto na saída"; `src/juscraper/core/tabelas.py` |
+| Bloqueio anti-bot e inteiro teor | `CONTRIBUTING.md`, "Bloqueio anti-bot" e "Download do inteiro teor" |
+| Registro do raspador | `_SCRAPERS` e as sobrecargas de `scraper` em `src/juscraper/__init__.py` |
+| Registro dos schemas nos testes | `tests/schemas/_registro.py` |
+| Samples, só pelo script de captura | `tests/fixtures/capture/`; `CONTRIBUTING.md`, regra 1 |
 
-Pontos do fluxo que costumam escapar:
+O que os gates não pegam, e fica com você:
 
-- **Retorno de `cjsg_download`.** Fora da família eSAJ, `cjsg_download` devolve a lista de respostas brutas (uma por página) e `cjsg_parse` recebe essa lista; o eSAJ ainda grava em disco e devolve o caminho. Confira num raspador recente antes de escrever, porque isso pode mudar.
-- **Aliases.** `query`/`termo` e `data_inicio`/`data_fim` são aliases **deprecados**: o pipeline os resolve e emite `DeprecationWarning`. Nome antigo específico do tribunal também entra como alias deprecado (`resolve_deprecated_alias`/`pop_deprecated_alias`), resolvido antes do pydantic. Raspador novo não cria alias novo sem motivo.
-- **User-Agent.** Não fixe UA no código. O `HTTPScraper` monta o identificável `juscraper/<versão>`, que é o default. Quando a medição da Etapa 2 mostrar que o portal só responde a cabeçalhos de navegador (bot manager, gating por UA), sobrescreva em `_configure_session` (ou na sessão própria do endpoint) e escreva na docstring ou no comentário o que foi medido. Quem faz isso hoje e como se acha com o comando em `references/juscraper-conventions.md`; a família eSAJ ainda fixa um UA antigo por requisição, legado que não serve de modelo.
-- **Timeout e retry por endpoint.** Portal que pendura conexão ganha um perfil em `perfis_http` com `RequestPolicy` (timeout, tentativas, retry em timeout) e o download passa `perfil=` ao `request_fn`, em vez de retry manual.
-- **Filtros em `**kwargs`, schema como lista única.** O template passa o `Input*` validado ao builder e ao manager, em vez de repetir os filtros em cada assinatura, e documenta cada campo do schema como bullet em `**kwargs` (a paridade de docstring confere). Raspador novo não cria alias específico: alias só existe para nome que já foi público.
-- **Lint sem dispensa.** Arquivo novo entra sem dispensa em `ruff.toml` (`CONTRIBUTING.md` > "Política de lint e adoção gradual" > "Alcance das dispensas"). Raspadores antigos passam no gate graças a dispensas herdadas; copie deles a estrutura, não as assinaturas. Script de captura novo registra com `logging`, porque `print` cai na regra T201.
-- **Combinações que o formulário recusa** (dois tipos de data juntos, filtro que uma base não tem) são validadas depois do pydantic e antes da primeira requisição, com `ValueError` claro.
-- Paginação, pausa entre páginas e barra de progresso: siga o template e o raspador de referência; a semântica de `paginas` está no `CLAUDE.md` do juscraper, seção "API pública".
+- O contrato de filtros manda **todos** os filtros da Etapa 1 numa chamada e confere contra um corpo literal, com os nomes do portal. Esperado montado pelo mesmo código da produção não pega filtro que ele deixou de mapear.
+- Combinação que o formulário recusa vira erro claro antes do primeiro pedido.
+- Raspador novo não cria alias: alias só existe para nome que já foi público.
 
-## Etapa 4. Testes
+## Etapa 4. Validação
 
-A política de testes é a do `CONTRIBUTING.md` do juscraper, seções "Tests" e "Adding a new tribunal", e o `CLAUDE.md` do juscraper diz que skills a seguem. Resumo do fluxo, sem substituir a lista de lá:
-
-1. **Script de captura** em `tests/fixtures/capture/<xx>.py`, rodado contra o backend real, que importa o payload builder e as constantes do `download.py` e grava os samples crus em `tests/<xx>/samples/<endpoint>/`. Sample nunca é escrito à mão.
-2. **Contrato offline** por método público (`test_<endpoint>_contract.py`) com `responses` servindo os samples e matcher de payload.
-3. **Propagação de filtros** (`test_<endpoint>_filters_contract.py`): todos os filtros mapeados na Etapa 1 numa só chamada, conferidos contra um corpo literal com os nomes de campo do backend. Esperado montado pelo mesmo payload builder da produção não pega filtro que o builder deixou de mapear.
-4. **Aliases deprecados**: um teste por alias aceito, com `pytest.warns(DeprecationWarning)` e o valor chegando ao backend como o canônico.
-5. **Schema**: teste do `Input*` e registro do `Input*` e do `Output*` conforme `CONTRIBUTING.md` > "Schemas pydantic" > "Checklist ao adicionar um tribunal novo", mais os casos de `CONTRIBUTING.md` > "Docstrings de métodos públicos com kwargs" > "Cobertura de paridade".
-6. **Integração**, se fizer, é camada extra em `test_<endpoint>_integration.py` com marker `integration` (e `anti_bot` se o portal bloqueia por IP), fora do `pytest` padrão. Nunca é o teste principal.
-
-Templates e o conjunto de testes de referência estão em `references/test-patterns.md`.
-
-## Etapa 5. Validação
+Registre o raspador cedo e rode os gates do repositório, que dizem o que falta (schemas, documentação, sobrecargas, cobertura, áreas de mutação):
 
 ```bash
-uv run pytest tests/<xx> tests/schemas
-uv run pre-commit run --files <arquivos alterados>   # o hook lint-policy exige origin/main local
-uv run python <caminho-da-skill>/scripts/validate_scraper.py <xx>   # da raiz do juscraper
+uv run pytest -n 4 tests/<xx> tests/schemas tests/test_*.py tests/core tests/utils
+git diff --name-only | xargs uv run pre-commit run --files    # arquivo novo: `git add -N` antes
+uv run pytest tests/<xx> -m integration                       # de IP residencial no Brasil
 ```
 
-`validate_scraper.py` confere a parte mecânica (estrutura, base da classe, imports proibidos, UA fixo, `_request_with_retry`, registro em `_SCRAPERS`, contratos, samples, captura, registro dos schemas). Ele não substitui a suíte nem a leitura do `CONTRIBUTING.md`, e só cobre `src/juscraper/courts/`; agregador se confere pela suíte e pelo `CONTRIBUTING.md`. Antes do pre-commit, veja `CONTRIBUTING.md` > "Comandos locais e pre-commit" (`git fetch origin`).
+Confira à mão: cada campo confirmado na Etapa 1 virou filtro ou foi excluído com motivo; a soma das páginas bate com o total do portal.
 
-Checagens manuais:
+Diagnóstico rápido: 403 ou conexão pendurada aponta para cabeçalhos, cookie de sessão ou TLS (o extra `tls`, em "Extras opcionais" de `docs/setup.md`); `ConnectionError` do `responses` no contrato quer dizer que o corpo enviado não bateu com o esperado; tabela vazia com HTTP 200 costuma ser seletor, chave JSON, encoding ou bloqueio disfarçado de busca vazia.
 
-- [ ] Todos os campos confirmados na Etapa 1 viraram filtro do schema ou foram excluídos com motivo dito ao usuário
-- [ ] Página 2 diferente da página 1
-- [ ] Colunas com nomes canônicos
-- [ ] Samples vieram do script de captura
-- [ ] Nenhum `DeprecationWarning` disparado pelo próprio código do raspador
+## Etapa 5. Documentação e PR
 
-Diagnóstico rápido: 403 ou conexão pendurada aponta para cabeçalhos ou cookie de sessão (volte à Etapa 2.4); `ConnectionError` do `responses` no contrato quer dizer que o corpo enviado não bateu com o matcher, e a comparação se faz contra o payload builder; DataFrame vazio com resposta 200 costuma ser seletor, chave JSON ou encoding.
+A página do tribunal, a referência e a tabela de filtros são geradas do código (`CONTRIBUTING.md`, "Site"): não as edite. Escreva o notebook `docs/notebooks/<xx>.ipynb`, no molde do modelo, e a entrada do CHANGELOG (`CONTRIBUTING.md`, "Changelog"). Abra o PR pela branch de feature.
 
-## Etapa 6. Documentação, changelog e PR
+## Quando parar
 
-- **Idioma.** Pelo `CLAUDE.md` do juscraper, seção "Idiomas": docstrings em `src/`, commits e comentários de PR em português; arquivos de `docs/` em inglês, por convenção do projeto. Alguns títulos antigos de `docs/index.qmd` e `docs/_quarto.yml` estão em português; não os traduza no PR do tribunal.
-- **Notebook** `docs/notebooks/<xx>.ipynb` com o fluxo público do raspador (busca simples, colunas, filtros, `*_download` e `*_parse` separados). Ele serve de documentação e de canário pós-refatoração (`CONTRIBUTING.md` > "Notebooks como sanity check").
-- **Site.** Acrescente o notebook à barra lateral e a classe à seção de tribunais do quartodoc em `docs/_quarto.yml`, e o tribunal à tabela de `docs/index.qmd`. A tabela de tribunais do `README.md` hoje diverge da de `docs/index.qmd`; pergunte ao mantenedor se o PR deve atualizar as duas.
-- **CHANGELOG** em `[Unreleased]` > `Added`, conforme `CLAUDE.md` do juscraper, seção "Changelog" (só efeito na API pública).
-- **PR** pela branch de feature, sem push direto em `main`, conforme "Worktree e GitHub".
-
-## Decisões de projeto
-
-- **Encoding.** Tribunal brasileiro usa `latin-1` com frequência (eSAJ). Quando o parser trata o encoding, o contrato carrega o sample com `load_sample_bytes`.
-- **Parsing de HTML.** `BeautifulSoup` com `lxml`; `pd.read_html()` basta para tabela simples. Contagem de resultados em HTML segue `CLAUDE.md` do juscraper, seção "Extração de número de páginas/resultados".
-- **Site sem API acessível por `requests`** (conteúdo só via JavaScript, só WebSocket, anti-bot que nem cabeçalhos de navegador nem cookie de WAF resolvem): pare e apresente as opções ao usuário, como navegador no código final (menos estável, exige autorização), fonte alternativa (Datajud, JusBR, PDPJ) ou marcar o tribunal como não suportado.
-
-## Conduta
-
-- Respeite `robots.txt` e mantenha pausa de pelo menos 1 segundo entre requisições.
-- Faça só as requisições necessárias para entender o site e capturar os samples.
-- Rode integração fora do horário comercial quando possível.
-- Não grave credenciais nem dados pessoais no código ou nos samples; o saneamento fica dentro do script de captura.
+Se o site não responde por HTTP nem com cabeçalhos de navegador, TLS de navegador ou cookie de WAF, pare e apresente as opções: fonte alternativa (DataJud, JusBR, PDPJ, arquivos publicados pelo tribunal) ou registrar o tribunal como não suportado. Respeite o `robots.txt` e o ritmo do portal.

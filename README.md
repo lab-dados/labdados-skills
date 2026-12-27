@@ -53,7 +53,7 @@ arquivo, sem descompactar, na seção de Skills das configurações do claude.ai
 execução de código precisa estar ativada; as skills que raspam sites ou instalam
 bibliotecas Python também dependem do acesso à rede liberado nessas configurações.
 A `juscraper-builder` e a `raspe-builder` foram feitas para o Claude Code: geram código
-num checkout local do juscraper ou do raspe, e a `raspe-builder` exige o Playwright MCP.
+num checkout local do juscraper ou do raspe.
 A `juscraper-builder-captcha` não tem zip, porque depende de arquivos da `juscraper-builder`.
 
 | Skill | Zip |
@@ -77,10 +77,10 @@ Os zips saem do workflow `release-skills`, a cada tag `v*` empurrada.
 | [dataframeit](plugins/dataframeit/skills/dataframeit/SKILL.md) | Enriquece DataFrames com LLMs — extracao estruturada via Pydantic | LLM, enriquecer dados, extrair informacao estruturada, DataFrame |
 | [openalex](plugins/openalex/skills/openalex/SKILL.md) | Busca e baixa artigos academicos do OpenAlex | Revisao sistematica, literatura academica, artigos, DOI |
 | [raspe](plugins/raspe/skills/raspe/SKILL.md) | Raspa dados de fontes oficiais brasileiras (Presidencia, Camara, Senado, IPEA, CAPES, CFM, ANS, ANVISA, SaudeLegis) e imprensa (Folha, NYT) | Legislacao federal, portarias ANVISA/ANS, normas sanitarias, materias de jornal |
-| [juscraper-builder](plugins/juscraper-builder/skills/juscraper-builder/SKILL.md) | Gera scraper Python para tribunal brasileiro (sem captcha) via engenharia reversa | Criar scraper de tribunal, implementar cjsg/cjpg/cpopg/cposg |
-| [juscraper-builder-captcha](plugins/juscraper-builder/skills/juscraper-builder-captcha/SKILL.md) | Gera scraper Python para tribunal com captcha (text-based via `txtcaptcha`) | Tribunal com captcha, reCAPTCHA detectado na pagina |
-| [raspe-builder](plugins/raspe-builder/skills/raspe-builder/SKILL.md) | Gera scraper Python para a biblioteca raspe (HTTP/HTML, HTTP/JSON, Playwright) — scraper + factory + testes offline + sync com a skill `raspe` | Adicionar fonte ao raspe, novo scraper para site governamental brasileiro, extender BaseScraper/PlaywrightScraper |
-| [raspador-builder](plugins/raspador-builder/skills/raspador-builder/SKILL.md) | Constroi do zero um programa Python autonomo (requests + pandas) que coleta os dados de qualquer site e salva em CSV: confere robots.txt e termos, procura a API antes de raspar o HTML, espera entre pedidos e testa a contagem contra o total do site | Programa que colete todos os resultados de uma busca, raspar um site que nenhuma biblioteca cobre, salvar em CSV |
+| [juscraper-builder](plugins/juscraper-builder/skills/juscraper-builder/SKILL.md) | Leva um tribunal brasileiro, inclusive tribunal de contas, do formulario de busca ate um PR no juscraper | Criar raspador de tribunal, implementar cjsg/cjpg/cpopg/cposg |
+| [juscraper-builder-captcha](plugins/juscraper-builder/skills/juscraper-builder-captcha/SKILL.md) | Decide o que fazer com o captcha de um tribunal: enfeite, imagem (`txtcaptcha`), token num Chrome comum ou parar | Tribunal com captcha, reCAPTCHA detectado na pagina |
+| [raspe-builder](plugins/raspe-builder/skills/raspe-builder/SKILL.md) | Leva uma fonte que nao e tribunal ate um PR no raspe (API, HTML, arquivos para baixar ou navegador) e sincroniza a skill `raspe` | Adicionar fonte ao raspe, raspar site governamental ou de imprensa, coletar listas ou arquivos publicados |
+| [raspador-builder](plugins/raspador-builder/skills/raspador-builder/SKILL.md) | Constroi do zero um programa Python autonomo (requests + pandas) que coleta os dados de qualquer site e salva em CSV: confere robots.txt e termos, procura a API antes de raspar o HTML, espera entre pedidos e testa a contagem contra o total do site | Programa que colete todos os resultados de uma busca, raspar um site que nao cabe no juscraper nem no raspe, salvar em CSV |
 | [explainer-video](plugins/explainer-video/skills/explainer-video/SKILL.md) | Gera video explicativo curto de uma ferramenta web (gravacao Playwright + narracao TTS), com upload opcional no YouTube | Video explicativo, demo em video, screencast, tutorial em video, video walkthrough |
 
 ## Pre-requisitos por skill
@@ -125,16 +125,16 @@ abaixo valem trocando `pip install` por `uv add` (num projeto com `pyproject.tom
 
 - Clone do juscraper com ambiente de desenvolvimento (`uv sync --extra dev`)
 - `juscraper-builder`: nenhum navegador obrigatorio; a engenharia reversa usa o navegador automatizado que a sessao tiver (Playwright MCP, Claude in Chrome, navegador do app) ou `curl`/`requests` lendo o HTML e o JavaScript do formulario
-- `juscraper-builder-captcha`: os mesmos da `juscraper-builder`, que ela usa; para captcha de imagem, `txtcaptcha` pelo extra `[tjmg]` do juscraper
+- `juscraper-builder-captcha`: os mesmos da `juscraper-builder`, que ela usa; para captcha de imagem, o extra `captcha` do juscraper; para captcha com token, o Chrome instalado
 - Python conforme o `pyproject.toml` do juscraper
 
 ### raspe-builder
 
-- Playwright MCP configurado no Claude Code (para engenharia reversa)
+- Playwright MCP ou outro navegador automatizado da sessao (para engenharia reversa)
 - Repositorio `bdcdo/raspe` clonado localmente em qualquer caminho — a
   skill usa o diretorio atual ou o clone irmao `../raspe` e, se nao
   achar nenhum, pergunta o caminho
-- `uv pip install -e ".[dev,browser]"` no repo raspe + `python -m playwright install chromium`
+- `uv pip install -e ".[all]"` no repo raspe; para fonte com navegador, tambem `python -m playwright install chromium`
 - A skill gera codigo dentro do repo raspe (scraper, factory, testes offline com `responses`)
   e tambem atualiza a skill `raspe` deste marketplace com a nova fonte, num clone do
   `labdados-skills`: o diretorio atual ou o irmao `labdados-skills` do clone do raspe e, se
