@@ -4,6 +4,20 @@ Todas as mudanças notaveis deste marketplace serao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/); versionamento
 segue [Semantic Versioning](https://semver.org/).
 
+## [1.18.26] - 2026-12-27
+
+Modificado:
+
+- `raspe` (plugin 1.2.0): alinhada a `main` do raspe (`6824140`), que passou de 13 para 178 fontes com as tabelas de Dados Abertos da Camara e do Senado e a Receita Federal.
+  - Onze references novas: `dados-abertos.md` (regras comuns e como ler parametros e colunas no pacote instalado), nove de area (deputados, votacoes e eventos, arquivos anuais, senadores, plenario, comissoes, normas e orcamento, servidores, contratacoes) e `receita.md`. As tabelas de detalhe de proposicoes e processos ficam em `camara_proposicoes.md` e `senado_processos.md`, que ganham tambem os filtros novos.
+  - `SKILL.md`: roteamento e vocabulario por area, `description` com os gatilhos novos, aviso sobre dado pessoal e sobre contar as consultas antes.
+  - Sai a matriz de colunas da `fontes.md`, que repetia as tabelas das references.
+- `raspe-builder` (plugin 1.1.1): `raspe-skill-sync.md` segue o desenho novo, e a regra de cache das fontes em arquivos aponta para "Que fontes entram", do `CONTRIBUTING.md` do raspe.
+
+Corrigido:
+
+- `raspe`: colunas de `camara` e `senado` (nao ha `descricao` nem `trecho_descricao`) e o Exemplo 1, que as renomeava; `tipo_materia` invalido na Camara levanta erro; `revogada` do CFM e `S`, `N` ou `U`; `sleep_time` padrao de 1 s; o que `expand`, `remove_duplicates`, `extract` e `check` fazem.
+
 ## [1.18.25] - 2026-12-27
 
 Modificado:

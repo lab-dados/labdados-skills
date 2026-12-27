@@ -1,155 +1,65 @@
 # Sincronização com a skill `raspe` do marketplace
 
-Após criar uma fonte nova no repo `raspe` e validar que os testes
-passam, atualize a skill `raspe` deste marketplace (em
-`<MARKETPLACE_ROOT>/plugins/raspe/skills/raspe/`, onde
-`<MARKETPLACE_ROOT>` é o clone local de `lab-dados/labdados-skills`,
-achado nos Pré-requisitos do `SKILL.md`)
-para que ela ensine usuários a usar a fonte nova.
+Depois do PR da fonte no repo `raspe`, atualize a skill `raspe` deste marketplace, em `<MARKETPLACE_ROOT>/plugins/raspe/skills/raspe/` (`<MARKETPLACE_ROOT>` é o clone local de `lab-dados/labdados-skills`, achado nos Pré-requisitos do `SKILL.md`). Sem isso, a biblioteca tem a fonte, mas quem instala a skill não a descobre.
 
-Sem essa sincronização, a biblioteca tem a fonte mas a skill que
-documenta a biblioteca não — quem rodar `/plugin install raspe@labdados-skills`
-não vai descobrir a nova fonte.
+O que a skill precisa dizer é **como achar a fonte certa, como chamá-la e o que nela engana**. Parâmetros e colunas o pacote instalado já descreve (`schema_entrada` e `schema_saida`), e a skill ensina a lê-los em `references/dados-abertos.md`: não os copie à mão.
 
-## Arquivos a editar
+## Qual é o caso
 
-```
-plugins/raspe/skills/raspe/
-├── SKILL.md                             # tabelas e description
-└── references/
-    ├── fontes.md                        # matrizes
-    └── <fonte>.md                       # NOVO — assinatura, colunas, exemplos
-```
+| A fonte nova é... | O que fazer |
+|---|---|
+| Tabela de Dados Abertos da Câmara ou do Senado, de área que a skill já cobre | Uma linha na tabela da reference da área (item 1) |
+| Tabela de Dados Abertos de área nova | Reference nova de área e roteamento (itens 1 e 3) |
+| Fonte com site próprio (agência, órgão, jornal) | Reference própria, roteamento e `fontes.md` (itens 2, 3 e 4) |
 
-## 1. `plugins/raspe/skills/raspe/SKILL.md`
+O script do item 5 aceita sem texto novo, só com um aviso, a tabela de família já citada (`raspe.senado_sessoes_x()`, com `raspe.senado_sessoes()` na skill). Mesmo assim, acrescente a linha: é ela que diz ao agente que a tabela existe.
 
-Três tabelas + a `description` do frontmatter.
+## 1. Linha na reference da área
 
-### Tabela "Roteamento de decisão"
-
-Adicione uma linha:
+As de área são `references/camara-*.md` e `references/senado-*.md`. As tabelas de detalhe de proposições e de processos ficam em `camara_proposicoes.md` e `senado_processos.md`, e as da Receita, em `receita.md`.
 
 ```
-| Quero {descrição curta do dado} | `raspe.{fonte}()` | {Tecnologia} | `{parametro-chave}` | {Autenticação} |
+| `raspe.{fonte}()` | {o que é cada linha} | `{filtro}` (obrigatório), `{filtro}` |
 ```
 
-Onde:
-- **Tecnologia**: `HTTP`, `HTTP (JSON)`, `Playwright`, ou
-  `Playwright + stealth`.
-- **Parametro-chave**: `pesquisa`, o kwarg de busca de toda fonte com
-  schema.
-- **Autenticação**: `nenhuma`, `API key`, ou similar.
+- Na coluna de filtros, só nome de parâmetro vai sozinho entre crases: o script confere cada um. Valor vai com aspas (`"VIGENTE"`).
+- Abaixo da tabela, só o que engana: período que a API corta, série com lacuna, sinal trocado, id que se repete, dado pessoal. O que o `ValidationError` já diz não precisa de texto.
 
-Mantenha a ordem aproximada da tabela (legislação → órgãos → imprensa →
-playwright).
+## 2. Reference própria: `references/<fonte>.md`
 
-### Tabela "Vocabulário do pesquisador → factory"
-
-Adicione termos informais que o usuário pode usar para se referir à
-fonte nova:
-
-```
-| "{termo informal 1}", "{termo informal 2}", ... | `{fonte}` |
-```
-
-Exemplo, se a fonte nova for Tesouro Nacional:
-`| "dívida pública", "títulos do tesouro", "tesouro nacional" | tesouro |`
-
-### Frontmatter `description`
-
-A `description` diz só quando usar a skill, porque custa contexto em toda
-sessão (`CLAUDE.md` do marketplace, "How skills work"). Se nenhum gatilho
-atual cobre a fonte nova, acrescente o nome dela ou o tipo de dado. O limite
-da especificação é de 1024 caracteres.
-
-### Tabela "Arquivos de referência"
-
-No final do `SKILL.md`, há uma tabela mapeando arquivos em
-`references/`. Adicione:
-
-```
-| `references/{fonte}.md` | Antes de chamar `raspe.{fonte}()`. |
-```
-
-## 2. `plugins/raspe/skills/raspe/references/fontes.md`
-
-Matrizes para atualizar, na ordem em que aparecem no arquivo (a de colunas é gerada):
-
-### Matriz geral
-
-```
-| {Fonte} | `raspe.{fonte}()` | {URL oficial} | {Tecnologia} | {Auth} | `{parametro-chave}` |
-```
-
-### Colunas retornadas
-
-Não edite: a matriz fica entre marcadores `colunas-raspe:matriz` e sai
-do `docs/colunas.md` do raspe pelo script do fim do item 3.
-
-### Limites de coleta
-
-```
-| `{fonte}` | {limite explícito} | {observação} |
-```
-
-Se não há limite documentado, registre `nenhum explicito`.
-
-### Cobertura e volume típico
-
-Texto livre na seção do mesmo nome. Adicione um parágrafo curto sobre o
-que a fonte cobre (período histórico, tipo de documento, escopo).
-
-### Nomes de coluna em dataframeit / análise textual
-
-```
-| `{fonte}` | `{coluna_recomendada}` |
-```
-
-Recomende a coluna com texto significativo (ementa, descrição, resumo).
-Para fontes só de metadados, recomende `titulo` com nota explicando que
-não há abstract.
-
-### Combinação com outras fontes
-
-Se a fonte nova se combina naturalmente com alguma já existente (ex:
-agência reguladora setorial que dialoga com SaudeLegis), adicione na
-seção "Quando combinar fontes".
-
-## 3. `plugins/raspe/skills/raspe/references/<fonte>.md`
-
-Copie a estrutura de `references/ipea.md` (HTTP) ou `references/saudelegis.md`
-(navegador), da skill `raspe`: assinatura, parâmetros, colunas, exemplos,
-limites, erros comuns e `text_column` recomendada. As colunas ficam entre estes
-marcadores:
+Copie a estrutura de `references/ipea.md` (HTTP) ou `references/saudelegis.md` (navegador): escopo, assinatura, colunas, parâmetros, gotchas, exemplo e `text_column` recomendada. As colunas ficam entre estes marcadores, vazios, que o script preenche:
 
 ```markdown
 <!-- colunas-raspe:tabela:inicio (gerado por scripts/colunas_raspe.py do docs/colunas.md do raspe; nao editar a mao) -->
 <!-- colunas-raspe:tabela:fim -->
 ```
 
-Deixe os dois marcadores vazios e, em `<MARKETPLACE_ROOT>`, preencha a
-tabela da fonte e a matriz da `fontes.md` com o `docs/colunas.md`
-regerado na Etapa 5 do `SKILL.md`. O script reescreve os blocos
-de todas as fontes: com a branch do raspe atrasada em relação à `main`,
-ele desfaria mudanças de outras fontes, então atualize a branch antes de
-regerar o documento.
+O nome do arquivo é o da fábrica. Descrição errada se corrige no `Output{Fonte}` do raspe, e não na cópia.
+
+## 3. `SKILL.md`
+
+- **"Roteamento de decisão"**: uma linha na tabela de busca por termo ou na de Dados Abertos, conforme a fonte.
+- **"Vocabulário do pesquisador → factory"**: os termos informais com que o usuário pede o dado. Exemplo, se a fonte nova for o Tesouro Nacional: `| "dívida pública", "títulos do tesouro" | tesouro |`.
+- **"Arquivos de referência"**: toda reference precisa ser citada pelo nome na `SKILL.md`, e o script confere.
+- **`description` do frontmatter**: diz só quando usar a skill, porque custa contexto em toda sessão (`CLAUDE.md` do marketplace, "How skills work"). Se nenhum gatilho atual cobre a fonte, acrescente o nome dela ou o tipo de dado. O limite da especificação é de 1024 caracteres.
+
+## 4. `references/fontes.md`
+
+Só para o que ajuda a escolher entre fontes: linha na "Matriz geral", limite em "Limites de coleta" (se não houver, `nenhum explícito`), cobertura em "Cobertura e volume típico", a coluna de texto em "Nomes de coluna em dataframeit" (ementa, descrição, resumo; o script confere se ela existe) e, se a fonte combina com outra, "Quando combinar fontes". Assinatura de fonte com busca por termo entra também na tabela de `references/api.md`.
+
+## 5. Conferir
+
+Em `<MARKETPLACE_ROOT>`, com o clone do raspe (`<raspe>`) na branch da fonte e atualizado com a `main`, senão o script desfaz mudanças de outras fontes:
 
 ```bash
-python scripts/colunas_raspe.py <raspe>/docs/colunas.md   # <raspe>: o clone do raspe
+uv run --no-project --python 3.12 --with-editable <raspe> python scripts/colunas_raspe.py           # preenche as tabelas
+uv run --no-project --python 3.12 --with-editable <raspe> python scripts/colunas_raspe.py --check   # so confere
 ```
 
-O script copia a seção do documento cujo título traz `raspe.{fonte}()`;
-fontes com o mesmo schema dividem a seção, como `raspe.ans()` e
-`raspe.anvisa()`. Descrição errada se corrige no `Output{Fonte}` do
-raspe, regerando o documento, e não na cópia. O workflow
-`colunas-raspe` confere os blocos contra a `main` do raspe, então este
-PR só passa depois que o PR da fonte for mergeado lá.
+O script importa o raspe, sem fazer pedido a portal, e acusa fonte que a skill não deixa achar, nome de fonte, parâmetro ou `text_column` que não existe, reference não citada e tabela velha. O workflow `colunas-raspe` roda o `--check` contra a `main` do raspe: este PR só passa depois do merge do PR da fonte.
 
-## 4. Versões e CHANGELOG
+Rode também os exemplos novos uma vez, com o menor número de pedidos ao portal.
 
-Siga "Editing conventions" do `CLAUDE.md` do marketplace: a versão do plugin
-`raspe` e a do marketplace sobem no mesmo PR, com entrada no `CHANGELOG.md`.
+## 6. Versões e CHANGELOG
 
-Após o sync, gere um commit dedicado:
-`docs(raspe): adiciona referência da fonte <fonte>` (separado do PR no
-repo raspe).
+Siga "Editing conventions" do `CLAUDE.md` do marketplace: a versão do plugin `raspe` e a do marketplace sobem no mesmo PR, com entrada no `CHANGELOG.md`. Commit dedicado, separado do PR no repo raspe: `docs(raspe): adiciona a fonte <fonte>`.

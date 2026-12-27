@@ -1,10 +1,11 @@
 name: colunas-raspe
 
-# Confere as tabelas de colunas da skill raspe contra o docs/colunas.md da main
-# do raspe. Em PR, reprova a mudanca que deixa a skill fora de sincronia. No
-# agendamento semanal, pega o caso inverso: o raspe mudou um schema de saida e a
-# skill nao acompanhou. A falha do agendamento chega por e-mail a quem mexeu por
-# ultimo no cron. O docs/colunas.md e lido como texto: nada do raspe e executado.
+# Confere a skill raspe contra a main do raspe: fontes que a skill nao deixa achar,
+# nomes que nao existem e tabelas de colunas velhas. Em PR, reprova a mudanca que
+# deixa a skill fora de sincronia. No agendamento semanal, pega o caso inverso: o
+# raspe mudou e a skill nao acompanhou. A falha do agendamento chega por e-mail a
+# quem mexeu por ultimo no cron. O script importa o raspe, sem fazer pedido a portal
+# nenhum: o job executa codigo da main de la, e por isso so tem leitura e nenhum segredo.
 
 # Sem `push` na main: ela so recebe o que um PR ja conferiu, e o agendamento pega
 # a mudanca do raspe. Os testes do script rodam no validate.yml (pre-commit).
@@ -40,10 +41,10 @@ jobs:
           ref: main
           path: raspe
           persist-credentials: false
-          sparse-checkout: docs/colunas.md
-          sparse-checkout-cone-mode: false
+
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
 
       - name: Skill em sincronia com o raspe
         run: |
           echo "raspe main em $(git -C raspe rev-parse --short HEAD)"
-          python3 scripts/colunas_raspe.py raspe/docs/colunas.md --check
+          uv run --no-project --python 3.12 --with-editable ./raspe python scripts/colunas_raspe.py --check

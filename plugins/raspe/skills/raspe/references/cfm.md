@@ -37,8 +37,8 @@ raspe.cfm().raspar(
 
 ## Parâmetros específicos
 
-- `uf`: sigla da UF para filtrar CRMs (ex.: `uf="SP"`). Vazio = todos (CFM + todos os CRMs).
-- `revogada`: `"1"` para incluir apenas revogadas, vazio para todas.
+- `uf`: sigla da UF para filtrar CRMs (ex.: `uf="SP"`), ou `"BR"` para o próprio CFM. Vazio = todos (CFM + todos os CRMs).
+- `revogada`: `"S"` só as revogadas, `"N"` só as em vigor, `"U"` só as suspensas, vazio para todas.
 - `numero`: número exato da norma.
 - `ano`: ano da norma, com quatro dígitos.
 
@@ -47,7 +47,7 @@ Por default, a busca inclui todos os 5 tipos (Resolução, Parecer, Emenda, Norm
 ## Gotchas
 
 - **Paginação com 15 itens por página**, 1-based.
-- O portal às vezes reporta "0 registros encontrados" — o scraper trata esse caso e retorna DataFrame vazio sem erro.
+- Busca sem resultado devolve DataFrame vazio, sem erro.
 
 ## Exemplo
 
@@ -57,7 +57,7 @@ import raspe
 # Todas as normas sobre "telemedicina"
 df = raspe.cfm().raspar(pesquisa="telemedicina", paginas=range(1, 3))
 
-# Só as do CRM de São Paulo
+# Só as do CRM de São Paulo; `uf="BR"` traria só as do CFM
 df_sp = raspe.cfm().raspar(pesquisa="telemedicina", uf="SP", paginas=range(1, 3))
 
 # Os rótulos de situação vêm do portal: confira-os antes de filtrar

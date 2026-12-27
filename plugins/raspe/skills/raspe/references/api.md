@@ -4,20 +4,25 @@ Assinaturas públicas exportadas em `raspe/__init__.py`. Todas as factories reto
 
 ## Factories
 
+As fontes com busca por termo estão nas duas tabelas abaixo. As tabelas de Dados Abertos da Câmara e do Senado (`raspe.camara_votacoes()`, `raspe.senado_servidores()` e outras) e as de atos da Receita não têm busca por termo: os filtros de cada uma estão na reference da área, e as regras comuns, em `references/dados-abertos.md`.
+
 ### Fontes HTTP (não precisam de `[browser]`)
+
+O construtor de todas aceita `debug: bool = True`, que guarda em disco as respostas baixadas; `debug=False` as apaga.
 
 | Factory | Construtor | Parâmetros de `.raspar()` |
 |---|---|---|
-| `raspe.presidencia()` | sem args | `pesquisa: str \| list[str]`, `paginas: range = None` |
-| `raspe.camara()` | sem args | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `tipo_materia: str = ''`, `paginas: range = None` |
-| `raspe.senado()` | sem args | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `tipo_materia: str = ''`, `paginas: range = None` |
-| `raspe.camara_proposicoes()` | sem args | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
-| `raspe.senado_processos()` | sem args | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
-| `raspe.ipea()` | sem args | `pesquisa: str \| list[str]`, `paginas: range = None` |
-| `raspe.capes()` | sem args | `pesquisa: str \| list[str]`, `paginas: range = None` |
-| `raspe.cfm()` | sem args | `pesquisa: str \| list[str] = ''`, `uf: str = ''`, `revogada: str = ''`, `numero: str = ''`, `ano: int = None`, `paginas: range = None` |
-| `raspe.folha()` | sem args | `pesquisa: str \| list[str]`, `site: Literal['todos','online','jornal'] = 'todos'`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
-| `raspe.nyt(api_key=...)` | `api_key: str \| None = None` (fallback: env `NYT_API_KEY`) | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `sort: Literal['best','newest','oldest','relevance'] = 'newest'`, `filtro: str = ''`, `paginas: range = None` |
+| `raspe.presidencia()` | `debug` | `pesquisa: str \| list[str]`, `paginas: range = None` |
+| `raspe.camara()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `tipo_materia: str = ''`, `paginas: range = None` |
+| `raspe.senado()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `tipo_materia: str = ''`, `paginas: range = None` |
+| `raspe.camara_proposicoes()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `numero: int = None`, `autor: str = ''`, `id_autor: int = None`, `sigla_partido_autor: str = ''`, `sigla_uf_autor: str = ''`, `cod_tema: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
+| `raspe.senado_processos()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `numero: int = None`, `autor: str = ''`, `id_autor: int = None`, `sigla_situacao: str = ''`, `tramitando: bool = None`, `sigla_tipo_deliberacao: str = ''`, `casa: str = ''`, `tipo_norma: str = ''`, `numero_norma: int = None`, `ano_norma: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
+| `raspe.ipea()` | `debug` | `pesquisa: str \| list[str]`, `paginas: range = None` |
+| `raspe.capes()` | `debug` | `pesquisa: str \| list[str]`, `paginas: range = None` |
+| `raspe.cfm()` | `debug` | `pesquisa: str \| list[str] = ''`, `uf: str = ''`, `revogada: str = ''`, `numero: str = ''`, `ano: int = None`, `paginas: range = None` |
+| `raspe.folha()` | `debug` | `pesquisa: str \| list[str]`, `site: Literal['todos','online','jornal'] = 'todos'`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
+| `raspe.receita()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `numero: str = ''`, `tipo: str = ''`, `orgao: str = ''`, `apenas_vigentes: bool = False`, `paginas: range = None` |
+| `raspe.nyt(api_key=...)` | `debug`; `api_key: str \| None = None` (fallback: env `NYT_API_KEY`) | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `sort: Literal['best','newest','oldest','relevance'] = 'newest'`, `filtro: str = ''`, `paginas: range = None` |
 
 ### Fontes Playwright (requerem `raspe[browser]`)
 
@@ -39,20 +44,20 @@ df = s.raspar(pesquisa="dispositivo médico")
 
 ### `paginas: range | None`
 
-Controla quantas páginas baixar, **só nas fontes HTTP** (nas Playwright, levanta `ValidationError`; ver acima). `range(1, 4)` baixa páginas 1, 2, 3 (1-based). Default `None` = todas as páginas disponíveis até o limite da fonte.
+Controla quantas páginas baixar, **só nas fontes HTTP com busca por termo** (nas Playwright e nas tabelas de Dados Abertos, levanta `ValidationError`). `range(1, 4)` baixa páginas 1, 2, 3 (1-based). Default `None` = todas as páginas disponíveis até o limite da fonte.
 
 **Sempre passe um range pequeno em buscas novas** para checar o volume antes de expandir.
 
 ### Listas em parâmetros de busca
 
-Todas as fontes buscam por `pesquisa`. Os nomes antigos (`texto` em `cfm` e `nyt`, `assunto` em `saudelegis`, `termo` em `ans` e `anvisa`) ainda são aceitos, com `DeprecationWarning`. Nas fontes HTTP, `pesquisa` aceita `str` ou `list[str]`. Com lista, o scraper roda a raspagem em sequência para cada valor e concatena, adicionando uma coluna `termo_busca` para rastreabilidade. As fontes Playwright (`saudelegis`, `ans`, `anvisa`) recusam lista com `ValidationError`: passe uma string por chamada.
+As fontes com busca por termo usam `pesquisa`. Os nomes antigos (`texto` em `cfm` e `nyt`, `assunto` em `saudelegis`, `termo` em `ans` e `anvisa`) ainda são aceitos, com `DeprecationWarning`. Nas fontes HTTP, `pesquisa` aceita `str` ou `list[str]`. Com lista, o scraper roda a raspagem em sequência para cada valor e concatena, adicionando uma coluna `termo_busca` para rastreabilidade. As fontes Playwright (`saudelegis`, `ans`, `anvisa`) recusam lista com `ValidationError`: passe uma string por chamada.
 
 ```python
 df = raspe.senado().raspar(pesquisa=["educação", "saúde"])
 # df['termo_busca'].unique() -> ['educação', 'saúde']
 ```
 
-Só `pesquisa` aceita lista. Lista em outro parâmetro, ou parâmetro desconhecido, levanta `ValidationError`, em todas as fontes.
+Nessas fontes, só `pesquisa` aceita lista. Nas tabelas de Dados Abertos, os ids e alguns códigos aceitam. Lista em outro parâmetro, ou parâmetro desconhecido, levanta `ValidationError`, em todas as fontes.
 
 ### Datas
 
@@ -64,9 +69,9 @@ Só `pesquisa` aceita lista. Lista em outro parâmetro, ou parâmetro desconheci
 
 ## Retorno de `.raspar()`
 
-Sempre `pandas.DataFrame`. As colunas variam por fonte — veja `references/fontes.md` para a matriz completa.
+Sempre `pandas.DataFrame`. As colunas variam por fonte: estão na reference da fonte ou, nas tabelas de Dados Abertos, no próprio pacote (`references/dados-abertos.md`). Em qualquer uma, `raspe.cfm().schema_saida.colunas()` as lista sem fazer pedido.
 
-Nas fontes com schema de saída, o DataFrame sempre termina na coluna `termo_busca`, com o valor de `pesquisa` ou, numa busca com lista, o item de cada linha; as colunas saem na ordem do schema, e uma busca sem resultado devolve DataFrame vazio com essas mesmas colunas. As fontes ainda sem schema de saída (veja a matriz de colunas da `references/fontes.md`) também terminam em `termo_busca`, vazia quando a busca foi sem `pesquisa`.
+Nas fontes com busca por termo, o DataFrame sempre termina na coluna `termo_busca`, com o valor de `pesquisa` ou, numa busca com lista, o item de cada linha; as colunas saem na ordem do schema, e uma busca sem resultado devolve DataFrame vazio com essas mesmas colunas. Nas tabelas de Dados Abertos não há `termo_busca`: a coluna do id pedido diz de onde veio cada linha. Só `raspe.camara_arquivos()` não tem schema de saída.
 
 ## Utilitários exportados
 
@@ -74,10 +79,10 @@ Em `raspe.*`:
 
 | Função | Uso |
 |---|---|
-| `expand(df, col)` | Expande uma coluna com expressões lógicas em múltiplas linhas. |
-| `remove_duplicates(df)` | Remove duplicatas considerando colunas-chave padrão. |
-| `extract(df, ...)` | Extrai padrões de texto. |
-| `check(...)` | Valida estrutura de dados. |
+| `expand(expressao)` | Recebe uma expressão com `E`, `OU` e parênteses e devolve a lista de buscas equivalentes: `"doença E (rara OU órfã)"` vira `["doença rara", "doença órfã"]`, que serve de `pesquisa`. Cada termo precisa ser **uma palavra só**: com `"inteligência artificial E saúde"`, a função corta o resto sem avisar e devolve `["inteligência"]`. Confira a lista antes de usar. |
+| `remove_duplicates(df)` | Junta as linhas de mesmo `link` e soma os termos em `termo_busca`. Só serve a DataFrame com essas duas colunas; nos demais, use `df.drop_duplicates(subset=...)`. |
+| `extract(df, col)` | Baixa a página de cada endereço da coluna `col`, um pedido por linha, e põe o texto em `<col>_content`. O link que falha sai com texto vazio, só com um `print`. |
+| `check(df)` | Conta quantas vezes cada palavra de `termo_busca` aparece em `link_content` (depois de `extract(df, "link")`), uma coluna por palavra. |
 | `validar_data(data_str)` | Normaliza string de data para `YYYY-MM-DD`. |
 | `validar_intervalo_datas(inicio, fim)` | Valida e normaliza intervalo. |
 
@@ -103,7 +108,7 @@ Nas fontes HTTP, toda requisição, da página 1 (que também dá a contagem de 
 
 - **429 (rate limit)**: espera o header `Retry-After`, limitado a `max_retry_after=300` segundos, ou `2^tentativa` segundos sem ele. Esgotadas as tentativas, `RateLimitError`.
 - **5xx (erro de servidor)**: espera `2^tentativa` segundos. Esgotadas as tentativas, `APIError`.
-- **Falha de conexão** (inclusive `ConnectTimeout`): mesmo esquema. Esgotadas as tentativas, sobe o `requests.ConnectionError`.
+- **Falha de conexão** (inclusive `ConnectTimeout` e resposta cortada no meio): mesmo esquema. Esgotadas as tentativas, sobe o `requests.ConnectionError`.
 - **`ReadTimeout`** (o servidor recebeu o pedido e não respondeu dentro de `timeout`): sobe na hora, sem nova tentativa.
 - **Outro 4xx**: sem nova tentativa; sobe como `requests.HTTPError` (no NYT, na página 1, como `APIKeyError` ou `APIError`).
 
@@ -123,8 +128,8 @@ df = scraper("capes").raspar(pesquisa="natjus", paginas=range(1, 2))
 
 Em instâncias de `BaseScraper`, os seguintes atributos controlam comportamento:
 
-- `sleep_time: int = 2` (NYT: 12, por causa do rate limit). Aumentar é seguro; reduzir causa bloqueio.
-- `timeout: tuple[int, int] = (10, 30)` — `(connect, read)` em segundos.
+- `sleep_time: float = 1`, o intervalo mínimo em segundos entre dois pedidos da mesma instância (0,5 nas tabelas de Dados Abertos; 12 no NYT, por causa do rate limit). Aumentar é seguro; reduzir causa bloqueio.
+- `timeout: tuple[int, int] = (10, 30)` — `(connect, read)` em segundos. Nas fontes de resposta lenta (CFM, textos da Receita, contratações do Senado), `(10, 120)`.
 - `max_retries: int = 3`.
 - `max_retry_after: int = 300` — espera máxima, em segundos, pedida pelo `Retry-After` de um 429.
 

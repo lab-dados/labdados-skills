@@ -10,7 +10,7 @@ Esta skill leva uma fonte do site até um PR na biblioteca [`raspe`](https://git
 ## O que entra no raspe
 
 - **Toda fonte que não é tribunal**, também quando o site só publica uma lista ou arquivos para baixar. Tribunal, inclusive de contas, vai para o juscraper: pare e use a skill `juscraper-builder`. Só o que não couber em nenhuma das duas bibliotecas ganha programa próprio (`raspador-builder`).
-- **Fonte que publica os dados em arquivos** (CSV, ZIP, dump): se o que a pesquisa pede está neles, eles vêm antes da raspagem da busca, e o raspador baixa tudo uma vez, guarda num cache local e, nas chamadas seguintes, baixa só o que é novo ou mudou no portal. Antes de desenhar o cache, veja no código e nos PRs abertos do raspe e do juscraper se já há um raspador que faça isso; se não houver, apresente o desenho ao usuário. O "Fora do escopo: cache" do `CONTRIBUTING.md` trata das tabelas das APIs da Câmara e do Senado, e não destas fontes.
+- **Fonte que publica os dados em arquivos** (CSV, ZIP, dump): se o que a pesquisa pede está neles, eles vêm antes da raspagem da busca, e o raspador baixa tudo uma vez, guarda num cache local e, nas chamadas seguintes, baixa só o que é novo ou mudou no portal. Antes de desenhar o cache, veja no código e nos PRs abertos do raspe e do juscraper se já há um raspador que faça isso; se não houver, apresente o desenho ao usuário. A regra está em "Que fontes entram", no `CONTRIBUTING.md`.
 
 ## Pré-requisitos
 
