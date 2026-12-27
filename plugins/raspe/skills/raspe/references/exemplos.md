@@ -17,10 +17,9 @@ df_pres = raspe.presidencia().raspar(pesquisa=termo, paginas=range(1, 4))
 df_cam  = raspe.camara().raspar(pesquisa=termo, paginas=range(1, 4))
 df_sen  = raspe.senado().raspar(pesquisa=termo, paginas=range(1, 4))
 
-# Normaliza coluna "link" para facilitar concat
+# Uniformiza os nomes: as três passam a ter titulo, link e ementa
 df_pres = df_pres.rename(columns={"nome": "titulo", "descricao": "ementa"})
-df_cam  = df_cam.rename(columns={"descricao": "ementa"})
-df_sen  = df_sen.rename(columns={"link_norma": "link", "trecho_descricao": "ementa"})
+df_sen  = df_sen.rename(columns={"link_norma": "link"})
 
 # Adiciona coluna indicando a fonte
 df_pres["fonte"] = "presidencia"
