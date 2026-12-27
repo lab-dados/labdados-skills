@@ -14,7 +14,7 @@ Esta skill leva uma fonte do site até um PR na biblioteca [`raspe`](https://git
 
 ## Pré-requisitos
 
-1. **Clone do raspe**, chamado aqui de `<RASPE_REPO>`: o diretório atual ou o irmão `../raspe`. Confirme o caminho com o usuário; se não achar, pergunte. Instale como manda o `CLAUDE.md` de lá, seção "Desenvolvimento".
+1. **Clone do raspe**, chamado aqui de `<RASPE_REPO>`: o diretório atual ou o irmão `../raspe`. Confirme o caminho com o usuário; se não achar, pergunte. Instale como manda o `CLAUDE.md` de lá, seção "Desenvolvimento". Fonte com navegador precisa também de `python -m playwright install chromium`, para a captura e a chamada real; só os testes offline o dispensam.
 2. **Clone do `labdados-skills`**, chamado de `<MARKETPLACE_ROOT>`, para a Etapa 6: o diretório atual ou o irmão do clone do raspe.
 3. **Playwright MCP** ou outro navegador automatizado da sessão, para a engenharia reversa.
 4. **PR aberto ou branch de outra pessoa** sobre a fonte: se houver, parta dali, com crédito.
@@ -26,7 +26,7 @@ Leia o `CLAUDE.md` do raspe inteiro e o modelo do caminho escolhido na Etapa 1, 
 | Tabela das APIs de Dados Abertos da Câmara ou do Senado | `CONTRIBUTING.md`, "Como acrescentar uma tabela": siga aquele roteiro no lugar das Etapas 2 a 5 |
 | HTTP com HTML | `src/raspe/scrapers/ipea.py` (enxuto) e `src/raspe/scrapers/capes.py` (muitos campos) |
 | HTTP com JSON | `src/raspe/scrapers/nyt.py` |
-| Arquivos para baixar | `src/raspe/scrapers/camara_arquivos.py` (o download; ele não tem cache entre chamadas) |
+| Arquivos para baixar | `src/raspe/scrapers/camara_arquivos.py` (só o download: ele não tem cache entre chamadas, e a falta de schema de saída é exceção dele, que a fonte nova não repete) |
 | Navegador | `src/raspe/scrapers/saudelegis.py` e `src/raspe/scrapers/datalegis.py` |
 
 As bases estão em `src/raspe/base_scraper.py`, `src/raspe/html_scraper.py`, `src/raspe/playwright_scraper.py` e `src/raspe/abstract_scraper.py`. Leia as docstrings antes de escrever: sessão, pausa, novas tentativas, paginação, leitura das páginas e avisos já estão prontos.
@@ -46,7 +46,7 @@ Apresente ao usuário **todos** os campos de busca, o caminho escolhido e o que 
 
 ## Etapa 2. Captura das requisições
 
-Siga `references/playwright-mcp-recon.md`. Planeje para gastar poucos pedidos: guarde cada resposta em arquivo, numa pasta temporária, e analise dali.
+Siga `references/engenharia-reversa.md`. Planeje para gastar poucos pedidos: guarde cada resposta em arquivo, numa pasta temporária, e analise dali.
 
 **Confira a paginação com `requests` antes de escrever o raspador.** A URL que o navegador mostra na página 2 não prova que o servidor respeite o parâmetro: há site que o ignora e devolve sempre a página 1. Peça as páginas 1 e 2 e compare o primeiro registro. Veja também a maior página que o portal serve com folga, de onde vem o total e se há teto de resultados.
 
@@ -70,7 +70,7 @@ Siga "Estrutura de Scrapers" do `CLAUDE.md` do raspe e a forma do modelo. São q
 
 O que costuma escapar:
 
-- O parâmetro de busca é sempre `pesquisa`; o nome que o site usa fica só no `_set_query_base`.
+- O parâmetro de busca por texto, onde a fonte tem uma, é sempre `pesquisa`; o nome que o site usa fica só no `_set_query_base`.
 - O número de páginas sai de `self._paginas_para`, que também avisa do teto de resultados da fonte.
 - O erro de leitura da página sobe. Só o item que falha é pulado, e o erro dele vai para `self._conferir_itens`.
 - As páginas são gravadas em UTF-8, qualquer que seja o encoding do site. Se o acento já sai quebrado no arquivo, corrija o `r.encoding` num `_set_r` sobrescrito.
@@ -81,7 +81,8 @@ O que costuma escapar:
 
 Siga a "Checklist obrigatória ao adicionar um novo scraper" do `CLAUDE.md` do raspe e `tests/fixtures/capture/README.md`. Modelos: `tests/ipea/test_raspar_contract.py` (HTTP) e, com navegador, `tests/saudelegis/test_raspar_contract.py`, que usa a página falsa de `navegador_falso`, em `tests/_helpers.py`.
 
-- Os samples saem do script `tests/fixtures/capture/<fonte>.py`, e não do `outerHTML` do navegador, que não é a resposta que o raspador recebe.
+- Os samples de `samples/raspar/` saem do script `tests/fixtures/capture/<fonte>.py`, e não do `outerHTML` do navegador, que não é a resposta que o raspador recebe.
+- Fonte com navegador tem também `test_config.py` e `samples/parse/`, como em `tests/saudelegis/`.
 - No contrato com várias páginas, use `OrderedRegistry`: com o registro padrão, o pedido com parâmetro errado cai na resposta seguinte, e o matcher não verifica nada.
 - Registre a fonte em `_REGISTROS`, de `tests/schemas/test_schema_coverage.py`, e, se o `_parse_page` pula item com erro, em `ITENS`, de `tests/test_parse_page_erros.py`.
 
@@ -91,11 +92,10 @@ Siga a "Checklist obrigatória ao adicionar um novo scraper" do `CLAUDE.md` do r
 cd <RASPE_REPO>
 python -m raspe.schemas.documentacao                                                  # regera docs/colunas.md
 pytest tests/<fonte>/ tests/schemas/ tests/test_parse_page_erros.py --no-cov
-pytest                                                                                # suíte inteira, com o piso de cobertura
-pre-commit run --all-files
+pre-commit run --all-files                                                            # inclui a suíte inteira, com o piso de cobertura
 ```
 
-Com o ok do usuário, faça uma chamada real de uma página e compare a contagem com o total que o site mostra. Acrescente a fonte ao README e ao CHANGELOG e abra o PR.
+Com o ok do usuário, faça uma chamada real de uma página e compare a contagem com o total que o site mostra: `raspar(..., paginas=range(1, 2))` em HTTP; com navegador, que não aceita `paginas`, ponha `raspador._max_pages = 1` antes do `raspar(...)` (o aviso de teto é esperado). Acrescente a fonte ao README e ao CHANGELOG e abra o PR.
 
 ## Etapa 6. Sincronizar a skill `raspe`
 

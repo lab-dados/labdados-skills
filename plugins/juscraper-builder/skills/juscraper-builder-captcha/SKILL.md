@@ -30,14 +30,14 @@ Guarde as respostas: são a evidência do PR.
 
 O juscraper lê a imagem com o `txtcaptcha`, do extra `captcha`, por `decifrar_captcha`, em `src/juscraper/core/captcha.py`. Não chame o `txtcaptcha` direto. Use como modelo `src/juscraper/courts/tjmg/`, e nos testes a fixture `txtcaptcha_falso`: o contrato nunca roda o modelo de verdade.
 
-Ao vivo, meça quantas leituras acertam. Se quase todas falharem (no TJMA, 9 de 9), avise o usuário antes de seguir.
+Ao vivo (`uv sync --extra dev --extra captcha`), meça quantas leituras acertam. Se quase todas falharem, avise o usuário antes de seguir.
 
 ## C4. Widget conferido
 
 O que decide é se um Chrome comum, aberto fora de automação, recebe o token **sem clique, arrasto nem desafio de imagens**.
 
-- **Recebe** (hoje, TSE, TJGO e TJMS): o raspador gera o token por `src/juscraper/core/token_no_navegador.py` e faz a busca por HTTP. Mostre a medição ao usuário e, com o ok dele, siga a lista de "Token gerado no navegador", no `CONTRIBUTING.md`.
-- **Pede a ação de uma pessoa** (hoje, TJAP, TJSE e TRF2): pare. Não automatize o clique, não use serviço pago de resolução e não gere raspador parcial. Avise o usuário com o tipo, a URL e a evidência do C2, e registre o caso em `docs/captcha/<xx>_captcha.md` (modelo: `docs/captcha/tjap_captcha.md`), na tabela de `docs/setup.md` e em `_SEM_RASPADOR`, em `src/juscraper/__init__.py`.
+- **Recebe**: o raspador gera o token por `src/juscraper/core/token_no_navegador.py` e faz a busca por HTTP. Mostre a medição ao usuário e, com o ok dele, siga a lista de "Token gerado no navegador", no `CONTRIBUTING.md`.
+- **Pede a ação de uma pessoa**: pare. Não automatize o clique, não use serviço pago de resolução e não gere raspador parcial. Avise o usuário com o tipo, a URL e a evidência do C2, e registre o caso em `docs/captcha/<xx>_captcha.md` (modelo: `docs/captcha/tjap_captcha.md`) e na tabela de `docs/setup.md`. Se nenhum método do tribunal funciona sem o captcha, ele entra também em `_SEM_RASPADOR`, em `src/juscraper/__init__.py`, que tira o tribunal inteiro do `jus.scraper`. Se os outros métodos funcionam, só o método bloqueado levanta erro, com a explicação.
 
 ## De volta ao fluxo
 

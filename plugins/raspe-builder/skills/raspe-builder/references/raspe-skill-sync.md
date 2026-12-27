@@ -15,9 +15,9 @@ não vai descobrir a nova fonte.
 
 ```
 plugins/raspe/skills/raspe/
-├── SKILL.md                             # 3 tabelas + frontmatter description
+├── SKILL.md                             # tabelas e description
 └── references/
-    ├── fontes.md                        # 4 matrizes
+    ├── fontes.md                        # matrizes
     └── <fonte>.md                       # NOVO — assinatura, colunas, exemplos
 ```
 
@@ -117,65 +117,14 @@ seção "Quando combinar fontes".
 
 ## 3. `plugins/raspe/skills/raspe/references/<fonte>.md`
 
-Crie no padrão dos arquivos existentes. Os outros references por fonte
-(`presidencia.md`, `ipea.md`, `folha.md`, etc.) seguem este esqueleto:
+Copie a estrutura de `references/ipea.md` (HTTP) ou `references/saudelegis.md`
+(navegador), da skill `raspe`: assinatura, parâmetros, colunas, exemplos,
+limites, erros comuns e `text_column` recomendada. As colunas ficam entre estes
+marcadores:
 
 ```markdown
-# {Nome longo da fonte} — `raspe.{fonte}()`
-
-Resumo curto: o que o site cobre, motivo de existir essa fonte no raspe.
-
-## Assinatura
-
-```python
-raspe.{fonte}().raspar(
-    pesquisa: str | list[str],         # str nas fontes com Playwright
-    paginas: range | None = None,      # só fontes HTTP
-    {outros parametros opcionais}: {tipo} = {default},
-) -> pd.DataFrame
-```
-
-## Parâmetros
-
-- `pesquisa` (obrigatório): {descrição}.
-- `paginas` (opcional): {descrição padrão, 1-based, default None}.
-- `{outro}`: {descrição}.
-
-## Colunas retornadas
-
 <!-- colunas-raspe:tabela:inicio (gerado por scripts/colunas_raspe.py do docs/colunas.md do raspe; nao editar a mao) -->
 <!-- colunas-raspe:tabela:fim -->
-
-## Exemplos
-
-### Busca simples
-
-```python
-import raspe
-df = raspe.{fonte}().raspar(pesquisa="meio ambiente", paginas=range(1, 4))
-print(df.shape)
-```
-
-### {Outro caso útil}
-
-```python
-df = raspe.{fonte}().raspar(...)
-```
-
-## Limites e quirks
-
-- {Limite específico, se houver}
-- {Quirk de paginação ou encoding, se houver}
-- {Recomendação de horário / divisão por data, se aplicável}
-
-## Erros comuns
-
-- `ValidationError: ...` quando ...
-- `APIError: ...` quando ...
-
-## Recomendação para dataframeit
-
-`text_column = "{coluna_recomendada}"`
 ```
 
 Deixe os dois marcadores vazios e, em `<MARKETPLACE_ROOT>`, preencha a
@@ -196,27 +145,10 @@ raspe, regerando o documento, e não na cópia. O workflow
 `colunas-raspe` confere os blocos contra a `main` do raspe, então este
 PR só passa depois que o PR da fonte for mergeado lá.
 
-Use as references existentes (`references/presidencia.md` etc.) como
-modelo de tom, formato e profundidade.
-
 ## 4. Versões e CHANGELOG
 
 Siga "Editing conventions" do `CLAUDE.md` do marketplace: a versão do plugin
 `raspe` e a do marketplace sobem no mesmo PR, com entrada no `CHANGELOG.md`.
-
-## Checklist do sync
-
-- [ ] Linha adicionada em `SKILL.md` → tabela "Roteamento de decisão"
-- [ ] Linha adicionada em `SKILL.md` → tabela "Vocabulário do pesquisador"
-- [ ] Linha adicionada em `SKILL.md` → tabela "Arquivos de referência"
-- [ ] `description` do `SKILL.md` cobre a fonte nova
-- [ ] Versões e `CHANGELOG.md` atualizados
-- [ ] Linha adicionada em `references/fontes.md` → matriz geral
-- [ ] `python scripts/colunas_raspe.py <raspe>/docs/colunas.md` rodado (tabela da fonte e matriz de colunas da `fontes.md`)
-- [ ] Linha adicionada em `references/fontes.md` → limites
-- [ ] Parágrafo em `references/fontes.md` → cobertura e volume típico
-- [ ] Linha adicionada em `references/fontes.md` → text_column para dataframeit
-- [ ] Arquivo novo `references/<fonte>.md` criado no padrão dos demais
 
 Após o sync, gere um commit dedicado:
 `docs(raspe): adiciona referência da fonte <fonte>` (separado do PR no

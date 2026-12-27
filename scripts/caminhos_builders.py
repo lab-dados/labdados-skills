@@ -14,32 +14,27 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-CAMINHO = re.compile(r"`(?:<RASPE_REPO>/)?((?:src|tests|docs|scripts)/[^`\s<>{}*:]+|(?:CLAUDE|CONTRIBUTING)\.md)(?:::\w+)?`")
+CAMINHO = re.compile(r"`((?:src|tests|docs|scripts)/[^`\s<>{}*:]+|(?:CLAUDE|CONTRIBUTING)\.md)(?:::\w+)?`")
 
 
 def citados(texto: str) -> set[str]:
     return {caminho.rstrip("/") for caminho in CAMINHO.findall(texto)}
 
 
-def com_pastas(arquivos: list[str]) -> set[str]:
-    """Os arquivos e todas as pastas em que eles estão."""
-    return {str(p) for arquivo in arquivos for p in (Path(arquivo), *Path(arquivo).parents)}
-
-
 def versionados(clone: str) -> set[str]:
+    """Os arquivos e as pastas (``-t``) do HEAD do clone."""
     saida = subprocess.run(
-        ["git", "-C", clone, "ls-tree", "-r", "--name-only", "HEAD"], check=True, capture_output=True, text=True
+        ["git", "-C", clone, "ls-tree", "-r", "-t", "--name-only", "HEAD"], check=True, capture_output=True, text=True
     ).stdout
-    return com_pastas(saida.splitlines())
+    return set(saida.splitlines())
 
 
 def faltando(plugin: Path, existentes: set[str]) -> list[str]:
-    """``arquivo: caminho`` de cada caminho citado que não existe nem na biblioteca nem neste repositório."""
+    """``arquivo: caminho`` de cada caminho citado que não existe na biblioteca."""
     return [
         f"{md.relative_to(plugin)}: {caminho}"
         for md in sorted(plugin.rglob("*.md"))
         for caminho in sorted(citados(md.read_text(encoding="utf-8")) - existentes)
-        if not (RAIZ / caminho).exists()
     ]
 
 

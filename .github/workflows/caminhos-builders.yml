@@ -38,7 +38,7 @@ jobs:
         run: |
           for repo in jtrecenti/juscraper bdcdo/raspe; do
             clone="$RUNNER_TEMP/${repo#*/}"
-            git clone --quiet --depth 1 --filter=blob:none --no-checkout "https://github.com/$repo" "$clone"
+            git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch main "https://github.com/$repo" "$clone"
             echo "$repo main em $(git -C "$clone" rev-parse --short HEAD)"
           done
           python3 scripts/caminhos_builders.py "$RUNNER_TEMP/juscraper" "$RUNNER_TEMP/raspe"

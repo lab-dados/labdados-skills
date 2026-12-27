@@ -32,13 +32,13 @@ O navegador serve para entender o site. O raspador final pede por HTTP, na sess�
 
 **1.2 Família.** Se o sistema já tem família, o tribunal novo é uma subclasse dela, e não um raspador do zero:
 
-| Sinal no site | Família em `src/juscraper/courts/` |
+| Sinal no site | Família |
 |---|---|
-| eSAJ (`esaj.` na URL, `cjsg/resultadoCompleta.do`) | `_esaj/` |
-| PJe, consulta pública em HTML (`ConsultaPublica/listView.seam`) | `_trf/` |
-| PJe, consulta pública pela API JSON `/v1` | `_pje_api/` |
-| eproc, inteiro teor (`download_inteiro_teor`) | `_eproc.py` |
-| Busca de jurisprudência de sistema próprio | base `CjsgScraper`, em `_cjsg.py` |
+| eSAJ (`esaj.` na URL, `cjsg/resultadoCompleta.do`) | `src/juscraper/courts/_esaj/` |
+| PJe, consulta pública em HTML (`ConsultaPublica/listView.seam`) | `src/juscraper/courts/_trf/` |
+| PJe, consulta pública pela API JSON `/v1` | `src/juscraper/courts/_pje_api/` |
+| eproc, inteiro teor (`download_inteiro_teor`) | `src/juscraper/courts/_eproc.py` |
+| Busca de jurisprudência de sistema próprio | base `CjsgScraper`, em `src/juscraper/courts/_cjsg.py` |
 
 **1.3 Ferramenta.** Use o navegador automatizado que a sessão oferecer e leia as requisições `fetch`, `xhr` e `document` de uma busca. Sem navegador, baixe a página e leia o `<form>`, os campos ocultos e o JavaScript que monta a requisição; em SPA, procure no bundle a URL da API e o formato do corpo.
 
