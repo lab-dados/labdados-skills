@@ -45,7 +45,7 @@ A busca precisa de um filtro de tempo (`ano`, `data_inicio` ou `data_fim`) ou de
 
 ## Parâmetros específicos
 
-- `pesquisa`: termo procurado nas proposições. É o único parâmetro que aceita lista. Vazia, a busca fica só com os demais filtros e exige um filtro de tempo.
+- `pesquisa`: termo procurado nas proposições. É o único parâmetro que aceita lista. Vazia, a busca fica só com os demais filtros.
 - `ano`: ano da identificação da proposição (o 2020 de PL 696/2020), com quatro dígitos. Pode não ser o ano de apresentação, que se filtra com `data_inicio` e `data_fim`.
 - `sigla_tipo`: sigla do tipo de proposição, como a Câmara a escreve (`"PL"`, `"PEC"`). Vazio, não filtra. O filtro não é o `tipo_materia` de `raspe.camara()`, que aqui levanta `ValidationError`.
 - `numero`: número da proposição (o 696 de PL 696/2020).
@@ -76,7 +76,7 @@ Cruzam com a lista pelo `id` dela (`id_proposicao`, valor ou lista, com uma cons
 | `raspe.camara_proposicoes_temas()` | área temática | `id_proposicao` (obrigatório) |
 | `raspe.camara_proposicoes_tramitacoes()` | tramitação | `id_proposicao` (obrigatório), `data_inicio`, `data_fim` |
 
-Sem data, a tramitação traz o histórico inteiro. As votações de uma proposição saem de `raspe.camara_votacoes().raspar(id_proposicao=2239462)` (`references/camara-votacoes-eventos.md`). Para autores ou temas de um ano inteiro, `raspe.camara_arquivos()` com `arquivo="proposicoesAutores"` ou `arquivo="proposicoesTemas"` (`references/camara-arquivos.md`).
+Sem data, a tramitação traz o histórico inteiro. Nas relacionadas, separe pela coluna `sigla_tipo` (`PRL` é parecer do relator; as demais siglas estão em `raspe.camara_referencias()` com `tabela="proposicoes/siglaTipo"`). As votações de uma proposição saem de `raspe.camara_votacoes().raspar(id_proposicao=2239462)` (`references/camara-votacoes-eventos.md`). Para autores ou temas de um ano inteiro, `raspe.camara_arquivos()` com `arquivo="proposicoesAutores"` ou `arquivo="proposicoesTemas"` (`references/camara-arquivos.md`).
 
 ## Exemplo
 

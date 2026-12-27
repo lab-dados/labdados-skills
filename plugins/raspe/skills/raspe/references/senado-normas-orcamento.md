@@ -11,16 +11,19 @@ API de Dados Abertos do Senado. Regras comuns, parâmetros e colunas de cada tab
 | `raspe.senado_termos()` | termo do catálogo que indexa as normas | `pesquisa`, `tipo` |
 
 ```python
+import pandas as pd
 import raspe
 
 leis = raspe.senado_normas().raspar(tipo="LEI", ano=2024)
 detalhe = raspe.senado_normas_detalhes().raspar(identificacao="LEI/14133/2021")
+posteriores = pd.json_normalize(detalhe["vides"].iloc[0])
+alteraram = posteriores[posteriores["comentario"].str.contains("Alteração")]
 ```
 
 - **Quando usar no lugar de `raspe.senado()` ou `raspe.presidencia()`**: para listar todas as normas de um tipo e ano, ou para saber o que alterou uma lei. Para buscar por assunto, use aquelas: aqui não há busca por texto.
 - `tipo` é a sigla (`LEI`, `DEC`, `MPV`, `LCP`, `DLG`). Tipo ou norma inexistente sai vazio, sem erro.
 - O `id` da pesquisa é o `codigo` do detalhe. A norma sem número vai por tipo, dia e sequencial (`AILEI/20240715/0`).
-- No detalhe, `vides` são as normas posteriores, `edivs` as anteriores e `disps` os dispositivos citados.
+- No detalhe, `vides` são as normas posteriores, `edivs` as anteriores e `disps` os dispositivos citados. **`vides` não é só alteração**: mistura regulamentação, veto e mera correlação. Separe pelo campo `comentario` de cada item (`Declaração de Alteração Permanente`, `Declaração de Legislação Correlata`...).
 - `senado_termos` casa a palavra inteira (`saude` acha SAUDE PUBLICA; `sau`, nada).
 
 ## Emendas ao orçamento (LOA, LDO, PPA)

@@ -43,6 +43,9 @@ raspe.cfm().raspar(
 {colunas_raspe.FIM}
 
 `raspe.cfm(debug=False).raspar(pesquisa="a, b=c (d)", ano=max(1, int("2")))`
+
+atalho = raspe.cfm(debug=False)
+atalho.raspar(ano=2024)
 """
 FONTES_MD = """## Nomes de coluna em dataframeit / analise
 
@@ -136,6 +139,8 @@ def test_fonte_de_uma_palavra_nao_cobre_a_familia(skill, fontes, capsys):
         ("references/fontes.md", "## Nomes de coluna", "## Colunas", "falta a tabela de text_column"),
         ("SKILL.md", "`references/senado.md`", "", "senado.md: a SKILL.md nao cita esta reference"),
         ("references/cfm.md", colunas_raspe.FIM, "", "os marcadores"),
+        ("references/cfm.md", f"{colunas_raspe.INICIO}\n{colunas_raspe.FIM}", "", "os marcadores"),
+        ("references/cfm.md", "atalho.raspar(ano", "atalho.raspar(exercicio", "`raspe.cfm()` nao aceita exercicio"),
         ("references/senado.md", "`raspe.expand()`", f"{colunas_raspe.INICIO}\n{colunas_raspe.FIM}", "nao tem colunas"),
     ],
 )

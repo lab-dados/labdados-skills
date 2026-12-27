@@ -26,10 +26,10 @@ deputados = arquivos.raspar(arquivo="deputados")
 
 A lista da versão instalada está em `raspe.schemas.camara_arquivos.ARQUIVOS`.
 
-- **Sem schema de saída.** As colunas são as do cabeçalho do arquivo em snake_case (`deputado_.siglaUf` vira `deputado_sigla_uf`), todas em **texto**: converta com `pd.to_numeric` e `pd.to_datetime`. A primeira é `ano_arquivo` ou `legislatura_arquivo`, inteiro. Olhe `df.columns` antes de escrever o filtro.
+- **Sem schema de saída.** As colunas são as do cabeçalho do arquivo em snake_case (`deputado_.siglaUf` vira `deputado_sigla_uf`), todas em **texto**: converta com `pd.to_numeric` e `pd.to_datetime`. A primeira é `ano_arquivo` ou `legislatura_arquivo`, inteiro. Olhe `df.columns` antes de escrever o filtro. Em `votacoesVotos`: `id_votacao`, `data_hora_voto`, `voto`, `deputado_id`, `deputado_nome`, `deputado_sigla_partido`, `deputado_sigla_uf`.
 - **Ano sem arquivo** levanta `ScraperError`. Cada arquivo começa num ano: `votacoes` e `proposicoes` têm 1990, `votacoesVotos` não.
 - **Tamanho**: os maiores passam de 50 MB.
-- **Cota (`cotas`)**: `vlr_liquido`, o valor reembolsado, vem negativo, menos nas `PASSAGEM AÉREA - RPA`: o reembolso é `-vlr_liquido`, e `vlr_liquido` nas RPA. O arquivo de 2025 não traz dois tipos que `raspe.camara_despesas()` traz: `PASSAGEM AÉREA - SIGEPA` e `COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA`.
+- **Cota (`cotas`)**: `vlr_liquido`, o valor reembolsado, vem negativo, menos nas `PASSAGEM AÉREA - RPA` (visto em 2025; em outro ano, confira por tipo): o reembolso é `-vlr_liquido`, e `vlr_liquido` nas RPA. O arquivo de 2025 não traz dois tipos que `raspe.camara_despesas()` traz: `PASSAGEM AÉREA - SIGEPA` e `COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA`. `txt_cnpjcpf` traz o CPF do fornecedor pessoa física.
 
 ## `raspe.camara_referencias()`
 

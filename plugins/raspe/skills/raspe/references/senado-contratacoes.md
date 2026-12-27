@@ -55,6 +55,7 @@ ids = (pagamentos["id_contratacao"] + "/" + pagamentos["id"].astype(str)).tolist
 documentos = raspe.senado_contratacoes_pagamentos_documentos().raspar(id_pagamento=ids[:3])
 ```
 
+- **Ata não entra em `id_contrato`.** O `id` de 10.000.000 em diante, em `senado_contratos`, é de ata e levanta `ValidationError`: tire essas linhas antes de pedir os aditivos.
 - **Só seis contratos têm pagamentos na API** (visto em 24/12/2026): tabela vazia não quer dizer contrato sem pagamento. A API também não distingue contratação sem registros de id inexistente.
 - Em alguns contratos, os aditivos saem repetidos, com `UserWarning`: `drop_duplicates()` antes de somar, e confira o contrato em outra fonte.
 

@@ -104,7 +104,7 @@ O usuário raramente diz "presidência" ou "câmara" diretamente. Traduza termos
 | "legislação federal", "leis publicadas", "decretos", "medidas provisórias", "diário oficial" | `presidencia` (primeira opção) + `camara`/`senado` (fonte original) |
 | "projetos de lei", "PL", "PEC", "proposições em tramitação", "tramitação no Congresso" | `camara_proposicoes` ou `senado_processos` — pergunte a casa legislativa se não disser |
 | "como votou", "votação nominal", "orientação do partido" | `camara_votacoes` + `camara_votos`, ou `senado_votacoes` |
-| "cota parlamentar", "CEAP", "verba de gabinete", "gastos de deputado" | `camara_despesas` (alguns deputados) ou `camara_arquivos` (todos, num ano) |
+| "cota parlamentar", "CEAP", "gastos de deputado" | `camara_despesas` (alguns deputados) ou `camara_arquivos` (todos, num ano). A "verba de gabinete", que paga os secretários parlamentares, é outra coisa e não está no raspe |
 | "CEAPS", "gastos de senador", "auxílio-moradia" | `senado_ceaps` e as demais de `references/senado-senadores.md` |
 | "discurso", "pronunciamento", "aparte" | `camara_discursos`, `senado_discursos` |
 | "CPI", "CCJ", "membros da comissão", "audiência pública" | `camara_orgaos` e `camara_eventos`, ou `senado_comissoes` e `senado_reunioes` |

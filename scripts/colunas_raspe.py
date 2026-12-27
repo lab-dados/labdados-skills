@@ -13,8 +13,8 @@ O script importa o raspe instalado, sem fazer pedido a portal nenhum, e sai com 
 - a skill cita fonte, parametro de ``raspar()`` (na chamada ou na coluna de filtros das tabelas de comandos)
   ou coluna de ``text_column`` que nao existe no raspe;
 - uma reference nao e citada na ``SKILL.md``;
-- a tabela de colunas de uma ``references/<fonte>.md`` esta desatualizada. So as references com os
-  marcadores tem tabela; as de area apontam para o que o pacote expoe.
+- a ``references/<fonte>.md`` de uma fonte com schema de saida nao tem a tabela de colunas, ou a tem
+  desatualizada. As references de area nao tem tabela: apontam para o que o pacote expoe.
 
 O workflow ``.github/workflows/colunas-raspe.yml`` roda o ``--check`` contra a ``main`` do raspe em todo PR
 que toca a skill e uma vez por semana.
@@ -40,6 +40,7 @@ FIM = "<!-- colunas-raspe:tabela:fim -->"
 TITULO_TEXT_COLUMN = "## Nomes de coluna em dataframeit"
 
 _CITADA = re.compile(r"\braspe\.(\w+)\(")
+_VARIAVEL = re.compile(r"^(\w+) = raspe\.(\w+)\([^()]*\)[ \t]*$", re.MULTILINE)
 _CHAMADA = re.compile(r"\braspe\.(\w+)\([^()]*\)\s*\.raspar\(")
 _TEXTO = re.compile(r"\"[^\"\n]*\"|'[^'\n]*'")
 _COMENTARIO = re.compile(r"#[^\n]*")
@@ -97,6 +98,8 @@ def parametros_citados(texto: str) -> list[tuple[str, set[str]]]:
         (fonte, set(re.findall(r"`(\w+)`", filtros))) for fonte, filtros in _LINHA_DE_COMANDO.findall(texto)
     ]
     texto = _COMENTARIO.sub("", _TEXTO.sub("0", texto))
+    for variavel, fonte in _VARIAVEL.findall(texto):
+        texto = re.sub(rf"\b{variavel}\.raspar\(", f"raspe.{fonte}().raspar(", texto)
     for chamada in _CHAMADA.finditer(texto):
         resto = texto[chamada.end() - 1 :]
         # Tira os parenteses, colchetes e chaves de dentro para fora; o da chamada sai por ultimo.
@@ -156,17 +159,17 @@ def conferir_text_column(fontes: dict[str, Fonte]) -> list[str]:
 
 
 def atualizar_tabelas(fontes: dict[str, Fonte], gravar: bool) -> list[str]:
-    """Poe a tabela da fonte entre os marcadores de cada reference que os tem, ou so aponta a diferenca."""
+    """Poe a tabela entre os marcadores da reference de cada fonte, ou so aponta a diferenca."""
     erros = []
     for caminho in sorted((SKILL / "references").glob("*.md")):
         texto = caminho.read_text(encoding="utf-8")
-        if "colunas-raspe:" not in texto:
+        fonte = fontes.get(caminho.stem)
+        if "colunas-raspe:" not in texto and not (fonte and fonte.tabela):
             continue
         nome = caminho.relative_to(SKILL)
         if texto.count(INICIO) != 1 or texto.count(FIM) != 1:
             erros.append(f"{nome}: os marcadores da tabela de colunas devem aparecer uma vez cada")
             continue
-        fonte = fontes.get(caminho.stem)
         if fonte is None or not fonte.tabela:
             erros.append(f"{nome}: tem tabela de colunas, mas o raspe nao tem colunas para {caminho.stem!r}")
             continue

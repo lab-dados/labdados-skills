@@ -24,6 +24,7 @@ import raspe
 fonte = raspe.camara_despesas()
 for nome, campo in fonte.schema_entrada.model_fields.items():   # parâmetros de raspar()
     print(nome, "(obrigatório)" if campo.is_required() else "", "-", campo.description)
+    # campo.annotation traz os valores aceitos, quando são uma lista fechada
 for nome, campo in fonte.schema_saida.model_fields.items():     # colunas do DataFrame
     print(nome, "-", campo.description)
 ```
@@ -50,4 +51,4 @@ for nome in sorted(raspe.__all__):
 
 ## Dados pessoais
 
-Várias destas tabelas trazem dado de pessoa física, como a API o publica: CPF (`camara_deputados_detalhes`, fornecedores do suprimento de fundos), remuneração nominal, nascimento, contato. Colete só o que a pesquisa usa, não republique a base bruta e, ao gerar arquivo para compartilhar, tire ou pseudonimize essas colunas. Avise o usuário quando a tabela pedida as tiver.
+Várias destas tabelas trazem dado de pessoa física, como a API o publica: CPF (`camara_deputados_detalhes`, fornecedor pessoa física em `camara_despesas`, no arquivo `cotas` da Câmara e no suprimento de fundos do Senado), remuneração nominal, nascimento, contato. Colete só o que a pesquisa usa, não republique a base bruta e, ao gerar arquivo para compartilhar, tire ou pseudonimize essas colunas. Avise o usuário quando a tabela pedida as tiver.

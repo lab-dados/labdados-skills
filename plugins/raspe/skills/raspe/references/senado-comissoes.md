@@ -4,7 +4,7 @@ API de Dados Abertos do Senado. Regras comuns, parâmetros e colunas de cada tab
 
 ## Qual tabela usar
 
-- Uma linha por vaga, composição atual: `raspe.senado_comissoes_membros()`.
+- Uma linha por vaga, composição atual: `raspe.senado_comissoes_membros()`. Na comissão encerrada, vem a última composição, se você tiver o código dela (2441 é a CPI da Pandemia).
 - Composição num período passado: só nas comissões mistas permanentes, em `raspe.senado_comissoes_mistas_membros()`. Para as demais, parta dos senadores: `raspe.senado_senadores_comissoes()` (`references/senado-senadores.md`).
 - Uma linha por comissão, com os membros em lista: `raspe.senado_composicoes()` (Senado) e `raspe.senado_composicoes_congresso()` (Congresso).
 
@@ -36,7 +36,7 @@ medidas_provisorias = raspe.senado_composicoes_congresso().raspar(tipo="mpv")
 ```
 
 - `tipo` nas do Senado: `"permanente"`, `"cpi"`, `"temporaria"`. No Congresso, também `"mpv"`, `"cpmi"`, `"veto"` e outros; os conselhos vão em `tipo_geral="orgaos"`. O tipo sem colegiado em atividade sai vazio.
-- Só há o que está em atividade hoje. A vaga vazia costuma vir como `VAGO`, sem código.
+- As listas só trazem o que está em atividade hoje; o código de uma comissão encerrada sai de `raspe.senado_senadores_comissoes()`. A vaga vazia costuma vir como `VAGO`, sem código.
 - `senado_comissoes_mistas_membros` só cobre a legislatura atual: antes de 01/02/2023, sai vazia.
 - Em `senado_composicoes` e `senado_mesa_senado`, o código do parlamentar está na chave `Http` dos objetos das listas.
 

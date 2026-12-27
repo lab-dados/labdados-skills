@@ -131,7 +131,8 @@ print(df["tramitando"].value_counts())
 ```python
 # O projeto que deu origem à Lei 13.989/2020, e os pareceres e emendas dele
 processo = raspe.senado_processos().raspar(numero_norma=13989, ano_norma=2020)
-ids = processo["id"].tolist()   # o PL 696/2020 e o veto, VET 6/2020
+projeto = processo[processo["identificacao"].str.startswith("PL ")]   # vem também o veto, VET 6/2020
+ids = projeto["id"].tolist()
 documentos = raspe.senado_documentos().raspar(id_processo=ids)
 emendas = raspe.senado_emendas().raspar(id_processo=ids)
 ```

@@ -62,6 +62,7 @@ textos = raspe.senado_discursos_texto().raspar(codigo_pronunciamento=discursos["
 completo = discursos.merge(textos, on="codigo_pronunciamento")
 ```
 
+- **Não há busca por tema.** Colete o período e procure o termo no `texto`; o resumo e a indexação sozinhos podem deixar discursos de fora.
 - Nos apartes, o partido e a UF (`orador_*`) são os do orador aparteado, e não os do senador pedido.
 - O pronunciamento sem texto puro sai com `texto` nulo.
 

@@ -45,6 +45,7 @@ membros = raspe.camara_orgaos_membros().raspar(id_orgao=2003, data_inicio="2023-
 
 - **As datas de `camara_orgaos` são as de criação**, e não o período de atividade: a CCJC, criada em 2011, não vem com `data_inicio="2024-01-01"`. Sem data, vêm só os órgãos sem data de fim. Para a lista mais completa, junte a busca sem data com a de `data_inicio="1900-01-01"`.
 - `sigla` e datas não vão juntas.
+- **Composição atual**: `camara_orgaos_membros` traz quem passou pelo órgão no período, inclusive quem já saiu. Quem segue nele tem `data_fim` nula.
 
 ## Eventos (sessões, reuniões, audiências públicas)
 

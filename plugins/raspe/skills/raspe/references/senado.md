@@ -39,7 +39,7 @@ raspe.senado().raspar(
 
 ## Gotchas
 
-- **Uma linha por versão do texto da norma** (a original, a compilada), e não por norma: o `titulo` diz qual é a versão. Para contar normas, tire as repetidas por `link_detalhes`, que é o endereço da norma (nulo quando o portal não o traz).
+- **Uma linha por versão do texto da norma** (a original, a compilada), e não por norma: o `titulo` diz qual é a versão. Para contar normas, tire as repetidas por `link_detalhes`, que é o endereço da norma. Ele vem nulo quando o portal não o traz: conte essas linhas à parte, porque `drop_duplicates` trata os nulos como iguais.
 - O portal às vezes pede uma verificação anti-robô; o raspe a resolve sozinho.
 - 10 resultados por página.
 

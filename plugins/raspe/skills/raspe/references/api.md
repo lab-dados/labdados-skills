@@ -79,7 +79,7 @@ Em `raspe.*`:
 
 | Função | Uso |
 |---|---|
-| `expand(expressao)` | Recebe uma expressão com `E`, `OU` e parênteses e devolve a lista de buscas equivalentes: `"doença E (rara OU órfã)"` vira `["doença rara", "doença órfã"]`, que serve de `pesquisa`. |
+| `expand(expressao)` | Recebe uma expressão com `E`, `OU` e parênteses e devolve a lista de buscas equivalentes: `"doença E (rara OU órfã)"` vira `["doença rara", "doença órfã"]`, que serve de `pesquisa`. Cada termo precisa ser **uma palavra só**: com `"inteligência artificial E saúde"`, a função corta o resto sem avisar e devolve `["inteligência"]`. Confira a lista antes de usar. |
 | `remove_duplicates(df)` | Junta as linhas de mesmo `link` e soma os termos em `termo_busca`. Só serve a DataFrame com essas duas colunas; nos demais, use `df.drop_duplicates(subset=...)`. |
 | `extract(df, col)` | Baixa a página de cada endereço da coluna `col`, um pedido por linha, e põe o texto em `<col>_content`. O link que falha sai com texto vazio, só com um `print`. |
 | `check(df)` | Conta quantas vezes cada palavra de `termo_busca` aparece em `link_content` (depois de `extract(df, "link")`), uma coluna por palavra. |

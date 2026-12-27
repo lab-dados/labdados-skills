@@ -23,7 +23,8 @@ da_ccj = raspe.senado_votacoes_comissao().raspar(sigla_comissao="CCJ", data_inic
 da_pec = raspe.senado_votacoes_comissao().raspar(materia="PEC 45/2019")
 ```
 
-- Só há votações nominais; a secreta vem com os totais.
+- Só há votações nominais. Na secreta, vêm os totais, e o voto de cada senador é só `Votou`.
+- As sessões do Congresso, quando vêm, têm `casa_sessao` igual a `CN`; as do Senado, `SF`.
 - **`ano` é o da proposição votada**, e não o da votação: para as votações de um ano, use as datas.
 - `id_processo` é o `id` de `raspe.senado_processos()`. As orientações começam em outubro de 2018.
 
@@ -77,7 +78,10 @@ tramitando = raspe.senado_vetos().raspar(situacao=["aposrcn", "antesrcn"])
 
 - `situacao`: `"encerrados"`, `"aposrcn"` e `"antesrcn"` (em tramitação, posteriores e anteriores à Resolução 1/2013-CN).
 - A série começa em 1994; o ano fora dela levanta `APIError`.
-- O veto total tem um dispositivo só, sem código. Os votos não trazem o código do parlamentar.
+- O resultado está em `situacao` do dispositivo (`Mantido`, `Rejeitado`, `Não Apreciado`); o veto derrubado é o rejeitado.
+- **Os votos não dizem a favor de quê.** `TipoVoto` traz só `Sim` ou `Não`, e a API não explica se o `Sim` mantém ou derruba o veto. Confira na cédula ou na ata da sessão antes de escrever quem votou contra.
+- O item das listas de votos traz `NomeParlamentar`, `PartidoParlamentar`, `UfParlamentar` e `TipoVoto`, sem o código do parlamentar.
+- O veto total tem um dispositivo só, sem código, e por isso não dá para pedir a votação nominal dele aqui.
 
 ## Notas taquigráficas e vídeos
 

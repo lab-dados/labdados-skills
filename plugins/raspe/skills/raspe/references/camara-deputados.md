@@ -29,8 +29,8 @@ discursos = raspe.camara_discursos().raspar(id_deputado=ids[0], data_inicio="202
 ```
 
 - Sem `id_legislatura` nem datas, `camara_deputados` lista só quem está em exercício hoje.
-- **Sinal do reembolso em `camara_despesas`.** `valor_liquido`, o valor reembolsado, vem com o sinal trocado, menos nas `PASSAGEM AÉREA - SIGEPA` (visto em 2025): o reembolso é `-valor_liquido`, e `valor_liquido` nas SIGEPA. `valor_documento` menos `valor_glosa` erra os reembolsos parciais.
-- **Cota de todos os deputados num ano**: `raspe.camara_arquivos()` com `arquivo="cotas"`, num pedido só, em vez de uma consulta por deputado (`references/camara-arquivos.md`).
+- **Sinal do reembolso em `camara_despesas`.** `valor_liquido`, o valor reembolsado, vem com o sinal trocado, menos nas `PASSAGEM AÉREA - SIGEPA`. Isso foi visto em 2025; em outro ano, confira o sinal por `tipo_despesa` antes de somar. O reembolso é `-valor_liquido`, e `valor_liquido` nas SIGEPA. `valor_documento` menos `valor_glosa` erra os reembolsos parciais.
+- **Cota de todos os deputados num ano**: `raspe.camara_arquivos()` com `arquivo="cotas"`, num pedido só, em vez de uma consulta por deputado. O arquivo tem outra regra de sinal e, em 2025, não trazia dois tipos de despesa: não misture as duas fontes numa mesma soma (`references/camara-arquivos.md`).
 - **Discursos não têm filtro de legislatura.** A legislatura N vai de 1º de fevereiro de `1795 + 4 * N` a 31 de janeiro, quatro anos depois (a 57ª, de `2023-02-01` a `2027-01-31`). `url_audio`, `url_video` e `data_hora_fim` vêm sempre nulos.
 
 ## Partidos e blocos

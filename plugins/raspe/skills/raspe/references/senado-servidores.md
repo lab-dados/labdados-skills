@@ -42,7 +42,8 @@ ano_inteiro = raspe.senado_remuneracoes().raspar(ano=2025, mes=list(range(1, 13)
 ```
 
 - As séries começam em janeiro de 2013. Só `mes` aceita lista.
-- `remuneracao_liquida` não inclui diárias, auxílios nem vantagens indenizatórias, e uma pessoa pode ter mais de uma linha no mês: some por pessoa antes de comparar.
+- `remuneracao_liquida` não inclui diárias, auxílios nem vantagens indenizatórias, e uma pessoa pode ter mais de uma linha no mês: some por `sequencial` e mês antes de comparar.
+- **A folha não diz a situação de cada pessoa.** Em novembro de 2026 tinha 10.652 pessoas, contra cerca de 6.600 servidores ativos no cadastro: não é só de ativos. Para uma média de ativos, cruze pelo nome com `raspe.senado_servidores_ativos()` e declare o denominador.
 - O `sequencial` da folha não é o do cadastro: os dois só cruzam pelo nome. O das horas extras é o do cadastro.
 - A API não entrega a remuneração dos pensionistas: o grupo deles devolve a folha dos servidores, com `UserWarning`.
 
