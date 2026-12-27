@@ -72,24 +72,19 @@ Use `browser_evaluate` com:
 () => document.documentElement.outerHTML
 ```
 
-Salve o retorno em `<PASTA_RECON>/page_01.html`, a pasta
-temporária criada na Etapa 2 do `SKILL.md` (item 6). Ele serve para escrever o
-parser e, nos scrapers Playwright, vira na Etapa 6
+Salve o retorno na pasta temporária da Etapa 2 do `SKILL.md`, um arquivo por
+página. Ele serve para escrever o parser e, nos scrapers Playwright, vira
 `tests/<fonte>/samples/parse/typical.html` (que também precisa de um
-`no_results.html`). Os samples de `samples/raspar/`, nos dois tipos,
-saem do script de captura (ver `test-patterns.md`, "Captura dos samples").
-
-Para a página 2 (só HTTP), repita após paginar. Mesmo arquivo, sufixo
-`page_02.html`.
+`no_results.html`). Os samples de `samples/raspar/`, nos dois tipos, saem do
+script de captura (Etapa 4 do `SKILL.md`).
 
 ## Análise de paginação
 
 Compare a requisição da página 1 com a da página 2 e anote o nome do
 parâmetro que muda (`page`, `pagina`, `offset`, `posicao`, `sr`…), que vai
 em `query_page_name`, e o valor dele nas duas páginas. Com eles, o
-`query_page_multiplier` e o `query_page_increment` saem da regra e da
-tabela de `raspe-architecture.md`, "Configurações comuns para
-paginação".
+`query_page_multiplier` e o `query_page_increment` saem da tabela da Etapa 2
+do `SKILL.md`.
 
 Token ou cursor (`?cursor=abc123`) é paginação não-numérica, que o
 `BaseScraper` padrão não suporta. Considere implementar como single-page e
@@ -123,32 +118,19 @@ Antes de optar por Playwright, sempre tente primeiro:
 - Sessão `requests.Session()` herdando cookies de um GET inicial à página
   do formulário.
 
-## Headers a copiar para o `_set_query_base`
+## Cabeçalhos
 
-Do DevTools / `browser_network_requests`, copie os headers da requisição
-principal e replique no `__init__` da subclasse:
-
-```python
-self.session.headers.update({
-    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:139.0) Gecko/20100101 Firefox/139.0",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "pt-BR,en-US;q=0.7,en;q=0.3",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Connection": "keep-alive",
-    "Upgrade-Insecure-Requests": "1",
-    # ... headers específicos do site
-})
-```
-
-Headers `Cookie`, `Authorization`, `X-CSRF-Token` ou similares precisam de
-tratamento dinâmico — não cole valores brutos.
+A sessão do raspe já manda um User-Agent de navegador (`start_session`, em
+`src/raspe/utils.py`). Acrescente no `__init__` da subclasse, por
+`self.session.headers.update`, só os cabeçalhos sem os quais o portal não
+responde. `Cookie`, `Authorization` e `X-CSRF-Token` mudam a cada sessão: não
+cole os valores do navegador.
 
 ## Diagnóstico rápido
 
 Se a requisição falha quando rodada via `requests` mas funciona no browser:
 
-1. Compare User-Agent. Sites brasileiros gov frequentemente bloqueiam UA
-   `python-requests`.
+1. Compare os cabeçalhos, a começar pelo User-Agent.
 2. Verifique se faltam cookies. Use `browser_evaluate("document.cookie")`
    e compare com `self.session.cookies`.
 3. Veja se há header `Origin` ou `Referer` obrigatório.

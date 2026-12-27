@@ -1,6 +1,6 @@
 {
   "name": "raspe-builder",
-  "description": "Gerar scrapers Python para fontes oficiais brasileiras e imprensa seguindo a arquitetura do pacote raspe. Cobre HTTP/HTML (BaseScraper+HTMLScraper), HTTP/JSON (BaseScraper) e Playwright/stealth (PlaywrightScraper).",
+  "description": "Criar raspadores de fontes que nao sao tribunais (orgaos publicos, agencias, imprensa), tambem de listas e arquivos para baixar, na biblioteca raspe, por engenharia reversa e seguindo as convencoes do proprio repositorio. Inclui o sync com a skill raspe.",
   "author": { "name": "lab-dados", "url": "https://github.com/lab-dados" },
   "homepage": "https://github.com/lab-dados/labdados-skills/tree/main/plugins/raspe-builder",
   "repository": "https://github.com/lab-dados/labdados-skills",

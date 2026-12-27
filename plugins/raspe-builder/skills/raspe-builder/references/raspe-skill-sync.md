@@ -4,7 +4,7 @@ Após criar uma fonte nova no repo `raspe` e validar que os testes
 passam, atualize a skill `raspe` deste marketplace (em
 `<MARKETPLACE_ROOT>/plugins/raspe/skills/raspe/`, onde
 `<MARKETPLACE_ROOT>` é o clone local de `lab-dados/labdados-skills`,
-achado nos Pré-requisitos do `SKILL.md`, item 2)
+achado nos Pré-requisitos do `SKILL.md`)
 para que ela ensine usuários a usar a fonte nova.
 
 Sem essa sincronização, a biblioteca tem a fonte mas a skill que
@@ -57,21 +57,10 @@ Exemplo, se a fonte nova for Tesouro Nacional:
 
 ### Frontmatter `description`
 
-A `description` no frontmatter lista as fontes cobertas e termos-gatilho.
-Adicione menção à nova fonte. A especificação de skills limita a
-`description` a 1024 caracteres, e a da raspe já está perto do teto:
-meça depois de editar e, se passar, corte um gatilho redundante. Leia a `description` atual da `SKILL.md`
-da raspe antes de editar; o padrão é agrupar as fontes por categoria,
-como em:
-
-> Cobre legislacao federal (Presidencia, Camara, Senado), agencias
-> reguladoras (ANS, ANVISA, SaudeLegis, CFM), orgaos de pesquisa (IPEA),
-> base bibliografica academica (CAPES Periodicos) e imprensa (Folha de
-> Sao Paulo, New York Times).
-
-Reescreva incluindo a nova fonte na categoria certa. Adicione também
-termos-gatilho específicos (ex: "dívida pública", "leilões do tesouro")
-no final do trecho de "use sempre que o usuario mencionar...".
+A `description` diz só quando usar a skill, porque custa contexto em toda
+sessão (`CLAUDE.md` do marketplace, "How skills work"). Se nenhum gatilho
+atual cobre a fonte nova, acrescente o nome dela ou o tipo de dado. O limite
+da especificação é de 1024 caracteres.
 
 ### Tabela "Arquivos de referência"
 
@@ -191,7 +180,7 @@ df = raspe.{fonte}().raspar(...)
 
 Deixe os dois marcadores vazios e, em `<MARKETPLACE_ROOT>`, preencha a
 tabela da fonte e a matriz da `fontes.md` com o `docs/colunas.md`
-regerado na Etapa 7 do `SKILL.md`, item 1. O script reescreve os blocos
+regerado na Etapa 5 do `SKILL.md`. O script reescreve os blocos
 de todas as fontes: com a branch do raspe atrasada em relação à `main`,
 ele desfaria mudanças de outras fontes, então atualize a branch antes de
 regerar o documento.
@@ -210,23 +199,18 @@ PR só passa depois que o PR da fonte for mergeado lá.
 Use as references existentes (`references/presidencia.md` etc.) como
 modelo de tom, formato e profundidade.
 
-## 4. Atualizar `marketplace.json` da skill `raspe`?
+## 4. Versões e CHANGELOG
 
-Não. A `version` do plugin `raspe` em `.claude-plugin/marketplace.json`
-**pode** ser bumpada (1.0.0 → 1.1.0) se o sync representar uma
-contribuição significativa. Para fonte nova, recomendo bump minor.
-Atualize também o `CHANGELOG.md` raiz do marketplace mencionando essa
-expansão.
-
-Mas isso é decisão de release — geralmente fazer em PR separado ou
-quando juntar várias mudanças.
+Siga "Editing conventions" do `CLAUDE.md` do marketplace: a versão do plugin
+`raspe` e a do marketplace sobem no mesmo PR, com entrada no `CHANGELOG.md`.
 
 ## Checklist do sync
 
 - [ ] Linha adicionada em `SKILL.md` → tabela "Roteamento de decisão"
 - [ ] Linha adicionada em `SKILL.md` → tabela "Vocabulário do pesquisador"
 - [ ] Linha adicionada em `SKILL.md` → tabela "Arquivos de referência"
-- [ ] `frontmatter > description` em `SKILL.md` menciona a nova fonte
+- [ ] `description` do `SKILL.md` cobre a fonte nova
+- [ ] Versões e `CHANGELOG.md` atualizados
 - [ ] Linha adicionada em `references/fontes.md` → matriz geral
 - [ ] `python scripts/colunas_raspe.py <raspe>/docs/colunas.md` rodado (tabela da fonte e matriz de colunas da `fontes.md`)
 - [ ] Linha adicionada em `references/fontes.md` → limites

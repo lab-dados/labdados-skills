@@ -1,0 +1,44 @@
+name: caminhos-builders
+
+# Confere se os caminhos do juscraper e do raspe citados na juscraper-builder e na
+# raspe-builder existem na main das duas bibliotecas. Em PR, reprova a citacao errada.
+# No agendamento semanal, pega o arquivo que mudou de lugar na biblioteca. So a lista
+# de arquivos e lida: nada das bibliotecas e baixado nem executado.
+
+# Sem `push` na main: ela so recebe o que um PR ja conferiu. Os testes do script rodam
+# no validate.yml (pre-commit).
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "plugins/juscraper-builder/**"
+      - "plugins/raspe-builder/**"
+      - "scripts/caminhos_builders.py"
+      - ".github/workflows/caminhos-builders.yml"
+  schedule:
+    - cron: "30 11 * * 1" # segunda, 08h30 em Brasilia
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Caminhos citados existem nas bibliotecas
+        run: |
+          for repo in jtrecenti/juscraper bdcdo/raspe; do
+            clone="$RUNNER_TEMP/${repo#*/}"
+            git clone --quiet --depth 1 --filter=blob:none --no-checkout "https://github.com/$repo" "$clone"
+            echo "$repo main em $(git -C "$clone" rev-parse --short HEAD)"
+          done
+          python3 scripts/caminhos_builders.py "$RUNNER_TEMP/juscraper" "$RUNNER_TEMP/raspe"

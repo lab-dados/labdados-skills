@@ -4,6 +4,21 @@ Todas as mudanças notaveis deste marketplace serao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/); versionamento
 segue [Semantic Versioning](https://semver.org/).
 
+## [1.18.25] - 2026-12-27
+
+Modificado:
+
+- Destino das fontes novas nas tres skills: tribunal, inclusive de contas, vai para o juscraper; as demais fontes vao para o raspe, tambem quando sao lista ou arquivos para baixar; `raspador-builder` fica para o que nao cabe nos dois ou para quem quer um programa avulso. Fonte que publica os dados em arquivos: baixar tudo uma vez, guardar em cache local e depois baixar so o que e novo ou mudou.
+- `juscraper-builder` (plugin 1.3.0): alinhada a `main` do juscraper (`260fe62`), que trocou o Quarto pelo Sphinx, reorganizou o `CONTRIBUTING.md` e ganhou as bases do `cjsg`, os catalogos, a `retomada` e o token de captcha num Chrome comum.
+  - A skill aponta para o repositorio e para o raspador do TJDFT como modelo. Captcha de widget que um Chrome comum recebe sem desafio deixa de ser caso de parar, e o TJGO deixa de ser exemplo de captcha nao conferido.
+- `raspe-builder` (plugin 1.1.0): alinhada a `main` do raspe (`ed3e0af`): fabrica por `scrapers.ScraperX`, registro em `_REGISTROS`, ty no lugar do mypy, `sleep_time` da base, tabelas das APIs da Camara e do Senado pelo roteiro do `CONTRIBUTING.md` e raspador de arquivos.
+- `raspador-builder` (plugin 1.0.2): `description` e Etapa 0 dizem quando a fonte cabe numa das bibliotecas.
+
+Removido:
+
+- `juscraper-builder`: `validate_scraper.py`, que reprovava raspadores corretos da `main` (TJRO, TJPA, TSE, STM) e cujo papel e dos testes do proprio juscraper; `analyze_requests.py`, que nao achava a paginacao em corpo JSON; o template e as references, que copiavam regras e codigo do repositorio.
+- `raspe-builder`: as references de arquitetura, fabrica, testes e checklist, que copiavam as docstrings e o `CLAUDE.md` do raspe.
+
 ## [1.18.24] - 2026-12-26
 
 Adicionado:
