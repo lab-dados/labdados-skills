@@ -4,6 +4,8 @@
 
 Portal de normas da Receita Federal — `https://normas.receita.fazenda.gov.br`. Instruções normativas, portarias, atos declaratórios, soluções de consulta e de divergência e os demais atos publicados, inclusive os revogados. A busca traz a ementa; o texto integral e as relações entre atos saem de `raspe.receita_textos()` e `raspe.receita_relacoes()`.
 
+Os acórdãos das Delegacias de Julgamento não estão aqui: saem de `raspe.drj()`, e os do CARF, de `raspe.carf()`.
+
 ## Assinatura
 
 ```python
