@@ -14,11 +14,10 @@ Justiça do Estado de São Paulo.
 - **Arquivo JSON completo**: `references/assuntos-tjsp.json` (inclui
   código, label, profundidade hierárquica e `searchValue` com o caminho
   completo na árvore)
-- **Script de reextração** (para atualizar periodicamente):
-  ```bash
-  curl -s 'https://esaj.tjsp.jus.br/cjpg/assuntoTreeSelect.do' -o tree.html
-  # extrair spans com regex — ver Bash de investigação nesta skill
-  ```
+- **Lista atual**: `jus.scraper('tjsp').listar_assuntos(grau='1')` (ou `'2'`)
+  devolve a árvore do portal como DataFrame, com `id`, `nome`, `id_pai`, `nivel`,
+  `selecionavel` e `caminho`. Prefira-a ao JSON quando houver acesso à rede,
+  porque a árvore muda.
 
 O TJSP adota como base a **Tabela Processual Unificada do CNJ**
 (Resolução CNJ 46/2007), com extensões próprias. Os códigos numéricos
@@ -78,52 +77,52 @@ Scheffer 2018). Estrutura hierárquica com sub-ramos "Pública" e
   [  6724] * Doação e transplante de órgãos, tecidos ou partes
   [  9287] * Doença Rara
   [  6723] * Genética / Células Tronco
-  [  6719]   Mental
-  [  6684]   Pública                                   (agrupador)
-  [  6713]   Suplementar                               (agrupador)
-    [  6694] * Fornecimento de insumos
-    [  6688] * Fornecimento de medicamentos
+  [  6719]   Mental                                       (agrupador)
     [  6720] * Internação compulsória
     [  6721] * Internação involuntária
     [  6722] * Internação voluntária
-    [  6685]   Internação/Transferência Hospitalar     (agrupador)
-    [  6714]   Planos de saúde                         (agrupador)
-    [  6704]   Sistema Único de Saúde (SUS)            (agrupador)
-    [  6925] * Tratamento Domiciliar (Home Care)
-    [  6926] * Tratamento Domiciliar (Home Care)       (duplicata)
-    [  6698]   Tratamento médico-hospitalar            (agrupador)
-    [  6712] * Vigilância Sanitária e Epidemológica
+  [  6684]   Pública                                      (agrupador)
+    [  6694] * Fornecimento de insumos
       [  6696] * Cadeira de rodas / cadeira de banho / cama hospitalar
-      [  6700]   Cirurgia                              (agrupador)
-      [  6699] * Consulta
-      [  6711] * Controle Social e Conselhos de Saúde
-      [  6705] * Convênio médico com o SUS
       [  6695] * Curativos/Bandagem
-      [  6703] * Diálise/Hemodiálise
-      [  6706] * Financiamento do SUS
-      [  6718] * Fornecimento de insumos
-      [  6715] * Fornecimento de medicamentos
       [  6697] * Fraldas
-      [  6686] * Leito de enfermaria / leito oncológico
+    [  6688] * Fornecimento de medicamentos
       [  6693] * Oncológico
-      [  6716] * Reajuste contratual
-      [  6707] * Reajuste da tabela do SUS
-      [  6689]   Registrado na ANVISA                  (agrupador)
-      [  6708] * Repasse de verbas do SUS
-      [  6709] * Ressarcimento do SUS
-      [  6692] * Sem registro na ANVISA
-      [  6710] * Terceirização do SUS
-      [  6717] * Tratamento médico-hospitalar
-      [  6687] * Unidade de terapia intensiva (UTI) / unidade de cuidados intensivos (UCI)
-        [  6701] * Eletiva
+      [  6689]   Registrado na ANVISA                     (agrupador)
         [  6691] * Não padronizado
         [  6690] * Padronizado
+      [  6692] * Sem registro na ANVISA
+    [  6685]   Internação/Transferência Hospitalar        (agrupador)
+      [  6686] * Leito de enfermaria / leito oncológico
+      [  6687] * Unidade de terapia intensiva (UTI) / unidade de cuidados intensivos (UCI)
+    [  6704]   Sistema Único de Saúde (SUS)               (agrupador)
+      [  6711] * Controle Social e Conselhos de Saúde
+      [  6705] * Convênio médico com o SUS
+      [  6706] * Financiamento do SUS
+      [  6707] * Reajuste da tabela do SUS
+      [  6708] * Repasse de verbas do SUS
+      [  6709] * Ressarcimento do SUS
+      [  6710] * Terceirização do SUS
+    [  6925] * Tratamento Domiciliar (Home Care)
+    [  6698]   Tratamento médico-hospitalar               (agrupador)
+      [  6700]   Cirurgia                                 (agrupador)
+        [  6701] * Eletiva
         [  6702] * Urgência
+      [  6699] * Consulta
+      [  6703] * Diálise/Hemodiálise
+    [  6712] * Vigilância Sanitária e Epidemológica
+  [  6713]   Suplementar                                  (agrupador)
+    [  6714]   Planos de saúde                            (agrupador)
+      [  6718] * Fornecimento de insumos
+      [  6715] * Fornecimento de medicamentos
+      [  6716] * Reajuste contratual
+      [  6717] * Tratamento médico-hospitalar
+    [  6926] * Tratamento Domiciliar (Home Care)
 ```
 
 ### IMPORTANTE: a busca por assunto no TJSP NÃO é hierárquica
 
-**Erro comum** — passar o código-raiz `6683` para `cjpg(assuntos=['6683'])`
+**Erro comum** — passar o código-raiz `6683` para `cjpg(assunto=['6683'])`
 esperando capturar todos os filhos. Isso **retorna zero resultados**. O
 filtro de assunto do `cjpg`/`cjsg` do TJSP é por **valor exato** e aceita
 apenas os nós marcados como `selectable=True` no `assuntos-tjsp.json`
@@ -132,14 +131,14 @@ agrupadores visuais da UI do eSAJ e não são aceitos como filtro.
 
 No ramo DIREITO DA SAÚDE (46 nós), **36 são `selectable=True`** e 10 são
 agrupadores. Para capturar "tudo do ramo", passe a lista completa dos 36
-códigos selecionáveis no parâmetro `assuntos`:
+códigos selecionáveis no parâmetro `assunto`:
 
 ```python
 import json
 from pathlib import Path
 import juscraper as jus
 
-p = Path.home() / '.claude/skills/juscraper-skill/references/assuntos-tjsp.json'
+p = Path('<pasta desta skill>') / 'references' / 'assuntos-tjsp.json'
 arvore = json.loads(p.read_text())
 
 # Todos os códigos selectable do ramo Direito da Saúde
@@ -152,7 +151,7 @@ assert len(codigos_saude) == 36
 
 scraper = jus.scraper('tjsp')
 df = scraper.cjpg(
-    assuntos=codigos_saude,
+    assunto=codigos_saude,
     data_julgamento_inicio='01/01/2022',
     data_julgamento_fim='31/01/2022',
     paginas=range(1, 2),
@@ -189,29 +188,24 @@ consulte `assuntos-tjsp.json`.
 
 ### Via juscraper
 
-No momento da redação desta skill, `cjpg`/`cjsg` aceitam o filtro de
-assunto como parte da string de busca ou em parâmetro próprio
-(consulte `references/api.md` e `references/tribunais.md` para a
-assinatura atual). Quando o parâmetro próprio não estiver disponível,
-use a URL de busca direta do TJSP e cole na `pesquisa=` a sintaxe que
-o portal expõe.
+`cjpg` e `cjsg` recebem os códigos em `assunto`: um código ou uma lista, em número
+ou em texto. O plural `assuntos` saiu na 0.7.0 e levanta `TypeError`.
 
 ### Verificando volume antes de coletar
 
-Sempre teste o volume de retorno com uma janela temporal curta antes
-de rodar o corpus inteiro. O parâmetro correto é `assuntos` (lista) —
-`codigo_assunto` singular não existe:
+Sempre conte antes de rodar o corpus inteiro. `count_only=True` devolve o total
+sem baixar as páginas:
 
 ```python
 import juscraper as jus
 s = jus.scraper('tjsp')
-teste = s.cjpg(
-    assuntos=['6688'],                     # Fornecimento de medicamentos - Suplementar
+total = s.cjpg(
+    assunto=['6715'],                      # Fornecimento de medicamentos - Suplementar (na Publica, 6688)
     data_julgamento_inicio='01/01/2022',
     data_julgamento_fim='31/01/2022',
-    paginas=range(1, 2),
+    count_only=True,
 )
-print(f"Página 1: {len(teste)} resultados")
+print(f"{total} resultados")
 ```
 
 ### Combinando assunto com busca textual
@@ -221,10 +215,14 @@ específicos que não têm código dedicado:
 
 ```python
 # 1. Frame amostral via um ou mais códigos selectable
-#    (ex: todos os ramos de suplementar + fornecimento)
-s.cjpg(assuntos=['6688', '6694', '6714'], paginas=None)
+#    (ex: Suplementar, planos de saude: medicamentos, insumos, tratamento, home care)
+filtros = dict(pesquisa='TEA OR autismo OR TDAH',   # o portal já filtra: menos páginas
+               assunto=['6715', '6718', '6717', '6926'],
+               data_julgamento_inicio='01/01/2022', data_julgamento_fim='31/12/2022')
+print(s.cjpg(**filtros, count_only=True))           # conte antes
+df = s.cjpg(**filtros, paginas=None, retomada='cjpg_suplementar_2022')
 
-# 2. Filtro pós-coleta com regex no texto da decisão
+# 2. Conferência pós-coleta com regex no texto da decisão ('inteiro_teor' na main [unreleased])
 df_filtro = df[df['decisao'].str.contains(r'\b(?:TEA|autismo|TDAH)\b',
                                           case=False, regex=True)]
 ```
@@ -235,9 +233,7 @@ df_filtro = df[df['decisao'].str.contains(r'\b(?:TEA|autismo|TDAH)\b',
 import json
 from pathlib import Path
 
-# Caminho relativo à skill
-p = Path.home() / '.claude' / 'skills' / 'juscraper-skill' / \
-    'references' / 'assuntos-tjsp.json'
+p = Path('<pasta desta skill>') / 'references' / 'assuntos-tjsp.json'
 assuntos = json.loads(p.read_text())
 
 # Pesquisa de texto livre
@@ -263,12 +259,11 @@ for ramo, item in hits[:20]:
    **sistemático** (por variação de redação).
 4. Outros tribunais (TJRJ, TJMG, TJPR etc.) têm suas próprias árvores,
    derivadas da Tabela CNJ mas com extensões locais. Este arquivo
-   cobre apenas o TJSP.
+   cobre apenas o TJSP. Para os outros tribunais eSAJ (TJAC, TJAL, TJAM,
+   TJCE e TJMS), `listar_assuntos()` já devolve a árvore como DataFrame.
 
 ## Trabalho futuro (issues)
 
 - Coletar equivalentes para TJRJ, TJMG, TJPR, TJRS e demais TJs
   suportados pelo juscraper.
 - Padronizar a saída: mesmo schema JSON para todos.
-- Disponibilizar utilitário `juscraper.assuntos(tribunal='tjsp')` que
-  retorna a árvore como pandas DataFrame.

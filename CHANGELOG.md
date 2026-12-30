@@ -4,6 +4,30 @@ Todas as mudanças notaveis deste marketplace serao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/); versionamento
 segue [Semantic Versioning](https://semver.org/).
 
+## [1.21.0] - 2026-12-30
+
+Adicionado:
+
+- `juscraper` (plugin 1.6.0): `references/varios-tribunais.md`, com as funcoes que consultam varios tribunais numa chamada (`jus.cjsg`, `jus.cjpg`, `jus.cpopg`, `jus.cposg` e `jus.vinculos`), so na `main` do juscraper: o que cada tribunal inclui e por que as contagens nao se comparam.
+- `juscraper`: coleta que continua de onde parou (`retomada`), PDF das decisoes em lote (`baixar_acordaos`, `baixar_sentencas`, `baixar_inteiros_teores`), divisao do TJSP entre eSAJ e eproc desde 2025 (`fonte`), `cpopg` de TJAC, TJAL, TJAM e TJCE e `cposg` de TRF1 e TRF3. Marcados `[unreleased]`: TJGO, TRF2, TRF4, a busca do TSE e o agregador CNJ (Justica em Numeros e atos normativos).
+
+Modificado:
+
+- `juscraper` (plugin 1.6.0): a skill inteira passa a descrever a 0.7.0 do PyPI (22/12/2026) e a `main` de 30/12/2026 (`10b83fe`); antes, descrevia a 0.5.0. Quem tem uma versao anterior do pacote precisa atualiza-lo: a 0.7.0 tirou os nomes antigos de parametros e de extras.
+  - Extras: `navegador`, `captcha` e `tls`, no lugar de `waf`, `stf`, `govbr` e `tjmg`. O `auth_firefox()` e o extra `firefox` sairam.
+  - Falhas: a coleta que para no meio levanta `ColetaParcialError`, com o que veio em `.resultado`, tambem no Datajud, que antes avisava e devolvia menos. `references/api.md` tem uma secao para codigo escrito para versoes antigas e outra para o que muda na `main`.
+  - Downloads: so os metodos de lote sao ensinados; os no singular ainda existem na 0.7.0 e sairam na `main` (jtrecenti/juscraper#1615).
+- `juscraper`: a `description` tira o TJAP e cita TRF2, TRF4 e CNJ.
+
+Removido:
+
+- `juscraper`: o TJAP, que saiu do juscraper na 0.7.0. Continua na lista de tribunais do Datajud.
+
+Corrigido:
+
+- `juscraper`: os limites do `cpopg` e do `cposg` do TJSP na 0.5.0 (movimentacoes vazias, um processo por vez) nao existem mais, e o exemplo de juncao com o `cjpg` passa a consultar a lista inteira.
+- `juscraper`: os exemplos de `references/assuntos-tjsp.md` usavam `assuntos=`, que a 0.7.0 recusa, um caminho de arquivo com erro de sintaxe e um codigo agrupador, que nao traz resultado. A arvore do ramo da saude misturava os codigos da rede publica e dos planos de saude: 6688 e medicamento na rede publica, e nao na suplementar (6715). O codigo 10070, citado como "Saude" do TJSP, nao existe na arvore.
+
 ## [1.20.0] - 2026-12-30
 
 Adicionado:

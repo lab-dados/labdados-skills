@@ -2,7 +2,8 @@
 
 Leia quando a base de decisoes (`cjpg` ou `cjsg`) precisar de informacao sobre o
 processo: valor da causa, partes, classe, foro, vara, data de distribuicao,
-processo principal ou assuntos adicionais. Validado no TJSP com o juscraper 0.5.0.
+processo principal ou assuntos adicionais. O exemplo e as contagens das
+armadilhas sairam de uma coleta no TJSP; os nomes de coluna sao os da 0.7.0.
 
 ## Quando preferir o merge a extrair do texto
 
@@ -12,22 +13,25 @@ tribunal, e a extracao do texto erra, custa e pode nem achar o dado. O texto da
 decisao fica para o que so existe nele, como o valor da condenacao ou o resultado.
 
 A chave e o CNJ reduzido aos 20 digitos. A coluna do CNJ muda conforme o metodo:
-`id_processo` no `cjpg` e no `cpopg`, `processo` no `cjsg`. No TJSP, a apelacao
+`id_processo` no `cjpg` e no `cpopg`, `processo` no `cjsg` (na `main`
+`[unreleased]`, `processo` em todos). No TJSP, a apelacao
 do `cjsg` traz o numero do processo de origem, e o `cpopg` com ele devolve os
 metadados do 1o grau. Agravo de instrumento e outros feitos originarios do 2o grau
 tem numero proprio (terminado em `.8.26.0000`), que o `cpopg` nao acha: para eles,
-e para os dados do recurso, use o `cposg` (no 0.5.0 ele volta vazio; ver
-`tjsp.md`).
+e para os dados do recurso, use o `cposg`. As decisoes do eproc
+(`fonte='eproc'`) nao tem metadado no `cpopg`, que so consulta o eSAJ.
 
 ## Custo
 
-Uma chamada do `cpopg` por processo: no TJSP (`method='html'`), de 0,6 a 0,7 s
-cada, mais a pausa entre chamadas (`sleep_time` do construtor). Com pausa de 3 s,
-mil processos levam cerca de uma hora. No juscraper 0.5.0, rode um processo por
-vez: a busca do `cpopg` com lista de processos perde processos
-(jtrecenti/juscraper#472, corrigido na `main` pelo #473, `[unreleased]`). Para
-bases grandes, grave os resultados a cada lote para nao perder a coleta se ela
-parar no meio.
+O `cpopg` aceita a lista inteira de processos e faz alguns pedidos por processo:
+a busca, a pagina e a lista de movimentacoes. Se so interessam os dados
+cadastrais, passe `baixar_movimentacoes=False`, que poupa pedidos. Decida antes de
+comecar: se a pesquisa precisa da data da sentenca ou da duracao do processo (ver
+"Data da sentenca"), deixe `baixar_movimentacoes=True`, porque trocar depois e outra
+coleta, em outra pasta, que consulta todos os processos de novo. Entre os pedidos ha a
+pausa do construtor (`sleep_time`): com 3 s, conte em horas a coleta de mil
+processos. Passe `retomada='pasta'` `[v0.7.0+]`: se a coleta parar, repetir a mesma
+chamada consulta so o que falta.
 
 ## Exemplo
 
@@ -59,37 +63,38 @@ processos = (
     .reset_index()
 )
 
-basicos, partes, falhas = [], [], []
-for numero in processos["id_processo"]:
-    try:
-        resultado = tjsp.cpopg(numero)  # dict: basicos, partes, movimentacoes, peticoes_diversas
-    except ValueError:  # processo nao achado ou nao baixado
-        falhas.append(numero)
-        continue
-    basicos.append(resultado["basicos"])
-    partes.append(resultado["partes"])
-
-metadados = pd.concat(basicos, ignore_index=True)
+resultado = tjsp.cpopg(
+    processos["id_processo"].tolist(),
+    baixar_movimentacoes=False,       # so os dados cadastrais e as partes
+    retomada="cpopg_atraso_de_voo",
+)                                     # dict: basicos, partes, movimentacoes...
+basicos = resultado["basicos"]
+falhas = basicos[basicos["motivo_falha"].notna()]   # ex.: nao_encontrado, conexao
+metadados = basicos[basicos["motivo_falha"].isna()].copy()
 metadados["cnj"] = metadados["id_processo"].str.replace(r"\D", "", regex=True)
 
 base = processos.merge(
-    metadados.drop(columns="id_processo"),
+    metadados.drop(columns=["id_processo", "motivo_falha"]),
     on="cnj", how="left", validate="one_to_one", indicator=True,
 )
-assert (base["_merge"] == "both").all(), f"processos sem metadados: {falhas}"
+# Relate as perdas: as falhas acima e os processos em segredo de justica,
+# que ficam fora das tabelas.
+sem_metadados = base.loc[base["_merge"] == "left_only", "id_processo"]
+print(f"{len(sem_metadados)} de {len(base)} processos sem metadados")
+print(falhas["motivo_falha"].value_counts())
 
 # valor_acao vem como texto ("R$         20.000,00")
 base["valor_causa"] = pd.to_numeric(
     base["valor_acao"].str.replace(r"[^\d,]", "", regex=True).str.replace(",", "."),
     errors="coerce",
 )
-# data_distribuicao vem como "19/05/2023 às 16:35 - Livre"
+# data_distribuicao vem como "19/05/2023 às 16:35 - Livre" (na main, ja vem so a data)
 base["data_distribuicao"] = pd.to_datetime(
     base["data_distribuicao"].str[:10], format="%d/%m/%Y", errors="coerce"
 )
 
 # partes nao traz o CNJ; liga-se a basicos por file_path
-tabela_partes = pd.concat(partes, ignore_index=True).merge(
+tabela_partes = resultado["partes"].merge(
     metadados[["file_path", "cnj"]], on="file_path", how="left", validate="many_to_one"
 )
 ```
@@ -108,9 +113,8 @@ antes do merge.
    para manter uma linha por decisao,
    `sentencas.merge(metadados.drop(columns="id_processo"), on="cnj", how="left", validate="many_to_one", suffixes=("", "_cpopg"))`
    (`classe`, `assunto`, `foro` e `vara` existem dos dois lados) e deduplicar por
-   `cnj` antes de somar. O `auto_chunk`
-   deduplica por `id_processo` so entre janelas (ver `tjsp.md`); dentro de uma
-   janela, ou num `pd.concat` manual por ano, a repeticao continua.
+   `cnj` antes de somar. O `auto_chunk` tira so a decisao repetida entre
+   janelas (ver `tjsp.md`): as varias decisoes de um processo continuam.
 2. **Cumprimento de sentenca tem CNJ proprio.** Vem sem `valor_acao` e com a data
    de distribuicao do cumprimento, nao da acao. O CNJ da acao original fica em
    `processo_principal` (coluna de `basicos` que so existe se algum processo da
@@ -120,18 +124,18 @@ antes do merge.
 3. **A mesma empresa com grafias diferentes.** Numa amostra de 20 processos, 8
    companhias reas apareceram com 12 grafias. Saida: padronizar o nome em
    `tabela_partes` (minusculas, sem acento, sem pontuacao e sem "S.A."/"Ltda", e um
-   dicionario de grafias para o resto) antes de agrupar por empresa. No juscraper
-   0.5.0, `nome` pode vir com a advogada colada ("Delta Air Lines Advogada: ...");
-   corte a partir de " Advogada:" antes de agrupar (corrigido na `main` pelo
-   jtrecenti/juscraper#476, `[unreleased]`).
+   dicionario de grafias para o resto) antes de agrupar por empresa. Numa base
+   coletada com a 0.5.0 ou anterior, `nome` pode vir com a advogada colada
+   ("Delta Air Lines Advogada: ..."): corte a partir de " Advogada:" ou colete
+   de novo.
 4. **Partes trazem nome de pessoa fisica.** Em todos os 20 processos havia ao
    menos uma pessoa fisica (o autor), alem de advogados e juiz. Saida (ver LGPD
    na `SKILL.md`): nao versionar nem publicar `tabela_partes`
    com nomes, mascarar ou descartar pessoa fisica antes de gravar e guardar so o
    necessario a pergunta (por exemplo, a empresa re).
 
-## Limites do `cpopg` do TJSP no juscraper 0.5.0
+## Data da sentenca
 
-`movimentacoes` vem vazia e a situacao do processo nao vem (detalhes em
-`tjsp.md`). Ate a correcao chegar ao PyPI, a data da sentenca vem do `cjpg`
-(`data_disponibilizacao`), nao das movimentacoes.
+`data_disponibilizacao`, do `cjpg`, e o dia em que a sentenca ficou disponivel, que
+pode ser posterior ao da assinatura. Quando a diferenca importa (prazo, duracao do
+processo), use as `movimentacoes` do `cpopg`, com `baixar_movimentacoes=True`.
