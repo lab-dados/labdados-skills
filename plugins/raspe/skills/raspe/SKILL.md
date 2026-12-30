@@ -1,11 +1,11 @@
 ---
 name: raspe
-description: "Usar em coleta, para DataFrame, de legislação, atos normativos e diário oficial federais; projetos de lei, votações, deputados, senadores, cota parlamentar (CEAP, CEAPS), discursos, comissões e vetos da Câmara, do Senado e do Congresso; servidores, folha e contratos do Senado; normas e soluções de consulta da Receita Federal; acórdãos administrativos fiscais do CARF (antigos Conselhos de Contribuintes) e das Delegacias de Julgamento (DRJ); normas da ANS, ANVISA, SaudeLegis ou CFM, publicações do IPEA, periódicos da CAPES ou notícias da Folha e do NYT, mesmo sem citar \"raspe\". Não confundir com openalex (só quando o usuário cita o OpenAlex) nem com juscraper (acórdãos e jurisprudência de tribunais); revisão de literatura ou bibliometria sem citar a CAPES não é raspe."
+description: "Usar em coleta, para DataFrame, de legislação, atos normativos e diário oficial federais; projetos de lei, votações, deputados, senadores, cota parlamentar (CEAP, CEAPS), discursos, comissões e vetos da Câmara, do Senado e do Congresso; servidores, folha e contratos do Senado; normas e soluções de consulta da Receita Federal; acórdãos administrativos fiscais do CARF (antigos Conselhos de Contribuintes) e das Delegacias de Julgamento (DRJ); casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento; normas da ANS, ANVISA, SaudeLegis ou CFM, publicações do IPEA, periódicos da CAPES ou notícias da Folha e do NYT, mesmo sem citar \"raspe\". Não confundir com openalex (só quando o usuário cita o OpenAlex) nem com juscraper (acórdãos e jurisprudência de tribunais); revisão de literatura ou bibliometria sem citar a CAPES não é raspe."
 ---
 
 # Raspe Skill
 
-`raspe` é uma biblioteca Python para coleta automatizada de dados de **fontes oficiais brasileiras** e de duas fontes de imprensa (Folha de São Paulo e New York Times). São duas famílias: as **fontes com busca por termo** (`pesquisa`) e as **tabelas de Dados Abertos** da Câmara e do Senado, mais de cem, pedidas por id, período ou código. Cada órgão ou fonte é um objeto, criado com `raspe.scraper("<fonte>")`, e cada coleta é um método dele, que devolve um `pandas.DataFrame`: `raspe.scraper("camara").votos(...)` — sem parsing manual, sem autenticação na maioria dos casos.
+`raspe` é uma biblioteca Python para coleta automatizada de dados de **fontes oficiais brasileiras**, da Corte Interamericana de Direitos Humanos e de duas fontes de imprensa (Folha de São Paulo e New York Times). São duas famílias: as **fontes com busca por termo** (`pesquisa`) e as **tabelas de Dados Abertos** da Câmara e do Senado, mais de cem, pedidas por id, período ou código. Cada órgão ou fonte é um objeto, criado com `raspe.scraper("<fonte>")`, e cada coleta é um método dele, que devolve um `pandas.DataFrame`: `raspe.scraper("camara").votos(...)` — sem parsing manual, sem autenticação na maioria dos casos.
 
 - Repositório: <https://github.com/bdcdo/raspe>
 - Licença: MIT
@@ -79,6 +79,8 @@ Comece identificando a **natureza do dado** que o usuário quer, depois confirme
 | Atos normativos da ANS (plano de saúde) | `ans.normas()` | Playwright + stealth | `pesquisa` (sem `paginas`) | nenhuma, requer `[browser]` |
 | Atos normativos da ANVISA (vigilância sanitária) | `anvisa.normas()` | Playwright + stealth | `pesquisa` (sem `paginas`) | nenhuma, requer `[browser]` |
 
+Sem busca por termo, `corteidh.casos()` traz os casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento de sentença e os arquivados, por `pais`, `caso` e período (`references/corteidh.md`).
+
 ### Tabelas de Dados Abertos da Câmara e do Senado
 
 Sem `pesquisa`: comece pela fonte de partida, pegue os ids e leve-os às demais tabelas da reference. Leia antes `references/dados-abertos.md`, que vale para todas.
@@ -120,6 +122,7 @@ O usuário raramente diz "presidência" ou "câmara" diretamente. Traduza termos
 | "CARF", "Conselho de Contribuintes", "Câmara Superior de Recursos Fiscais" | `carf.acordaos`, e `carf.inteiro_teor` para os PDFs |
 | "DRJ", "Delegacia de Julgamento", "decisão de primeira instância da Receita" | `receita.decisoes_drj` |
 | "contencioso administrativo fiscal", "acórdão tributário administrativo" | `carf.acordaos` (segunda instância) e `receita.decisoes_drj` (primeira, só ementas): pergunte qual das duas, se o usuário não disser |
+| "Corte Interamericana", "Corte IDH", "condenações do Brasil na Corte", "supervisão de cumprimento de sentença" | `corteidh.casos` (só casos com supervisão, em curso ou arquivada) |
 | "portarias do Ministério da Saúde", "normas sanitárias federais" | `saudelegis.normas` |
 | "resoluções da ANS", "RN da ANS", "normativo de plano de saúde" | `ans.normas` |
 | "RDC", "resoluções da ANVISA", "portarias ANVISA", "registro sanitário" | `anvisa.normas` |
@@ -131,7 +134,7 @@ O usuário raramente diz "presidência" ou "câmara" diretamente. Traduza termos
 | "matéria da Folha", "Folha de São Paulo escreveu sobre" | `folha.noticias` |
 | "NYT sobre Brasil", "matéria do New York Times" | `nyt.noticias` |
 
-Se o tema é **jurisprudência de tribunal, acórdão judicial, número CNJ de processo**: **não é raspe**, é `juscraper-skill`. Avise o usuário e redirecione. Os acórdãos do CARF e das DRJ são decisões administrativas, e ficam aqui.
+Se o tema é **jurisprudência de tribunal, acórdão judicial, número CNJ de processo**: **não é raspe**, é `juscraper-skill`. Avise o usuário e redirecione. Os acórdãos do CARF e das DRJ são decisões administrativas, e ficam aqui, como os casos da Corte Interamericana.
 
 ## Conceitos-chave
 
@@ -234,6 +237,7 @@ Leia a referência apropriada **antes** de gerar código. A tabela abaixo indica
 | `references/receita.md` | Antes de chamar `receita.normas()`, `receita.normas_textos()` ou `receita.normas_relacoes()`. |
 | `references/carf.md` | Antes de chamar `carf.acordaos()` ou `carf.inteiro_teor()` — cobre operadores, exportação e os acórdãos que o filtro de data perde. |
 | `references/drj.md` | Antes de chamar `receita.decisoes_drj()` — cobre operadores e a diferença para `receita.normas()`. |
+| `references/corteidh.md` | Antes de chamar `corteidh.casos()` — cobre o que fica fora das listas, o cache local e o download dos PDFs. |
 | `references/ipea.md` | Antes de chamar `ipea.publicacoes()`. |
 | `references/capes.md` | Antes de chamar `capes.periodicos()` — cobre sintaxe `all:contains(...)` e colunas. |
 | `references/cfm.md` | Antes de chamar `cfm.normas()`. |
@@ -252,6 +256,6 @@ Leia a referência apropriada **antes** de gerar código. A tabela abaixo indica
 | Coleta em fontes oficiais brasileiras/imprensa | **raspe-skill** (esta) | DataFrame pandas com colunas específicas da fonte |
 | Codificação via LLM (classificar, extrair campos) | **dataframeit-skill** | DataFrame enriquecido com colunas estruturadas + `_input_tokens`, `_output_tokens`, `_reasoning_tokens` (não há `_total_tokens`; para o custo total, some `_input_tokens` e `_output_tokens`) |
 | Revisão de literatura que motiva/dialoga com os dados | busca na web; **openalex-skill** só se o usuário pedir o OpenAlex pelo nome | Lista de artigos relevantes |
-| Se o pedido for sobre **tribunais, jurisprudência, acórdãos judiciais** | **juscraper-skill** | `raspe` só cobre os acórdãos administrativos do CARF e das DRJ — redirecione |
+| Se o pedido for sobre **tribunais, jurisprudência, acórdãos judiciais** | **juscraper-skill** | `raspe` só cobre os acórdãos administrativos do CARF e das DRJ e os casos da Corte Interamericana — redirecione |
 
 Se o usuário vai codificar/classificar o que foi coletado com LLM, lembre-o da **dataframeit-skill**. A `text_column` recomendada varia por fonte — consulte a tabela em `references/fontes.md` (seção "Nomes de coluna em dataframeit / análise textual"). Sempre passe `text_column=` explicitamente ao chamar `dataframeit`.

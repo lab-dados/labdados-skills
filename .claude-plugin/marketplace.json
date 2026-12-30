@@ -45,8 +45,8 @@
     {
       "name": "raspe",
       "source": "./plugins/raspe",
-      "description": "Raspar dados de fontes oficiais brasileiras (Presidencia, Camara, Senado, Receita Federal, CARF, IPEA, CAPES, CFM, ANS, ANVISA, SaudeLegis) e imprensa (Folha, NYT) via biblioteca raspe, com as tabelas de Dados Abertos da Camara e do Senado — retorna DataFrame pandas pronto para analise.",
-      "version": "2.0.1",
+      "description": "Raspar dados de fontes oficiais brasileiras (Presidencia, Camara, Senado, Receita Federal, CARF, Corte Interamericana, IPEA, CAPES, CFM, ANS, ANVISA, SaudeLegis) e imprensa (Folha, NYT) via biblioteca raspe, com as tabelas de Dados Abertos da Camara e do Senado — retorna DataFrame pandas pronto para analise.",
+      "version": "2.1.0",
       "author": { "name": "lab-dados" },
       "keywords": ["scraping", "legislacao", "carf", "contencioso-fiscal", "anvisa", "ans", "folha", "nyt", "playwright", "pandas", "brasil"],
       "category": "data-collection",
