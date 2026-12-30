@@ -4,6 +4,23 @@ Todas as mudanças notaveis deste marketplace serao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/); versionamento
 segue [Semantic Versioning](https://semver.org/).
 
+## [1.20.0] - 2026-12-30
+
+Adicionado:
+
+- `raspe` (plugin 2.2.0): taxas de juros por instituicao financeira do Banco Central (bdcdo/raspe#211), em `references/bcb.md`.
+- `raspe`: autos de infracao do IBAMA (bdcdo/raspe#236), em `references/ibama.md`, e a busca de proposicoes da Camara no inteiro teor, `camara.proposicoes_busca()` (bdcdo/raspe#220), com o download dele, `camara.proposicoes_inteiro_teor()` (bdcdo/raspe#222), em `references/camara_proposicoes.md`.
+
+Modificado:
+
+- `raspe` (plugin 2.2.0): o limite de paginas de `ans`, `anvisa` e `saudelegis` passa a ser a opcao `max_paginas`, como em `raspe.scraper("anvisa", max_paginas=3)`, conforme bdcdo/raspe#235, no lugar do atributo interno `_max_pages`. Quem tem o raspe instalado de antes dela precisa atualiza-lo.
+- `raspe-builder` (plugin 1.2.1): a chamada real de uma pagina em fonte com navegador usa `max_paginas=1`, e o construtor do raspador novo precisa aceitar a opcao.
+
+Corrigido:
+
+- `raspe`: repetir `uv add` com o mesmo endereco nao atualizava o pacote num projeto com `uv.lock`; a `SKILL.md` passa a indicar `--upgrade-package raspe`.
+- `raspe`: `references/playwright.md` atribuia o limite de 100 paginas da ANS e da ANVISA a paginacao do Datalegis; o limite e do raspe.
+
 ## [1.19.1] - 2026-12-30
 
 Adicionado:

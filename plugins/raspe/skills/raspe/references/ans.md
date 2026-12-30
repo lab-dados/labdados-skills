@@ -16,7 +16,7 @@ python -m playwright install chromium
 ## Assinatura
 
 ```python
-ans = raspe.scraper("ans")  # aceita debug=False e headless=False
+ans = raspe.scraper("ans")  # aceita debug=False, headless=False e max_paginas=N
 ans.normas(
     pesquisa: str,
 ) -> pd.DataFrame
@@ -48,7 +48,7 @@ Sem `paginas` e sem lista em `pesquisa`. O que acontece se passá-los, o volume 
 
 - **Cloudflare**: o domínio `datalegis.net` tem bot detection. `playwright-stealth` é aplicado automaticamente pela classe base `ScraperDatalegis`. Se a stealth falhar (IP bloqueado, padrão de comportamento detectado), aparece `BrowserError: Timeout`. Veja `references/playwright.md` para diagnóstico.
 - **Paginação via SELECT dropdown**: a navegação usa um `<select id="fieldPage">` com `onchange="openPage()"`. Você não interage com isso — só saiba que aparece em logs.
-- **Limite de 100 páginas** (`_max_pages=100`). Coleta completa de um termo genérico pode atingir esse teto; nesse caso sai um `UserWarning`.
+- **Limite padrão de 100 páginas**, que a opção `max_paginas` muda. A coleta completa de um termo genérico pode passar dele; nesse caso, sai um `UserWarning`.
 - **`situacao` traz o rótulo do portal** (por exemplo, `Vigente`, `Vigente com Alterações`, `Alterador` ou `Revogado`) e só vem nula quando o ato não tem rótulo. Os rótulos variam: confira os valores antes de filtrar, em vez de comparar com um rótulo só:
 
   ```python

@@ -16,7 +16,7 @@ python -m playwright install chromium
 ## Assinatura
 
 ```python
-saudelegis = raspe.scraper("saudelegis")  # aceita debug=False e headless=False
+saudelegis = raspe.scraper("saudelegis")  # aceita debug=False, headless=False e max_paginas=N
 saudelegis.normas(
     pesquisa: str,
 ) -> pd.DataFrame
@@ -50,7 +50,7 @@ Sem `paginas` e sem lista em `pesquisa`. O que acontece se passá-los, o volume 
 
 - **JavaScript obrigatório**: o portal usa PrimeFaces (`form:...`), impossível raspar com `requests`. Por isso Playwright.
 - **Sem Cloudflare**: diferente de ANS/ANVISA. Playwright básico (sem stealth) já funciona.
-- **Limite de 50 páginas** (`_max_pages=50`). Suficiente para a maioria das buscas temáticas; se o site informar mais, a coleta para no teto com `UserWarning`.
+- **Limite padrão de 50 páginas**, que a opção `max_paginas` muda. Suficiente para a maioria das buscas temáticas; se o site informar mais, a coleta para no limite com `UserWarning`.
 - **Paginação por links numerados** — estratégia `NUMBERED_LINKS`.
 - Tempo de execução típico: ~10-20s por página. Planeje accordingly.
 

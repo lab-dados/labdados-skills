@@ -58,11 +58,10 @@ import raspe
 #   python -m playwright install chromium
 
 # Coleta de teste com 3 páginas. As fontes Playwright não aceitam `paginas`;
-# o volume é limitado pelo atributo interno `_max_pages` (padrão 100), e o
-# UserWarning de teto atingido é esperado aqui.
+# o volume é limitado pela opção `max_paginas` (padrão 100 na ANVISA), e o
+# UserWarning de resultado incompleto é esperado aqui.
 # Cada página Playwright leva ~20s.
-anvisa = raspe.scraper("anvisa")
-anvisa._raspador("normas")._max_pages = 3
+anvisa = raspe.scraper("anvisa", max_paginas=3)
 df = anvisa.normas(pesquisa="dispositivo médico")
 
 print(f"Total coletado: {len(df)}")
@@ -83,7 +82,7 @@ with pd.ExcelWriter("anvisa_dispositivo_medico.xlsx") as w:
 print(f"Vigentes: {len(vigentes)} | Revogados: {len(revogados)}")
 ```
 
-**Saída esperada**: coleta ~30-60 registros nas 3 primeiras páginas. Se o usuário pedir a coleção completa, não altere `_max_pages` (até 100 páginas, ~30 min).
+**Saída esperada**: coleta ~30-60 registros nas 3 primeiras páginas. O `UserWarning` do teste diz quantas páginas a busca tem. Se o usuário pedir a coleção completa, combine com ele antes, por esse total (15 a 30 s por página), e passe-o em `max_paginas` se for maior que 100: uma nova coleta recomeça da página 1.
 
 **Alerta**: se aparecer `DriverNotInstalledError` ou `BrowserError: Timeout`, consulte `references/playwright.md`.
 

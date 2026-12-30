@@ -13,6 +13,8 @@ Visão comparada das fontes da biblioteca. Use este arquivo quando precisar esco
 | Senado Federal | `senado.legislacao()` | www6g.senado.leg.br/busca | HTTP GET | nenhuma | `pesquisa` |
 | Câmara (proposições) | `camara.proposicoes()` | dadosabertos.camara.leg.br/api/v2/proposicoes | HTTP GET (JSON) | nenhuma | `pesquisa` |
 | Senado (processos) | `senado.processos()` | legis.senado.leg.br/dadosabertos/processo | HTTP GET (JSON) | nenhuma | `pesquisa` |
+| Câmara (busca do site) | `camara.proposicoes_busca()` | www.camara.leg.br/busca-portal | HTTP (JSON) | nenhuma | `pesquisa` |
+| IBAMA | `ibama.autos()` | pamgia.ibama.gov.br | HTTP (JSON) | nenhuma | `pesquisa` |
 | IPEA | `ipea.publicacoes()` | ipea.gov.br/portal/.../busca-publicacoes | HTTP GET | nenhuma | `pesquisa` |
 | CAPES Periódicos | `capes.periodicos()` | www.periodicos.capes.gov.br/.../buscador.html | HTTP GET | nenhuma | `pesquisa` |
 | CFM | `cfm.normas()` | portal.cfm.org.br/buscar-normas-cfm-e-crm | HTTP GET | nenhuma | `pesquisa` |
@@ -33,6 +35,10 @@ Sem busca por termo: pedem-se por id, período ou código. Todas por HTTP, sem a
 
 `corteidh.casos()` lê as listas de supervisão de www.corteidh.or.cr, por HTTP GET, sem autenticação nem busca por termo: filtra por `pais`, `caso` e período.
 
+### Banco Central
+
+`bcb.juros_diarios()` e `bcb.juros_mensais()` leem a API de dados abertos do Banco Central (olinda.bcb.gov.br), por HTTP GET (JSON), sem autenticação nem busca por termo: filtram por modalidade, instituição e período (`references/bcb.md`).
+
 ## Colunas retornadas
 
 A tabela de colunas de cada fonte com busca por termo está na reference dela. As das tabelas de Dados Abertos saem do pacote instalado: veja `references/dados-abertos.md`. Uma busca sem resultado devolve DataFrame vazio com as mesmas colunas (menos em `camara.arquivos()`, que não tem schema de saída).
@@ -46,6 +52,8 @@ A tabela de colunas de cada fonte com busca por termo está na reference dela. A
 | `senado.legislacao` | nenhum explícito; 10 itens/página | Uma linha por versão do texto da norma |
 | `camara.proposicoes` | nenhum explícito; 100 itens/página | Período de mais de 3 meses entre `data_inicio` e `data_fim` sai em várias consultas, e aí `paginas` levanta `ValidationError` |
 | `senado.processos` | nenhum explícito; a API não pagina | Cada consulta volta inteira (`paginas` não limita). Sem `ano` nem outro filtro que dispense o período, ele sai em consultas de até um ano |
+| `camara.proposicoes_busca` | **10.000 proposições** | As mais recentes da busca; acima disso, `UserWarning`: divida por período, `ano` ou `sigla_tipo` |
+| `ibama.autos` | nenhum explícito; a base inteira são cerca de 360 pedidos | Sem filtro, `ValidationError`, a não ser com `base_inteira=True` |
 | `ipea.publicacoes` | nenhum explícito | — |
 | `capes.periodicos` | nenhum explícito; o tamanho da página vem dos itens da página 1 (30 hoje) | Buscas genéricas passam de 1 milhão de páginas: sempre use `paginas=range(1, N)` com N pequeno |
 | `cfm.normas` | 15 itens/página, 1-based | — |
@@ -53,12 +61,13 @@ A tabela de colunas de cada fonte com busca por termo está na reference dela. A
 | `carf.acordaos` | **20.000 acórdãos (200 páginas de 100)**; 100.000 com `exportacao=True` | Acima de 20 mil, `UserWarning`. Como dividir sem perder os acórdãos sem data, e quando usar a exportação: `references/carf.md` |
 | `receita.decisoes_drj` | nenhum explícito; 1.000 itens/página (100 com `paginas`) | Sem `pesquisa` nem filtro, `ValidationError` |
 | `corteidh.casos` | nenhum explícito; as duas listas vêm inteiras | Um pedido a cada 2 s. Com `baixar_pdfs=True`, um por PDF: filtre antes |
+| `bcb.juros_diarios` | nenhum explícito; 20 mil linhas por pedido | Sem modalidade, instituição nem `data_inicio`, `ValidationError` |
 | Tabelas de Dados Abertos | nenhum explícito | Uma consulta por id pedido, a 0,5 s cada. Para um ano inteiro da Câmara, `camara.arquivos()` baixa tudo num pedido |
 | `folha.noticias` | **10.000 resultados (400 páginas)** | Biblioteca emite `UserWarning` ao atingir o teto; divida por `data_inicio`/`data_fim` |
 | `nyt.noticias` | **1000 resultados (100 páginas), 5 req/min, 500 req/dia** | Scraper já aplica `sleep_time=12s`. Acima de 1000 resultados, `UserWarning`; divida por `ano` ou datas |
-| `saudelegis.normas` | 50 páginas (limite do `_max_pages`) | Paginação por links numerados |
-| `ans.normas` | 100 páginas (limite do `_max_pages`) | Paginação via SELECT dropdown |
-| `anvisa.normas` | 100 páginas (limite do `_max_pages`) | Paginação via SELECT dropdown |
+| `saudelegis.normas` | 50 páginas por padrão; muda com a opção `max_paginas` | Paginação por links numerados |
+| `ans.normas` | 100 páginas por padrão; muda com a opção `max_paginas` | Paginação via SELECT dropdown |
+| `anvisa.normas` | 100 páginas por padrão; muda com a opção `max_paginas` | Paginação via SELECT dropdown |
 
 ## Cobertura e volume típico
 
@@ -90,6 +99,8 @@ Ao aplicar `dataframeit-skill` sobre um DataFrame coletado, identifique o campo 
 | `camara.discursos` | `transcricao` |
 | `senado.discursos_texto` | `texto` |
 | `senado.normas` | `ementa` |
+| `camara.proposicoes_busca` | `ementa` |
+| `ibama.autos` | `descricao` |
 | `ipea.publicacoes` | `titulo` (não há abstract) |
 | `capes.periodicos` | `resumo` (fallback: `titulo` + `topicos`) |
 | `cfm.normas` | `ementa` |

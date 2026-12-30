@@ -13,7 +13,7 @@ Nesta skill, `camara.votos()` é o método `votos` de `raspe.scraper("camara")`,
 
 ## Coletas
 
-As fontes com busca por termo estão nas duas tabelas abaixo. As tabelas de Dados Abertos da Câmara e do Senado (`camara.votacoes()`, `senado.servidores()` e outras), as de atos da Receita, `carf.inteiro_teor()` e `corteidh.casos()` não têm busca por termo: os filtros de cada uma estão na reference da área, e as regras comuns, em `references/dados-abertos.md`.
+As fontes com busca por termo estão nas duas tabelas abaixo. As tabelas de Dados Abertos da Câmara e do Senado (`camara.votacoes()`, `senado.servidores()` e outras), as de atos da Receita, `carf.inteiro_teor()`, `corteidh.casos()` e as de `bcb` não têm busca por termo: os filtros de cada uma estão na reference da área, e as regras comuns, em `references/dados-abertos.md`.
 
 ### Fontes HTTP (não precisam de `[browser]`)
 
@@ -26,6 +26,8 @@ As opções que vão em `raspe.scraper(...)`, comuns a todas, estão em "Opçõe
 | `senado.legislacao()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `tipo_materia: str = ''`, `paginas: range = None` |
 | `camara.proposicoes()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `numero: int = None`, `autor: str = ''`, `id_autor: int = None`, `sigla_partido_autor: str = ''`, `sigla_uf_autor: str = ''`, `cod_tema: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
 | `senado.processos()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `numero: int = None`, `autor: str = ''`, `id_autor: int = None`, `sigla_situacao: str = ''`, `tramitando: bool = None`, `sigla_tipo_deliberacao: str = ''`, `casa: str = ''`, `tipo_norma: str = ''`, `numero_norma: int = None`, `ano_norma: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
+| `camara.proposicoes_busca()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
+| `ibama.autos()` | em `references/ibama.md` |
 | `ipea.publicacoes()` | `pesquisa: str \| list[str]`, `paginas: range = None` |
 | `capes.periodicos()` | `pesquisa: str \| list[str]`, `paginas: range = None` |
 | `cfm.normas()` | `pesquisa: str \| list[str] = ''`, `uf: str = ''`, `revogada: str = ''`, `numero: str = ''`, `ano: int = None`, `paginas: range = None` |
@@ -39,17 +41,18 @@ As opções que vão em `raspe.scraper(...)`, comuns a todas, estão em "Opçõe
 
 | Coleta | Opção própria de `raspe.scraper(...)` | Parâmetros |
 |---|---|---|
-| `saudelegis.normas()` | `headless: bool = True` | `pesquisa: str` |
-| `ans.normas()` | `headless: bool = True` | `pesquisa: str` |
-| `anvisa.normas()` | `headless: bool = True` | `pesquisa: str` |
+| `saudelegis.normas()` | `headless: bool = True`, `max_paginas: int = 50` | `pesquisa: str` |
+| `ans.normas()` | `headless: bool = True`, `max_paginas: int = 100` | `pesquisa: str` |
+| `anvisa.normas()` | `headless: bool = True`, `max_paginas: int = 100` | `pesquisa: str` |
 
-Essas três fontes não aceitam `paginas`: passá-lo levanta `ValidationError` antes de abrir o navegador. A coleta percorre todas as páginas que o site informa na primeira tela de resultados, até o teto `_max_pages` (50 no SaudeLegis, 100 em ANS e ANVISA). Se o site informar mais páginas que o teto, a coleta para nele e emite `UserWarning`. O teto é atributo interno do raspador da coleta, sem opção pública, e é o único controle de volume. Ele não fica no objeto: `anvisa._max_pages = 3` não dá erro nem limita nada. Para uma coleta de teste curta:
+Essas três fontes não aceitam `paginas`: passá-lo levanta `ValidationError` antes de abrir o navegador. A coleta começa na primeira página e lê todas as que o site informa, até o limite da opção `max_paginas`, que é o único controle de volume. Se a busca tiver mais páginas que o limite, a coleta para nele e um `UserWarning` diz quantas páginas são. Use um valor baixo numa coleta de teste e um maior que o padrão para ir além dele:
 
 ```python
-anvisa = raspe.scraper("anvisa")
-anvisa._raspador("normas")._max_pages = 3  # nomes internos; podem mudar em versões futuras
+anvisa = raspe.scraper("anvisa", max_paginas=3)
 df = anvisa.normas(pesquisa="dispositivo médico")
 ```
+
+O limite vale para o objeto, e não para a chamada: para outro limite, crie outro objeto.
 
 ## Parâmetros comuns
 
@@ -129,16 +132,17 @@ Qualquer um desses erros interrompe a coleta e sobe para quem a chamou: nenhuma 
 
 ## Opções do objeto
 
-Vão em `raspe.scraper("<fonte>", ...)` e valem para todas as coletas do objeto. O nome da fonte vale em qualquer caixa e pode vir de uma variável. São `ans`, `anvisa`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`; outro nome levanta `ValueError`, e opção que a fonte não tem, `TypeError`.
+Vão em `raspe.scraper("<fonte>", ...)` e valem para todas as coletas do objeto. O nome da fonte vale em qualquer caixa e pode vir de uma variável. São `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ibama`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`; outro nome levanta `ValueError`, e opção que a fonte não tem, `TypeError`.
 
 | Opção | Padrão | O que faz |
 |---|---|---|
 | `debug` | `True` | Mostra cada passo e guarda em disco as respostas baixadas; `debug=False` as apaga |
 | `download_path` | pasta temporária | Onde ficam as respostas baixadas. Não vale em `corteidh`, que usa `cache_path` |
 | `sleep_time` | 1 (0,5 nas tabelas de Dados Abertos; 12 no NYT, por causa do rate limit; 2 em `corteidh`) | Intervalo mínimo, em segundos, entre dois pedidos da mesma coleta. Aumentar é seguro; reduzir causa bloqueio |
-| `timeout` | `(10, 30)`; nas coletas de resposta lenta (`cfm.normas`, `carf.acordaos`, os textos da Receita, as contratações do Senado), `(10, 120)` | `(connect, read)`, em segundos |
+| `timeout` | `(10, 30)`; nas coletas de resposta lenta (`cfm.normas`, `carf.acordaos`, os textos da Receita, as contratações do Senado, as de `bcb`), `(10, 120)` | `(connect, read)`, em segundos |
 | `max_retries` | 3 | Máximo de tentativas de cada pedido |
 | `headless` | `True` | Só em `ans`, `anvisa` e `saudelegis`: `False` mostra o navegador |
+| `max_paginas` | 100 em `ans` e `anvisa`, 50 em `saudelegis` | Só nessas três: máximo de páginas de resultado por busca |
 | `api_key` | variável `NYT_API_KEY` | Só no `nyt` |
 | `cache_path` | `~/.cache/raspe/corteidh` | Só em `corteidh`: pasta do cache das listas e dos PDFs, que `debug=False` não apaga |
 

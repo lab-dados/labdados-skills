@@ -16,7 +16,7 @@ python -m playwright install chromium
 ## Assinatura
 
 ```python
-anvisa = raspe.scraper("anvisa")  # aceita debug=False e headless=False
+anvisa = raspe.scraper("anvisa")  # aceita debug=False, headless=False e max_paginas=N
 anvisa.normas(
     pesquisa: str,
 ) -> pd.DataFrame
@@ -50,7 +50,7 @@ Iguais aos de `ans.normas()`:
 ## Gotchas
 
 - **Cloudflare + stealth**: igual à ANS. Sintomas de bloqueio: timeout em cima do campo de busca, página travada em challenge. Veja `references/playwright.md`.
-- **Paginação via SELECT dropdown** (estratégia `SELECT_DROPDOWN`, `_max_pages=100`).
+- **Paginação via SELECT dropdown** (estratégia `SELECT_DROPDOWN`), com limite padrão de 100 páginas, que a opção `max_paginas` muda.
 - **`situacao` traz o rótulo do portal** (`Vigente`, `Vigente com Alterações`, `Alterador`, `Revogado` etc.) e só vem nula quando o ato não tem rótulo. Os rótulos variam: confira com `df["situacao"].value_counts(dropna=False)` antes de filtrar.
 - Tempo típico: 15-30s por página.
 

@@ -21,6 +21,7 @@ As 3 fontes aceitam as mesmas opções em `raspe.scraper(...)`:
 |---|---|---|---|
 | `headless` | `bool` | `True` | Se `False`, janela do Chromium aparece durante a coleta. Útil para debug. |
 | `debug` | `bool` | `True` | Se `True`, mantém arquivos intermediários (HTML bruto de cada página) no disco após a coleta. Útil para inspeção e parse manual. |
+| `max_paginas` | `int` | 100 (50 em `saudelegis`) | Máximo de páginas de resultado por busca. O limite é do raspe, e não do portal. |
 
 ```python
 ans = raspe.scraper("ans")
@@ -64,13 +65,7 @@ Você não interage com essas strategies diretamente — elas aparecem em logs d
 
 ## Limites práticos
 
-| Scraper | `_max_pages` | Observação |
-|---|---|---|
-| `saudelegis` | 50 | Mais que suficiente para a maioria das buscas temáticas. |
-| `ans` | 100 | Teto imposto pela lógica de paginação do Datalegis. |
-| `anvisa` | 100 | Idem. |
-
-Se uma busca tiver mais páginas que o limite, a coleta para no limite e emite `UserWarning`; o controle de volume dessas fontes está em `references/api.md`. Para contornar o limite, refine a `pesquisa` (p. ex. adicione ano: `pesquisa="dispositivo médico 2024"`).
+Se uma busca tiver mais páginas que o limite, a coleta para no limite e emite `UserWarning`; o controle de volume dessas fontes está em `references/api.md`. Para coletar tudo, crie outro objeto com `max_paginas` igual ao total que o aviso informa (a coleta recomeça da página 1) ou refine a `pesquisa` (p. ex. adicione ano: `pesquisa="dispositivo médico 2024"`).
 
 ## Tempo de execução e custo
 
@@ -79,7 +74,7 @@ Playwright é **ordens de magnitude mais lento** que `requests`. Ordem de grande
 - HTTP (Folha/Presidência): 2-5s por página.
 - Playwright (ANS/ANVISA): 15-30s por página (Cloudflare + render + SELECT + wait).
 
-Para `ans`/`anvisa` com 100 páginas: planeje ~30-60 minutos de coleta. Avise o usuário. Para iterações de desenvolvimento, **sempre comece com poucas páginas**, baixando o atributo interno `_max_pages` do raspador da coleta (`ans._raspador("normas")._max_pages = 2`; em `ans._max_pages`, não tem efeito).
+Para `ans`/`anvisa` com 100 páginas: planeje ~30-60 minutos de coleta. Avise o usuário. Para iterações de desenvolvimento, **sempre comece com poucas páginas**, com `raspe.scraper("ans", max_paginas=2)`.
 
 ## Debugging
 
@@ -88,7 +83,7 @@ Quando uma coleta Playwright falha:
 1. **Rode com `headless=False`**: abra o navegador visualmente.
 2. **`debug=True`** (default): deixa os HTMLs em `/tmp/ans_*.html` (ou equivalente) após a coleta. Abra no navegador local para ver o que foi capturado.
 3. **Logs**: cada scraper tem logger próprio, com handler que escreve no stderr e `propagate=False`, então `logging.basicConfig` não muda nada. Com `debug=True` (default), o nível já é DEBUG; `debug=False` sobe para INFO e também apaga os HTMLs baixados.
-4. **Minimal repro**: tente com `pesquisa="teste"` e `_max_pages = 1`, como acima. Se falhar na página 1, o problema é o acesso/busca, não paginação.
+4. **Minimal repro**: tente com `pesquisa="teste"` e `max_paginas=1`. Se falhar na página 1, o problema é o acesso/busca, não paginação.
 
 ## Quando Playwright não é a resposta certa
 

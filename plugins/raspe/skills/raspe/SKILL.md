@@ -1,6 +1,6 @@
 ---
 name: raspe
-description: "Usar em coleta, para DataFrame, de legislação, atos normativos e diário oficial federais; projetos de lei, votações, deputados, senadores, cota parlamentar (CEAP, CEAPS), discursos, comissões e vetos da Câmara, do Senado e do Congresso; servidores, folha e contratos do Senado; normas e soluções de consulta da Receita Federal; acórdãos administrativos fiscais do CARF (antigos Conselhos de Contribuintes) e das Delegacias de Julgamento (DRJ); casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento; normas da ANS, ANVISA, SaudeLegis ou CFM, publicações do IPEA, periódicos da CAPES ou notícias da Folha e do NYT, mesmo sem citar \"raspe\". Não confundir com openalex (só quando o usuário cita o OpenAlex) nem com juscraper (acórdãos e jurisprudência de tribunais); revisão de literatura ou bibliometria sem citar a CAPES não é raspe."
+description: "Usar em coleta, para DataFrame, de legislação, atos normativos e diário oficial federais; projetos de lei, votações, deputados, senadores, cota parlamentar (CEAP, CEAPS), discursos, comissões e vetos da Câmara, do Senado e do Congresso; servidores, folha e contratos do Senado; normas e soluções de consulta da Receita Federal; acórdãos administrativos fiscais do CARF (antigos Conselhos de Contribuintes) e das Delegacias de Julgamento (DRJ); casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento; taxas de juros por banco, do Banco Central; autos de infração do IBAMA; normas da ANS, ANVISA, SaudeLegis ou CFM, publicações do IPEA, periódicos da CAPES ou notícias da Folha e do NYT, mesmo sem citar \"raspe\". Não confundir com openalex (só quando o usuário cita o OpenAlex) nem com juscraper (acórdãos e jurisprudência de tribunais); revisão de literatura ou bibliometria sem citar a CAPES não é raspe."
 ---
 
 # Raspe Skill
@@ -27,7 +27,7 @@ pip install git+https://github.com/bdcdo/raspe.git
 
 Python >= 3.11. Verifique com `uv pip show raspe` (com uv) ou `python -c "import raspe; print(raspe.__version__)"`.
 
-A biblioteca ganha tabelas novas com frequência. Se um método citado nesta skill, ou o próprio `raspe.scraper`, não existir na instalação (`AttributeError`), atualize o pacote: `uv add` ou `pip install --upgrade` com o mesmo endereço. Se quem falha é código escrito para a API antiga, de antes de 30/12/2026, com uma função por fonte seguida de `.raspar(...)`, troque as chamadas (`references/api.md`, "Código da API antiga").
+A biblioteca ganha tabelas novas com frequência. Se um método citado nesta skill, ou o próprio `raspe.scraper`, não existir na instalação (`AttributeError`), ou uma opção citada aqui for recusada por `raspe.scraper()` (`TypeError`), atualize o pacote: `uv add --upgrade-package raspe git+https://github.com/bdcdo/raspe.git` num projeto (sem `--upgrade-package`, o `uv.lock` mantém a versão antiga), `uv pip install --upgrade` ou `pip install --upgrade` com o mesmo endereço fora dele. Se quem falha é código escrito para a API antiga, de antes de 30/12/2026, com uma função por fonte seguida de `.raspar(...)`, troque as chamadas (`references/api.md`, "Código da API antiga").
 
 Prefira o [uv](https://docs.astral.sh/uv/): `uv add git+https://github.com/bdcdo/raspe.git` num projeto com `pyproject.toml`, `uv venv` + `uv pip install git+https://github.com/bdcdo/raspe.git` fora dele; vale para todo `pip install` da skill e das references. O pacote fica no `.venv`: rode o Python e o `python -m playwright install chromium` com `uv run`. Sem o uv, sugira instalá-lo ou siga com o pip.
 
@@ -66,10 +66,12 @@ Comece identificando a **natureza do dado** que o usuário quer, depois confirme
 | Legislação federal já publicada, na busca do portal da Câmara | `camara.legislacao()` | HTTP | `pesquisa`, `ano`, `tipo_materia` | nenhuma |
 | Legislação federal já publicada, na busca do portal do Senado | `senado.legislacao()` | HTTP | `pesquisa`, `ano`, `tipo_materia` | nenhuma |
 | Projetos de lei, PECs e demais proposições da Câmara, viradas norma ou não | `camara.proposicoes()` | HTTP (JSON) | `pesquisa`, `ano`, `sigla_tipo`, `data_inicio`, `data_fim` | nenhuma |
+| Proposições da Câmara com o termo no inteiro teor, e não só na ementa | `camara.proposicoes_busca()` | HTTP (JSON) | `pesquisa`, `ano`, `sigla_tipo`, `data_inicio`, `data_fim` | nenhuma |
 | Projetos de lei, PECs e demais processos legislativos do Senado e do Congresso | `senado.processos()` | HTTP (JSON) | `pesquisa`, `ano`, `sigla_tipo`, `data_inicio`, `data_fim` | nenhuma |
 | Normas da Receita Federal (instruções normativas, soluções de consulta, portarias) | `receita.normas()` | HTTP (JSON) | `pesquisa`, `ano`, `tipo`, `orgao`, `data_inicio`, `data_fim` | nenhuma |
 | Acórdãos do CARF e dos antigos Conselhos de Contribuintes, com ementa e decisão; o PDF do inteiro teor sai de `carf.inteiro_teor()` | `carf.acordaos()` | HTTP (JSON) | `pesquisa`, `relator`, `data_sessao_inicio`, `data_sessao_fim`, `exportacao` | nenhuma |
 | Ementas dos acórdãos das Delegacias de Julgamento da Receita (DRJ), com `tipo="Acórdão"`, e dos demais atos decisórios | `receita.decisoes_drj()` | HTTP | `pesquisa`, `tipo`, `unidade`, `assunto`, `ano`, `data_inicio`, `data_fim` | nenhuma |
+| Autos de infração e multas ambientais do IBAMA | `ibama.autos()` | HTTP (JSON) | `pesquisa`, `uf`, `municipio`, `processo`, `data_inicio`, `data_fim` | nenhuma |
 | Estudos e publicações do IPEA | `ipea.publicacoes()` | HTTP | `pesquisa` | nenhuma |
 | Artigos acadêmicos no buscador do Portal de Periódicos da CAPES | `capes.periodicos()` | HTTP | `pesquisa` | nenhuma |
 | Normas do CFM e conselhos regionais de medicina | `cfm.normas()` | HTTP | `pesquisa`, `uf`, `ano`, `numero` | nenhuma |
@@ -79,7 +81,7 @@ Comece identificando a **natureza do dado** que o usuário quer, depois confirme
 | Atos normativos da ANS (plano de saúde) | `ans.normas()` | Playwright + stealth | `pesquisa` (sem `paginas`) | nenhuma, requer `[browser]` |
 | Atos normativos da ANVISA (vigilância sanitária) | `anvisa.normas()` | Playwright + stealth | `pesquisa` (sem `paginas`) | nenhuma, requer `[browser]` |
 
-Sem busca por termo, `corteidh.casos()` traz os casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento de sentença e os arquivados, por `pais`, `caso` e período (`references/corteidh.md`).
+Sem busca por termo, `corteidh.casos()` traz os casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento de sentença e os arquivados, por `pais`, `caso` e período (`references/corteidh.md`). `bcb.juros_diarios()` e `bcb.juros_mensais()` trazem a taxa média de juros de cada instituição financeira por modalidade de crédito, pelo Banco Central (`references/bcb.md`).
 
 ### Tabelas de Dados Abertos da Câmara e do Senado
 
@@ -123,6 +125,8 @@ O usuário raramente diz "presidência" ou "câmara" diretamente. Traduza termos
 | "DRJ", "Delegacia de Julgamento", "decisão de primeira instância da Receita" | `receita.decisoes_drj` |
 | "contencioso administrativo fiscal", "acórdão tributário administrativo" | `carf.acordaos` (segunda instância) e `receita.decisoes_drj` (primeira, só ementas): pergunte qual das duas, se o usuário não disser |
 | "Corte Interamericana", "Corte IDH", "condenações do Brasil na Corte", "supervisão de cumprimento de sentença" | `corteidh.casos` (só casos com supervisão, em curso ou arquivada) |
+| "taxa de juros do banco X", "juros do rotativo", "juros do crédito imobiliário" | `bcb.juros_diarios`; no financiamento imobiliário, `bcb.juros_mensais`. São taxas por instituição: a "taxa média de mercado" da modalidade não está no raspe |
+| "multa ambiental", "auto de infração do IBAMA", "infrator ambiental" | `ibama.autos` |
 | "portarias do Ministério da Saúde", "normas sanitárias federais" | `saudelegis.normas` |
 | "resoluções da ANS", "RN da ANS", "normativo de plano de saúde" | `ans.normas` |
 | "RDC", "resoluções da ANVISA", "portarias ANVISA", "registro sanitário" | `anvisa.normas` |
@@ -147,11 +151,11 @@ presidencia = raspe.scraper("presidencia")
 df = presidencia.legislacao(pesquisa="meio ambiente", paginas=range(1, 4))
 ```
 
-O método sempre retorna `pandas.DataFrame`, e só aceita parâmetros por nome. Crie o objeto uma vez e reaproveite-o: ele guarda a sessão e o intervalo entre os pedidos de uma chamada para a outra. As opções da coleta (`debug`, `download_path`, `timeout`, `sleep_time`, `max_retries` e, onde cabem, `headless` e `api_key`) vão em `raspe.scraper(...)`, e não no método: `raspe.scraper("presidencia", debug=False)`.
+O método sempre retorna `pandas.DataFrame`, e só aceita parâmetros por nome. Crie o objeto uma vez e reaproveite-o: ele guarda a sessão e o intervalo entre os pedidos de uma chamada para a outra. As opções da coleta (`debug`, `download_path`, `timeout`, `sleep_time`, `max_retries` e, onde cabem, `headless`, `max_paginas` e `api_key`) vão em `raspe.scraper(...)`, e não no método: `raspe.scraper("presidencia", debug=False)`.
 
 **Coluna `termo_busca`.** Nas fontes com busca por termo, o DataFrame termina na coluna `termo_busca`, com o valor de `pesquisa`. Nas fontes HTTP, se você passar uma lista (`pesquisa=["a", "b"]`), o scraper roda cada valor, concatena e preenche `termo_busca` com o valor de cada linha. As fontes Playwright recusam lista com `ValidationError`. Busca sem resultado devolve DataFrame vazio com as mesmas colunas da busca com resultado.
 
-**Paginação 1-based via `paginas=range(...)`.** `paginas=range(1, 4)` baixa páginas 1, 2, 3. `paginas=None` (default) baixa todas — **use com cautela**: buscas genéricas podem ter centenas ou milhares de páginas. **Só nas fontes HTTP com busca por termo.** As tabelas de Dados Abertos vêm inteiras, e o volume se controla pelos filtros. As fontes Playwright (`saudelegis`, `ans`, `anvisa`) não aceitam `paginas` e coletam todas as páginas até um teto interno; como limitar o volume nelas está em `references/api.md`.
+**Paginação 1-based via `paginas=range(...)`.** `paginas=range(1, 4)` baixa páginas 1, 2, 3. `paginas=None` (default) baixa todas — **use com cautela**: buscas genéricas podem ter centenas ou milhares de páginas. **Só nas fontes HTTP com busca por termo.** As tabelas de Dados Abertos vêm inteiras, e o volume se controla pelos filtros. As fontes Playwright (`saudelegis`, `ans`, `anvisa`) não aceitam `paginas`: limite o volume com `raspe.scraper("anvisa", max_paginas=3)` (detalhes em `references/api.md`).
 
 **Parâmetro de busca por termo: sempre `pesquisa`.** Os nomes antigos de cada fonte (lista em `references/api.md`) ainda funcionam, com `DeprecationWarning`; em código novo, use `pesquisa`. Parâmetro desconhecido levanta `ValidationError`, em todas as fontes. A reference por fonte tem a assinatura exata.
 
@@ -195,7 +199,7 @@ As exceções (em `raspe.exceptions`) e quando cada uma sobe estão em `referenc
 
 - Parte das páginas baixadas não rendeu linhas (erro de leitura, página de bloqueio, layout novo). A mensagem lista as páginas e o erro de cada uma.
 - Parte dos itens de uma página não pôde ser lida e ficou fora. A mensagem diz a página, quantos itens e o primeiro erro.
-- A busca passou do teto da fonte (limites em `references/fontes.md`). Divida a busca por período ou filtro.
+- A busca passou do teto da fonte (limites em `references/fontes.md`). Divida a busca por período ou filtro; em `ans`, `anvisa` e `saudelegis`, combine com o usuário e passe em `max_paginas` o total que o aviso informa, porque a coleta recomeça da página 1.
 - Busca com lista: um valor de `pesquisa` falhou e ficou de fora, e os demais voltam no resultado. Depois de um `RateLimitError` ou `CaptchaError`, os valores seguintes não são tentados e entram no aviso. Se nenhum der certo, sobe esse erro ou, sem ele, o primeiro.
 
 ## O que fazer com os dados coletados
@@ -231,13 +235,15 @@ Leia a referência apropriada **antes** de gerar código. A tabela abaixo indica
 | `references/presidencia.md` | Antes de chamar `presidencia.legislacao()`. |
 | `references/camara.md` | Antes de chamar `camara.legislacao()`. |
 | `references/senado.md` | Antes de chamar `senado.legislacao()`. |
-| `references/camara_proposicoes.md` | Antes de chamar `camara.proposicoes()` — cobre a busca dividida por período e as tabelas de autores, temas e tramitação. |
+| `references/camara_proposicoes.md` | Antes de chamar `camara.proposicoes()` ou `camara.proposicoes_busca()` — cobre a busca no inteiro teor, a busca dividida por período e as tabelas de autores, temas e tramitação. |
 | `references/senado_processos.md` | Antes de chamar `senado.processos()` — cobre a exigência de período e as tabelas de documentos, emendas, relatorias, prazos e o que tramita hoje. |
 | `references/camara-*.md`, `references/senado-*.md` | As de área, na tabela "Tabelas de Dados Abertos" acima. |
 | `references/receita.md` | Antes de chamar `receita.normas()`, `receita.normas_textos()` ou `receita.normas_relacoes()`. |
 | `references/carf.md` | Antes de chamar `carf.acordaos()` ou `carf.inteiro_teor()` — cobre operadores, exportação e os acórdãos que o filtro de data perde. |
 | `references/drj.md` | Antes de chamar `receita.decisoes_drj()` — cobre operadores e a diferença para `receita.normas()`. |
 | `references/corteidh.md` | Antes de chamar `corteidh.casos()` — cobre o que fica fora das listas, o cache local e o download dos PDFs. |
+| `references/bcb.md` | Antes de chamar qualquer coleta de `bcb`: cobre os códigos de modalidade e as janelas que se sobrepõem. |
+| `references/ibama.md` | Antes de chamar `ibama.autos()`: cobre os filtros exigidos, a base inteira e os dados pessoais. |
 | `references/ipea.md` | Antes de chamar `ipea.publicacoes()`. |
 | `references/capes.md` | Antes de chamar `capes.periodicos()` — cobre sintaxe `all:contains(...)` e colunas. |
 | `references/cfm.md` | Antes de chamar `cfm.normas()`. |
