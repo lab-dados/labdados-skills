@@ -1,4 +1,4 @@
-# raspe.nyt
+# nyt.noticias()
 
 ## Fonte e escopo
 
@@ -7,7 +7,8 @@ Article Search API oficial do New York Times — `https://api.nytimes.com/svc/se
 ## Assinatura
 
 ```python
-raspe.nyt(api_key: str | None = None).raspar(
+nyt = raspe.scraper("nyt")  # aceita api_key="..."; veja abaixo
+nyt.noticias(
     pesquisa: str | list[str] = "",
     ano: int | None = None,
     data_inicio: str | None = None,
@@ -29,13 +30,13 @@ Obrigatória. Obtenção gratuita:
 Passe de duas formas:
 
 ```python
-# Explícita no construtor
-nyt = raspe.nyt(api_key="sua-chave")
+# Explícita, ao criar o objeto
+nyt = raspe.scraper("nyt", api_key="sua-chave")
 
 # Ou via env (mais seguro — não vaza em logs/notebooks commitados)
 import os
 os.environ["NYT_API_KEY"] = "sua-chave"
-nyt = raspe.nyt()  # lê NYT_API_KEY automaticamente
+nyt = raspe.scraper("nyt")  # lê NYT_API_KEY automaticamente
 ```
 
 Sem chave: `APIKeyError` com o passo a passo no corpo da mensagem.
@@ -91,10 +92,12 @@ A biblioteca **já aplica `sleep_time=12s`** automaticamente entre requisições
 Se um termo retornar >1000 resultados potenciais, o scraper coleta até 1000 e para. Para pegar mais, **divida por intervalos de datas**:
 
 ```python
+nyt = raspe.scraper("nyt")
+
 # Para coletar "Brazil" em 2024 inteiro, divida em trimestres
 for q in [("2024-01-01","2024-03-31"), ("2024-04-01","2024-06-30"),
           ("2024-07-01","2024-09-30"), ("2024-10-01","2024-12-31")]:
-    df_q = raspe.nyt().raspar(pesquisa="Brazil", data_inicio=q[0], data_fim=q[1])
+    df_q = nyt.noticias(pesquisa="Brazil", data_inicio=q[0], data_fim=q[1])
     ...
 ```
 
@@ -110,7 +113,9 @@ for q in [("2024-01-01","2024-03-31"), ("2024-04-01","2024-06-30"),
 import os, raspe
 os.environ["NYT_API_KEY"] = "..."
 
-df = raspe.nyt().raspar(
+nyt = raspe.scraper("nyt")
+
+df = nyt.noticias(
     pesquisa="Brazil tax reform",
     data_inicio="2024-01-01",
     data_fim="2024-06-30",

@@ -1,13 +1,14 @@
-# raspe.senado_processos
+# senado.processos()
 
 ## Fonte e escopo
 
-Processos legislativos do Senado Federal pela API oficial de Dados Abertos — `https://legis.senado.leg.br/dadosabertos/processo`. Lista projetos de lei, PECs, requerimentos e demais processos do Senado e do Congresso Nacional, tenham virado norma ou não. Para a legislação já publicada, a fonte é outra: `raspe.senado()` (veja `references/senado.md`).
+Processos legislativos do Senado Federal pela API oficial de Dados Abertos — `https://legis.senado.leg.br/dadosabertos/processo`. Lista projetos de lei, PECs, requerimentos e demais processos do Senado e do Congresso Nacional, tenham virado norma ou não. Para a legislação já publicada, a fonte é outra: `senado.legislacao()` (veja `references/senado.md`).
 
 ## Assinatura
 
 ```python
-raspe.senado_processos().raspar(
+senado = raspe.scraper("senado")
+senado.processos(
     pesquisa: str | list[str] = "",
     ano: int | None = None,
     sigla_tipo: str = "",
@@ -64,10 +65,10 @@ A busca precisa de `data_inicio` ou de um destes: `ano`, `sigla_tipo`, `numero`,
 
 - `pesquisa`: termo procurado nas palavras-chave do processo. É o único parâmetro que aceita lista. Vazia, a busca fica só com os demais filtros.
 - `ano`: ano da identificação do processo (o 2020 de PL 696/2020), com quatro dígitos. Pode não ser o ano de apresentação, que se filtra com `data_inicio` e `data_fim`.
-- `sigla_tipo`: sigla da identificação do processo, como o Senado a escreve (`"PL"`, `"PEC"`). Vazio, não filtra. O filtro não é o `tipo_materia` de `raspe.senado()`, que aqui levanta `ValidationError`.
+- `sigla_tipo`: sigla da identificação do processo, como o Senado a escreve (`"PL"`, `"PEC"`). Vazio, não filtra. O filtro não é o `tipo_materia` de `senado.legislacao()`, que aqui levanta `ValidationError`.
 - `numero`: número do processo (o 696 de PL 696/2020).
-- `autor`: nome do autor, ou parte dele. `id_autor`: o `codigo_parlamentar` de `raspe.senado_senadores()`.
-- `tramitando`: `True` só os que tramitam, `False` só os encerrados. `sigla_situacao` e `sigla_tipo_deliberacao`: siglas de `raspe.senado_referencias()` (`"TNJR"` é transformada em norma).
+- `autor`: nome do autor, ou parte dele. `id_autor`: o `codigo_parlamentar` de `senado.senadores()`.
+- `tramitando`: `True` só os que tramitam, `False` só os encerrados. `sigla_situacao` e `sigla_tipo_deliberacao`: siglas de `senado.referencias()` (`"TNJR"` é transformada em norma).
 - `casa`: `"SF"` (Senado) ou `"CN"` (Congresso).
 - `tipo_norma`, `numero_norma`, `ano_norma`: a norma em que o processo se transformou. Servem para achar o projeto que deu origem a uma lei.
 - `data_inicio`, `data_fim`: período da data de apresentação, em `YYYY-MM-DD`, `DD/MM/YYYY` ou `YYYYMMDD`.
@@ -88,16 +89,16 @@ Cruzam com a lista pelo `id` dela (`id_processo`, valor ou lista). Regras comuns
 
 | Comando | Uma linha por | Filtros |
 |---|---|---|
-| `raspe.senado_processos_detalhes()` | processo, com situação, norma gerada e despachos | `id_processo` (obrigatório) |
-| `raspe.senado_documentos()` | documento (parecer, emenda, requerimento, ofício) | `id_processo`, `id_documento`, `codigo_materia`, `id_autor`, `id_ente_autor`; `sigla_colegiado`, `codigo_colegiado`, `sigla_tipo`, `sigla`, `data_inicio`, `data_fim` |
-| `raspe.senado_emendas()` | emenda | `id_processo`, `codigo_materia`, `codigo_colegiado`, `id_emenda`, `id_documento`, `id_autor`, `data_inicio`, `data_fim` |
-| `raspe.senado_relatorias()` | designação de relator | `id_processo`, `codigo_materia` ou `id_senador`; `codigo_colegiado`, `sigla_tipo`, `data_referencia` |
-| `raspe.senado_prazos()` | prazo e processo | `id_processo`, `codigo_materia`, `codigo_colegiado`, `id_tipo_prazo`, `sigla_tipo`, `data_referencia`, `data_inicio`, `data_fim` |
+| `senado.processos_detalhes()` | processo, com situação, norma gerada e despachos | `id_processo` (obrigatório) |
+| `senado.documentos()` | documento (parecer, emenda, requerimento, ofício) | `id_processo`, `id_documento`, `codigo_materia`, `id_autor`, `id_ente_autor`; `sigla_colegiado`, `codigo_colegiado`, `sigla_tipo`, `sigla`, `data_inicio`, `data_fim` |
+| `senado.emendas()` | emenda | `id_processo`, `codigo_materia`, `codigo_colegiado`, `id_emenda`, `id_documento`, `id_autor`, `data_inicio`, `data_fim` |
+| `senado.relatorias()` | designação de relator | `id_processo`, `codigo_materia` ou `id_senador`; `codigo_colegiado`, `sigla_tipo`, `data_referencia` |
+| `senado.prazos()` | prazo e processo | `id_processo`, `codigo_materia`, `codigo_colegiado`, `id_tipo_prazo`, `sigla_tipo`, `data_referencia`, `data_inicio`, `data_fim` |
 
 - **Quando `data_inicio` é exigida.** Nos documentos, sem `id_processo`, `id_documento`, `codigo_materia`, `id_autor` nem `id_ente_autor`; nas emendas, sem nenhum outro filtro; nos prazos, sem `id_processo`, `codigo_materia` nem `data_referencia`.
 - **Relatorias**: com processo, matéria ou senador, vem o histórico; com `data_referencia`, as em curso naquele dia; sem nada, as em curso hoje. Não há filtro de período: para as designadas num ano, busque por processo ou senador e filtre `data_designacao`.
 - O mesmo prazo pode valer para vários processos: sai uma linha por processo, com o mesmo `id`.
-- As votações de um processo saem de `raspe.senado_votacoes()` (`references/senado-plenario.md`).
+- As votações de um processo saem de `senado.votacoes()` (`references/senado-plenario.md`).
 
 ## O que tramita hoje
 
@@ -105,22 +106,24 @@ Contagens do dia da consulta, sem período.
 
 | Comando | Uma linha por | Filtros |
 |---|---|---|
-| `raspe.senado_autores()` | autor, com o número de processos em tramitação | nenhum |
-| `raspe.senado_processos_em_tramitacao()` | colegiado, tipo e ano, com o número de processos | `ano`, `sigla_tipo`, `sigla_comissao` |
-| `raspe.senado_distribuicao_autoria()` | senador e comissão, com o número de processos de autoria dele | `sigla_comissao` ou `id_senador` |
-| `raspe.senado_distribuicao_relatoria()` | senador e unidade, com o número de processos que relata | `sigla_comissao` (obrigatória) |
+| `senado.autores()` | autor, com o número de processos em tramitação | nenhum |
+| `senado.processos_em_tramitacao()` | colegiado, tipo e ano, com o número de processos | `ano`, `sigla_tipo`, `sigla_comissao` |
+| `senado.distribuicao_autoria()` | senador e comissão, com o número de processos de autoria dele | `sigla_comissao` ou `id_senador` |
+| `senado.distribuicao_relatoria()` | senador e unidade, com o número de processos que relata | `sigla_comissao` (obrigatória) |
 
 ## Exemplo
 
 ```python
 import raspe
 
+senado = raspe.scraper("senado")
+
 # Processos de 2020 sobre telemedicina
-df = raspe.senado_processos().raspar(pesquisa="telemedicina", ano=2020)
+df = senado.processos(pesquisa="telemedicina", ano=2020)
 print(df[["identificacao", "ementa", "situacao_atual"]].head())
 
 # Tudo o que foi apresentado sobre o tema em dois anos (duas consultas, uma por ano)
-df = raspe.senado_processos().raspar(
+df = senado.processos(
     pesquisa="inteligência artificial",
     data_inicio="2023-01-01",
     data_fim="2024-12-31",
@@ -129,12 +132,14 @@ print(df["tramitando"].value_counts())
 ```
 
 ```python
+senado = raspe.scraper("senado")
+
 # O projeto que deu origem à Lei 13.989/2020, e os pareceres e emendas dele
-processo = raspe.senado_processos().raspar(numero_norma=13989, ano_norma=2020)
+processo = senado.processos(numero_norma=13989, ano_norma=2020)
 projeto = processo[processo["identificacao"].str.startswith("PL ")]   # vem também o veto, VET 6/2020
 ids = projeto["id"].tolist()
-documentos = raspe.senado_documentos().raspar(id_processo=ids)
-emendas = raspe.senado_emendas().raspar(id_processo=ids)
+documentos = senado.documentos(id_processo=ids)
+emendas = senado.emendas(id_processo=ids)
 ```
 
 ## Recomendação para dataframeit

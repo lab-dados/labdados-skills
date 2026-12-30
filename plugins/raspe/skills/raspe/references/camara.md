@@ -1,13 +1,14 @@
-# raspe.camara
+# camara.legislacao()
 
 ## Fonte e escopo
 
-Busca de legislação federal no portal da Câmara dos Deputados — `https://www.camara.leg.br/legislacao/busca`. Retorna normas já publicadas, com âmbito "Legislação Federal", indexadas pela Câmara. Projetos de lei e demais proposições saem de `raspe.camara_proposicoes()`.
+Busca de legislação federal no portal da Câmara dos Deputados — `https://www.camara.leg.br/legislacao/busca`. Retorna normas já publicadas, com âmbito "Legislação Federal", indexadas pela Câmara. Projetos de lei e demais proposições saem de `camara.proposicoes()`.
 
 ## Assinatura
 
 ```python
-raspe.camara().raspar(
+camara = raspe.scraper("camara")
+camara.legislacao(
     pesquisa: str | list[str] = "",
     ano: int | None = None,
     tipo_materia: str = "",
@@ -45,7 +46,8 @@ raspe.camara().raspar(
 ```python
 import raspe
 
-df = raspe.camara().raspar(
+camara = raspe.scraper("camara")
+df = camara.legislacao(
     pesquisa="educação",
     ano=2024,
     paginas=range(1, 4),

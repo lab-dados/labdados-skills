@@ -1,4 +1,4 @@
-# raspe.anvisa
+# anvisa.normas()
 
 ## Fonte e escopo
 
@@ -16,17 +16,15 @@ python -m playwright install chromium
 ## Assinatura
 
 ```python
-raspe.anvisa(
-    debug: bool = True,
-    headless: bool = True,
-).raspar(
+anvisa = raspe.scraper("anvisa")  # aceita debug=False e headless=False
+anvisa.normas(
     pesquisa: str,
 ) -> pd.DataFrame
 ```
 
 Sem `paginas` e sem lista em `pesquisa`. O que acontece se passá-los, o volume da coleta, a coleta de teste curta e o nome antigo do parâmetro de busca estão em `references/api.md`.
 
-A assinatura é **idêntica** à de `raspe.ans()` — ambos herdam de `ScraperDatalegis`.
+A assinatura é **idêntica** à de `ans.normas()` — ambos herdam de `ScraperDatalegis`.
 
 ## Colunas retornadas
 
@@ -44,7 +42,7 @@ A assinatura é **idêntica** à de `raspe.ans()` — ambos herdam de `ScraperDa
 
 ## Parâmetros específicos
 
-Iguais aos de `raspe.ans()`:
+Iguais aos de `ans.normas()`:
 
 - **`pesquisa`**: texto do campo de busca.
 - `headless=False` e `debug=True` para diagnósticos.
@@ -61,7 +59,8 @@ Iguais aos de `raspe.ans()`:
 ```python
 import raspe
 
-df = raspe.anvisa().raspar(pesquisa="dispositivo médico")
+anvisa = raspe.scraper("anvisa")
+df = anvisa.normas(pesquisa="dispositivo médico")
 print(df.columns.tolist())
 
 # Rótulos de situação, antes de filtrar
@@ -78,4 +77,4 @@ df.to_parquet("anvisa_dispositivo_medico.parquet")
 
 ## Diferença técnica vs ANS
 
-Sob o capô, `anvisa` e `ans` compartilham 100% da lógica em `ScraperDatalegis`. Mudam apenas os **códigos internos do portal** (`_dominio`, `_cod_modulo`, `_cod_menu`, `_sgl_tipos`), que a biblioteca já tem hardcoded. Você não precisa conhecer esses detalhes — só use a factory certa para o órgão que o usuário quer.
+Sob o capô, `anvisa` e `ans` compartilham 100% da lógica em `ScraperDatalegis`. Mudam apenas os **códigos internos do portal** (`_dominio`, `_cod_modulo`, `_cod_menu`, `_sgl_tipos`), que a biblioteca já tem hardcoded. Você não precisa conhecer esses detalhes — só use o objeto certo para o órgão que o usuário quer.

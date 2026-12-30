@@ -1,13 +1,14 @@
-# raspe.senado
+# senado.legislacao()
 
 ## Fonte e escopo
 
-Busca no portal do Senado Federal — `https://www6g.senado.leg.br/busca`. Retorna resultados filtrados pela coleção "Legislação Federal" (normas já publicadas). Projetos de lei e demais processos legislativos saem de `raspe.senado_processos()`.
+Busca no portal do Senado Federal — `https://www6g.senado.leg.br/busca`. Retorna resultados filtrados pela coleção "Legislação Federal" (normas já publicadas). Projetos de lei e demais processos legislativos saem de `senado.processos()`.
 
 ## Assinatura
 
 ```python
-raspe.senado().raspar(
+senado = raspe.scraper("senado")
+senado.legislacao(
     pesquisa: str | list[str] = "",
     ano: int | None = None,
     tipo_materia: str = "",
@@ -48,7 +49,8 @@ raspe.senado().raspar(
 ```python
 import raspe
 
-df = raspe.senado().raspar(
+senado = raspe.scraper("senado")
+df = senado.legislacao(
     pesquisa=["educação", "saúde"],
     ano=2024,
     paginas=range(1, 3),

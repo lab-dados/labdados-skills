@@ -1,45 +1,54 @@
 # Referência de API — raspe
 
-Assinaturas públicas exportadas em `raspe/__init__.py`. Todas as factories retornam instâncias prontas; todas as instâncias expõem `.raspar(**kwargs) -> pandas.DataFrame`. `.scrape(**kwargs)` existe como alias de `.raspar()`, mantido por retrocompatibilidade; em código novo, use `.raspar()`. A versão instalada fica em `raspe.__version__`.
+`raspe.scraper("<fonte>")` devolve o objeto de um órgão ou fonte, e cada método dele é uma coleta, que recebe os parâmetros por nome e devolve um `pandas.DataFrame`:
 
-## Factories
+```python
+import raspe
 
-As fontes com busca por termo estão nas duas tabelas abaixo. As tabelas de Dados Abertos da Câmara e do Senado (`raspe.camara_votacoes()`, `raspe.senado_servidores()` e outras), as de atos da Receita e `raspe.carf_inteiro_teor()` não têm busca por termo: os filtros de cada uma estão na reference da área, e as regras comuns, em `references/dados-abertos.md`.
+camara = raspe.scraper("camara")
+votos = camara.votos(id_votacao="2265603-43")
+```
+
+Nesta skill, `camara.votos()` é o método `votos` de `raspe.scraper("camara")`, e assim nas demais. A versão instalada fica em `raspe.__version__`.
+
+## Coletas
+
+As fontes com busca por termo estão nas duas tabelas abaixo. As tabelas de Dados Abertos da Câmara e do Senado (`camara.votacoes()`, `senado.servidores()` e outras), as de atos da Receita e `carf.inteiro_teor()` não têm busca por termo: os filtros de cada uma estão na reference da área, e as regras comuns, em `references/dados-abertos.md`.
 
 ### Fontes HTTP (não precisam de `[browser]`)
 
-O construtor de todas aceita `debug: bool = True`, que guarda em disco as respostas baixadas; `debug=False` as apaga.
+As opções que vão em `raspe.scraper(...)`, comuns a todas, estão em "Opções do objeto", abaixo. Só o NYT tem uma própria, `api_key: str | None = None` (na falta dela, vale a variável de ambiente `NYT_API_KEY`).
 
-| Factory | Construtor | Parâmetros de `.raspar()` |
-|---|---|---|
-| `raspe.presidencia()` | `debug` | `pesquisa: str \| list[str]`, `paginas: range = None` |
-| `raspe.camara()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `tipo_materia: str = ''`, `paginas: range = None` |
-| `raspe.senado()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `tipo_materia: str = ''`, `paginas: range = None` |
-| `raspe.camara_proposicoes()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `numero: int = None`, `autor: str = ''`, `id_autor: int = None`, `sigla_partido_autor: str = ''`, `sigla_uf_autor: str = ''`, `cod_tema: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
-| `raspe.senado_processos()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `numero: int = None`, `autor: str = ''`, `id_autor: int = None`, `sigla_situacao: str = ''`, `tramitando: bool = None`, `sigla_tipo_deliberacao: str = ''`, `casa: str = ''`, `tipo_norma: str = ''`, `numero_norma: int = None`, `ano_norma: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
-| `raspe.ipea()` | `debug` | `pesquisa: str \| list[str]`, `paginas: range = None` |
-| `raspe.capes()` | `debug` | `pesquisa: str \| list[str]`, `paginas: range = None` |
-| `raspe.cfm()` | `debug` | `pesquisa: str \| list[str] = ''`, `uf: str = ''`, `revogada: str = ''`, `numero: str = ''`, `ano: int = None`, `paginas: range = None` |
-| `raspe.folha()` | `debug` | `pesquisa: str \| list[str]`, `site: Literal['todos','online','jornal'] = 'todos'`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
-| `raspe.receita()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `numero: str = ''`, `tipo: str = ''`, `orgao: str = ''`, `apenas_vigentes: bool = False`, `paginas: range = None` |
-| `raspe.carf()` | `debug` | `pesquisa: str \| list[str] = ''`, `data_inicio: str = None`, `data_fim: str = None`, `processo: str = ''`, `acordao: str = ''`, `secao: str = ''`, `camara: str = ''`, `turma: str = ''`, `relator: str = ''`, `texto_decisao: str = ''`, `ano_sessao: int = None`, `ano_publicacao: int = None`, `mes_publicacao: str = ''`, `data_sessao_inicio: str = None`, `data_sessao_fim: str = None`, `exportacao: bool = False`, `paginas: range = None` |
-| `raspe.drj()` | `debug` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `numero: str = ''`, `tipo: str = ''`, `unidade: str = ''`, `assunto: str = ''`, `paginas: range = None` |
-| `raspe.nyt(api_key=...)` | `debug`; `api_key: str \| None = None` (fallback: env `NYT_API_KEY`) | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `sort: Literal['best','newest','oldest','relevance'] = 'newest'`, `filtro: str = ''`, `paginas: range = None` |
+| Coleta | Parâmetros |
+|---|---|
+| `presidencia.legislacao()` | `pesquisa: str \| list[str]`, `paginas: range = None` |
+| `camara.legislacao()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `tipo_materia: str = ''`, `paginas: range = None` |
+| `senado.legislacao()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `tipo_materia: str = ''`, `paginas: range = None` |
+| `camara.proposicoes()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `numero: int = None`, `autor: str = ''`, `id_autor: int = None`, `sigla_partido_autor: str = ''`, `sigla_uf_autor: str = ''`, `cod_tema: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
+| `senado.processos()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `numero: int = None`, `autor: str = ''`, `id_autor: int = None`, `sigla_situacao: str = ''`, `tramitando: bool = None`, `sigla_tipo_deliberacao: str = ''`, `casa: str = ''`, `tipo_norma: str = ''`, `numero_norma: int = None`, `ano_norma: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
+| `ipea.publicacoes()` | `pesquisa: str \| list[str]`, `paginas: range = None` |
+| `capes.periodicos()` | `pesquisa: str \| list[str]`, `paginas: range = None` |
+| `cfm.normas()` | `pesquisa: str \| list[str] = ''`, `uf: str = ''`, `revogada: str = ''`, `numero: str = ''`, `ano: int = None`, `paginas: range = None` |
+| `folha.noticias()` | `pesquisa: str \| list[str]`, `site: Literal['todos','online','jornal'] = 'todos'`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
+| `receita.normas()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `numero: str = ''`, `tipo: str = ''`, `orgao: str = ''`, `apenas_vigentes: bool = False`, `paginas: range = None` |
+| `carf.acordaos()` | `pesquisa: str \| list[str] = ''`, `data_inicio: str = None`, `data_fim: str = None`, `processo: str = ''`, `acordao: str = ''`, `secao: str = ''`, `camara: str = ''`, `turma: str = ''`, `relator: str = ''`, `texto_decisao: str = ''`, `ano_sessao: int = None`, `ano_publicacao: int = None`, `mes_publicacao: str = ''`, `data_sessao_inicio: str = None`, `data_sessao_fim: str = None`, `exportacao: bool = False`, `paginas: range = None` |
+| `receita.decisoes_drj()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `numero: str = ''`, `tipo: str = ''`, `unidade: str = ''`, `assunto: str = ''`, `paginas: range = None` |
+| `nyt.noticias()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `sort: Literal['best','newest','oldest','relevance'] = 'newest'`, `filtro: str = ''`, `paginas: range = None` |
 
 ### Fontes Playwright (requerem `raspe[browser]`)
 
-| Factory | Construtor | Parâmetros de `.raspar()` |
+| Coleta | Opção própria de `raspe.scraper(...)` | Parâmetros |
 |---|---|---|
-| `raspe.saudelegis()` | `debug: bool = True`, `headless: bool = True` | `pesquisa: str` |
-| `raspe.ans()` | `debug: bool = True`, `headless: bool = True` | `pesquisa: str` |
-| `raspe.anvisa()` | `debug: bool = True`, `headless: bool = True` | `pesquisa: str` |
+| `saudelegis.normas()` | `headless: bool = True` | `pesquisa: str` |
+| `ans.normas()` | `headless: bool = True` | `pesquisa: str` |
+| `anvisa.normas()` | `headless: bool = True` | `pesquisa: str` |
 
-Essas três fontes não aceitam `paginas`: passá-lo levanta `ValidationError` antes de abrir o navegador. A coleta percorre todas as páginas que o site informa na primeira tela de resultados, até o teto `_max_pages` (50 no SaudeLegis, 100 em ANS e ANVISA). Se o site informar mais páginas que o teto, a coleta para nele e emite `UserWarning`. O teto é atributo interno da instância, sem parâmetro público, e é o único controle de volume. Para uma coleta de teste curta:
+Essas três fontes não aceitam `paginas`: passá-lo levanta `ValidationError` antes de abrir o navegador. A coleta percorre todas as páginas que o site informa na primeira tela de resultados, até o teto `_max_pages` (50 no SaudeLegis, 100 em ANS e ANVISA). Se o site informar mais páginas que o teto, a coleta para nele e emite `UserWarning`. O teto é atributo interno do raspador da coleta, sem opção pública, e é o único controle de volume. Ele não fica no objeto: `anvisa._max_pages = 3` não dá erro nem limita nada. Para uma coleta de teste curta:
 
 ```python
-s = raspe.anvisa()
-s._max_pages = 3  # atributo interno; pode mudar em versões futuras
-df = s.raspar(pesquisa="dispositivo médico")
+anvisa = raspe.scraper("anvisa")
+anvisa._raspador("normas")._max_pages = 3  # nomes internos; podem mudar em versões futuras
+df = anvisa.normas(pesquisa="dispositivo médico")
 ```
 
 ## Parâmetros comuns
@@ -55,7 +64,8 @@ Controla quantas páginas baixar, **só nas fontes HTTP com busca por termo** (n
 As fontes com busca por termo usam `pesquisa`. Os nomes antigos (`texto` em `cfm` e `nyt`, `assunto` em `saudelegis`, `termo` em `ans` e `anvisa`) ainda são aceitos, com `DeprecationWarning`. Nas fontes HTTP, `pesquisa` aceita `str` ou `list[str]`. Com lista, o scraper roda a raspagem em sequência para cada valor e concatena, adicionando uma coluna `termo_busca` para rastreabilidade. As fontes Playwright (`saudelegis`, `ans`, `anvisa`) recusam lista com `ValidationError`: passe uma string por chamada.
 
 ```python
-df = raspe.senado().raspar(pesquisa=["educação", "saúde"])
+senado = raspe.scraper("senado")
+df = senado.legislacao(pesquisa=["educação", "saúde"])
 # df['termo_busca'].unique() -> ['educação', 'saúde']
 ```
 
@@ -69,11 +79,11 @@ Nessas fontes, só `pesquisa` aceita lista. Nas tabelas de Dados Abertos, os ids
 - `"15/03/2024"` (brasileiro)
 - `"20240315"` (sem separadores)
 
-## Retorno de `.raspar()`
+## O que a coleta devolve
 
-Sempre `pandas.DataFrame`. As colunas variam por fonte: estão na reference da fonte ou, nas tabelas de Dados Abertos, no próprio pacote (`references/dados-abertos.md`). Em qualquer uma, `raspe.cfm().schema_saida.colunas()` as lista sem fazer pedido.
+Sempre `pandas.DataFrame`. As colunas variam por fonte: estão na reference da fonte ou, nas tabelas de Dados Abertos, no próprio pacote (`references/dados-abertos.md`). Em qualquer uma, `cfm.normas.raspador.schema_saida.colunas()` as lista sem fazer pedido (sem parênteses depois do nome da coleta).
 
-Nas fontes com busca por termo, o DataFrame sempre termina na coluna `termo_busca`, com o valor de `pesquisa` ou, numa busca com lista, o item de cada linha; as colunas saem na ordem do schema, e uma busca sem resultado devolve DataFrame vazio com essas mesmas colunas. Nas tabelas de Dados Abertos não há `termo_busca`: a coluna do id pedido diz de onde veio cada linha. Só `raspe.camara_arquivos()` não tem schema de saída.
+Nas fontes com busca por termo, o DataFrame sempre termina na coluna `termo_busca`, com o valor de `pesquisa` ou, numa busca com lista, o item de cada linha; as colunas saem na ordem do schema, e uma busca sem resultado devolve DataFrame vazio com essas mesmas colunas. Nas tabelas de Dados Abertos não há `termo_busca`: a coluna do id pedido diz de onde veio cada linha. Só `camara.arquivos()` não tem schema de saída.
 
 ## Utilitários exportados
 
@@ -95,12 +105,13 @@ Em `raspe.exceptions` (todas também disponíveis em `raspe.*`). O que fazer com
 | Classe | Quando sobe | Atributos |
 |---|---|---|
 | `ScraperError` | Base de todas. Sozinha: resposta inicial que não é página de resultados (manutenção, acesso recusado, verificação anti-robô, layout novo); nenhuma página baixada rendeu linhas (a mensagem traz o erro de cada página, e o primeiro fica em `__cause__`; página em que nenhum item pôde ser lido conta como sem linhas, com esse erro); nas fontes Playwright, página da contagem que não abre | — |
-| `APIKeyError` | NYT sem API key (no construtor) ou com key inválida (401) | — |
+| `APIKeyError` | NYT sem API key (já em `raspe.scraper("nyt")`) ou com key inválida (401) | — |
 | `RateLimitError` | 429 persistente após `max_retries`, em qualquer página | `retry_after: int \| None` (o `Retry-After` do servidor, em segundos) |
-| `APIError` | 5xx persistente após `max_retries`, em qualquer página; em algumas fontes (`nyt`, `carf`, `drj`), também outro 4xx na página 1 ou resposta que não é a esperada | `status_code: int`, `response_text: str` (truncado em 500 chars) |
+| `CaptchaError` | O portal pediu captcha, que o raspe não resolve (hoje, só em `receita.decisoes_drj`). Não herda de `RateLimitError`, porque esperar não adianta | — |
+| `APIError` | 5xx persistente após `max_retries`, em qualquer página; em algumas coletas (`nyt.noticias`, `carf.acordaos`, `receita.decisoes_drj`), também outro 4xx na página 1 ou resposta que não é a esperada | `status_code: int`, `response_text: str` (truncado em 500 chars) |
 | `ValidationError` | Parâmetro inválido ou desconhecido (data mal formatada, valor fora de enum, `pesquisa` vazia onde é obrigatória), antes de qualquer requisição; em algumas fontes, o nome que um filtro recebe é conferido no portal, depois de um pedido | — |
 | `BrowserError` | Falha em Playwright (elemento não encontrado, timeout, bypass de Cloudflare) | — |
-| `DriverNotInstalledError` | Fonte Playwright sem o extra `[browser]`, no `.raspar()`; subclasse de `BrowserError` | — |
+| `DriverNotInstalledError` | Fonte Playwright sem o extra `[browser]`, na coleta, e não ao criar o objeto; subclasse de `BrowserError` | — |
 
 Fora da hierarquia, sobem os erros do `requests` descritos em "Retry automático". `SeleniumError` existe como alias de `BrowserError` para retrocompatibilidade com código antigo. Não use em código novo.
 
@@ -112,45 +123,72 @@ Nas fontes HTTP, toda requisição, da página 1 (que também dá a contagem de 
 - **5xx (erro de servidor)**: espera `2^tentativa` segundos. Esgotadas as tentativas, `APIError`.
 - **Falha de conexão** (inclusive `ConnectTimeout` e resposta cortada no meio): mesmo esquema. Esgotadas as tentativas, sobe o `requests.ConnectionError`.
 - **`ReadTimeout`** (o servidor recebeu o pedido e não respondeu dentro de `timeout`): sobe na hora, sem nova tentativa.
-- **Outro 4xx**: sem nova tentativa; sobe como `requests.HTTPError` (na página 1, no NYT, como `APIKeyError` ou `APIError`, e no `carf` e no `drj`, como `APIError`).
+- **Outro 4xx**: sem nova tentativa; sobe como `requests.HTTPError` (na página 1, no NYT, como `APIKeyError` ou `APIError`, e em `carf.acordaos` e `receita.decisoes_drj`, como `APIError`).
 
-Qualquer um desses erros interrompe a coleta e sobe para quem chamou `.raspar()`: nenhuma página é pulada. Numa busca com lista, interrompe só a coleta daquele valor, que fica de fora com `UserWarning`.
+Qualquer um desses erros interrompe a coleta e sobe para quem a chamou: nenhuma página é pulada. Numa busca com lista, interrompe só a coleta daquele valor, que fica de fora com `UserWarning`.
 
-## Seleção por nome (`scraper_manager`)
+## Opções do objeto
 
-Além das factories, `raspe.scraper_manager.scraper(nome, **kwargs)` devolve o scraper pelo nome, sem diferenciar maiúsculas. Cobre todas as factories, pelo mesmo nome (`"capes"`, `"camara_proposicoes"`); outro nome levanta `ValueError`. Os `kwargs` vão para o construtor, não para `.raspar()`. O módulo não é importado por `import raspe`, então importe-o explicitamente:
+Vão em `raspe.scraper("<fonte>", ...)` e valem para todas as coletas do objeto. O nome da fonte vale em qualquer caixa e pode vir de uma variável. São `ans`, `anvisa`, `camara`, `capes`, `carf`, `cfm`, `folha`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`; outro nome levanta `ValueError`, e opção que a fonte não tem, `TypeError`.
 
-```python
-from raspe.scraper_manager import scraper
+| Opção | Padrão | O que faz |
+|---|---|---|
+| `debug` | `True` | Mostra cada passo e guarda em disco as respostas baixadas; `debug=False` as apaga |
+| `download_path` | pasta temporária | Onde ficam as respostas baixadas |
+| `sleep_time` | 1 (0,5 nas tabelas de Dados Abertos; 12 no NYT, por causa do rate limit) | Intervalo mínimo, em segundos, entre dois pedidos da mesma coleta. Aumentar é seguro; reduzir causa bloqueio |
+| `timeout` | `(10, 30)`; nas coletas de resposta lenta (`cfm.normas`, `carf.acordaos`, os textos da Receita, as contratações do Senado), `(10, 120)` | `(connect, read)`, em segundos |
+| `max_retries` | 3 | Máximo de tentativas de cada pedido |
+| `headless` | `True` | Só em `ans`, `anvisa` e `saudelegis`: `False` mostra o navegador |
+| `api_key` | variável `NYT_API_KEY` | Só no `nyt` |
 
-df = scraper("capes").raspar(pesquisa="natjus", paginas=range(1, 2))
-```
-
-## Configurações sensíveis
-
-Em instâncias de `BaseScraper`, os seguintes atributos controlam comportamento:
-
-- `sleep_time: float = 1`, o intervalo mínimo em segundos entre dois pedidos da mesma instância (0,5 nas tabelas de Dados Abertos; 12 no NYT, por causa do rate limit). Aumentar é seguro; reduzir causa bloqueio.
-- `timeout: tuple[int, int] = (10, 30)` — `(connect, read)` em segundos. Nas fontes de resposta lenta (CFM, textos da Receita, contratações do Senado), `(10, 120)`.
-- `max_retries: int = 3`.
-- `max_retry_after: int = 300` — espera máxima, em segundos, pedida pelo `Retry-After` de um 429.
-
-Não modifique esses atributos sem motivo claro (ex.: rede muito lenta justifica `timeout=(30, 120)`).
-
-## Exemplo mininal
+`sleep_time`, `timeout` e `max_retries` não têm efeito nas três fontes com navegador. Não os mude sem motivo claro (ex.: rede muito lenta justifica `timeout=(30, 120)`), e passe-os ao criar o objeto: `camara.timeout = (30, 120)` depois não dá erro nem muda nada.
 
 ```python
 import raspe
 
+receita = raspe.scraper("receita", timeout=(10, 600), debug=False)
+```
+
+A espera máxima que o `Retry-After` de um 429 pode pedir, `max_retry_after`, é de 300 segundos e não é opção.
+
+## Código da API antiga
+
+Até 30/12/2026, cada fonte era uma função de `raspe`, seguida de `.raspar(...)`. Essas funções saíram sem período de aviso: a chamada antiga levanta `AttributeError`. Para trocar, crie o objeto do órgão e chame o método, com os mesmos parâmetros; o que ia no construtor vai em `raspe.scraper(...)`. O nome antigo vira o novo com o primeiro `_` trocado por ponto (`senado_vetos` é `senado.vetos()`), menos nestes:
+
+| Nome antigo | Coleta |
+|---|---|
+| `presidencia` | `presidencia.legislacao()` |
+| `camara` | `camara.legislacao()` |
+| `senado` | `senado.legislacao()` |
+| `camara_despesas` | `camara.deputados_despesas()` |
+| `receita` | `receita.normas()` |
+| `receita_textos` | `receita.normas_textos()` |
+| `receita_relacoes` | `receita.normas_relacoes()` |
+| `drj` | `receita.decisoes_drj()` |
+| `carf` | `carf.acordaos()` |
+| `ipea` | `ipea.publicacoes()` |
+| `capes` | `capes.periodicos()` |
+| `cfm`, `ans`, `anvisa`, `saudelegis` | `cfm.normas()`, `ans.normas()`, `anvisa.normas()`, `saudelegis.normas()` |
+| `folha`, `nyt` | `folha.noticias()`, `nyt.noticias()` |
+
+## Exemplo mínimo
+
+```python
+import raspe
+
+presidencia = raspe.scraper("presidencia")
+senado = raspe.scraper("senado")
+folha = raspe.scraper("folha")
+
 # Busca simples
-df = raspe.presidencia().raspar(pesquisa="meio ambiente", paginas=range(1, 3))
+df = presidencia.legislacao(pesquisa="meio ambiente", paginas=range(1, 3))
 print(df.shape, df.columns.tolist())
 
 # Múltiplos termos
-df = raspe.senado().raspar(pesquisa=["educação", "saúde"], ano=2024)
+df = senado.legislacao(pesquisa=["educação", "saúde"], ano=2024)
 
 # Com datas
-df = raspe.folha().raspar(
+df = folha.noticias(
     pesquisa="reforma tributária",
     site="online",
     data_inicio="2024-01-01",
