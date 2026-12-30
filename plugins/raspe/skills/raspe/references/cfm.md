@@ -56,6 +56,7 @@ Por default, a busca inclui todos os 5 tipos (Resolução, Parecer, Emenda, Norm
 import raspe
 
 cfm = raspe.scraper("cfm")
+
 # Todas as normas sobre "telemedicina"
 df = cfm.normas(pesquisa="telemedicina", paginas=range(1, 3))
 

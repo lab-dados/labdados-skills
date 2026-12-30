@@ -125,7 +125,7 @@ Nas fontes HTTP, toda requisição, da página 1 (que também dá a contagem de 
 - **`ReadTimeout`** (o servidor recebeu o pedido e não respondeu dentro de `timeout`): sobe na hora, sem nova tentativa.
 - **Outro 4xx**: sem nova tentativa; sobe como `requests.HTTPError` (na página 1, no NYT, como `APIKeyError` ou `APIError`, e em `carf.acordaos` e `receita.decisoes_drj`, como `APIError`).
 
-Qualquer um desses erros interrompe a coleta e sobe para quem chamou a coleta: nenhuma página é pulada. Numa busca com lista, interrompe só a coleta daquele valor, que fica de fora com `UserWarning`.
+Qualquer um desses erros interrompe a coleta e sobe para quem a chamou: nenhuma página é pulada. Numa busca com lista, interrompe só a coleta daquele valor, que fica de fora com `UserWarning`.
 
 ## Opções do objeto
 
@@ -171,7 +171,7 @@ Até 30/12/2026, cada fonte era uma função de `raspe`, seguida de `.raspar(...
 | `cfm`, `ans`, `anvisa`, `saudelegis` | `cfm.normas()`, `ans.normas()`, `anvisa.normas()`, `saudelegis.normas()` |
 | `folha`, `nyt` | `folha.noticias()`, `nyt.noticias()` |
 
-## Exemplo mininal
+## Exemplo mínimo
 
 ```python
 import raspe
@@ -179,6 +179,7 @@ import raspe
 presidencia = raspe.scraper("presidencia")
 senado = raspe.scraper("senado")
 folha = raspe.scraper("folha")
+
 # Busca simples
 df = presidencia.legislacao(pesquisa="meio ambiente", paginas=range(1, 3))
 print(df.shape, df.columns.tolist())

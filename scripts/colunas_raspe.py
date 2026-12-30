@@ -108,11 +108,14 @@ def pelo_orgao(texto: str) -> str:
 
 
 def parametros_citados(texto: str, orgaos: set[str]) -> list[tuple[str, set[str]]]:
-    """Coleta e parametros de cada ``<orgao>.<metodo>(...)`` e de cada linha das tabelas de comandos."""
+    """Coleta e parametros de cada ``<orgao>.<metodo>(...)`` e de cada linha das tabelas de comandos.
+
+    O texto ja passou por :func:`pelo_orgao`.
+    """
     citados = [
         (fonte, set(_PARAMETRO_NA_TABELA.findall(celula))) for fonte, celula in _LINHA_DE_COMANDO.findall(texto)
     ]
-    texto = _COMENTARIO.sub("", _TEXTO.sub("0", pelo_orgao(texto)))
+    texto = _COMENTARIO.sub("", _TEXTO.sub("0", texto))
     texto = _COLETA.sub(lambda m: f"<{m[0]}>" if m[1] in orgaos else m[0], texto)
     # Esvazia, de dentro para fora, o que esta entre parenteses, colchetes e chaves, menos os argumentos das coletas.
     trocas = 1
@@ -139,10 +142,11 @@ def conferir_citacoes(fontes: dict[str, Fonte], publicos: set[str]) -> list[str]
         erros += [f"{caminho}: `raspe.{nome}()` nao existe no raspe" for nome in sorted(exportadas - publicos)]
         pedidos = set(_OBJETO.findall(texto))
         erros += [f"{caminho}: o raspe nao tem o orgao {nome!r}" for nome in sorted(pedidos - orgaos)]
+        texto = pelo_orgao(texto)
         nomes = {
             f"{orgao}.{metodo}"
-            for orgao, metodo in _COLETA.findall(pelo_orgao(texto))
-            if orgao in orgaos and metodo not in {"coletas", "md"}  # o metodo que lista as coletas e o nome de arquivo
+            for orgao, metodo in _COLETA.findall(texto)
+            if orgao in orgaos and metodo != "coletas"  # o metodo que lista as coletas
         }
         citadas |= nomes
         erros += [f"{caminho}: `{nome}()` nao existe no raspe" for nome in sorted(nomes - set(fontes))]

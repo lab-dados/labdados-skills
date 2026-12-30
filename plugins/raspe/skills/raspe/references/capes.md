@@ -55,6 +55,7 @@ capes.periodicos(
 import raspe
 
 capes = raspe.scraper("capes")
+
 # Busca simples
 df = capes.periodicos(pesquisa="natjus", paginas=range(1, 2))
 print(df[["tipo", "ano", "titulo", "revista"]].head())

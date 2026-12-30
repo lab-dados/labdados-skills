@@ -13,6 +13,7 @@ import raspe
 presidencia = raspe.scraper("presidencia")
 camara = raspe.scraper("camara")
 senado = raspe.scraper("senado")
+
 termo = "reforma tributária"
 
 # Coleta em cada fonte — começamos com range pequeno para ver o volume
@@ -52,7 +53,6 @@ print(df.groupby("fonte").size())
 import pandas as pd
 import raspe
 
-anvisa = raspe.scraper("anvisa")
 # IMPORTANTE: ANVISA requer o extra [browser]. Se faltar:
 #   pip install "raspe[browser] @ git+https://github.com/bdcdo/raspe.git"
 #   python -m playwright install chromium
@@ -61,6 +61,7 @@ anvisa = raspe.scraper("anvisa")
 # o volume é limitado pelo atributo interno `_max_pages` (padrão 100), e o
 # UserWarning de teto atingido é esperado aqui.
 # Cada página Playwright leva ~20s.
+anvisa = raspe.scraper("anvisa")
 anvisa._raspador("normas")._max_pages = 3
 df = anvisa.normas(pesquisa="dispositivo médico")
 
@@ -96,6 +97,7 @@ import pandas as pd
 import raspe
 
 folha = raspe.scraper("folha")
+
 # NYT precisa de API key — obtenha em developer.nytimes.com/get-started
 os.environ.setdefault("NYT_API_KEY", "sua-chave-aqui")
 

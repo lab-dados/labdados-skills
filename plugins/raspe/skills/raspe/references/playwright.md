@@ -24,6 +24,7 @@ As 3 fontes aceitam as mesmas opções em `raspe.scraper(...)`:
 
 ```python
 ans = raspe.scraper("ans")
+
 # Execução normal (headless, rápida)
 df = ans.normas(pesquisa="doença rara")
 

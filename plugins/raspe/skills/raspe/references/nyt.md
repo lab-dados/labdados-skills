@@ -93,6 +93,7 @@ Se um termo retornar >1000 resultados potenciais, o scraper coleta até 1000 e p
 
 ```python
 nyt = raspe.scraper("nyt")
+
 # Para coletar "Brazil" em 2024 inteiro, divida em trimestres
 for q in [("2024-01-01","2024-03-31"), ("2024-04-01","2024-06-30"),
           ("2024-07-01","2024-09-30"), ("2024-10-01","2024-12-31")]:

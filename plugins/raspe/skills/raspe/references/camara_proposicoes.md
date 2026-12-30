@@ -85,6 +85,7 @@ Sem data, a tramitação traz o histórico inteiro. Nas relacionadas, separe pel
 import raspe
 
 camara = raspe.scraper("camara")
+
 # Projetos de lei de 2020 sobre telemedicina
 df = camara.proposicoes(pesquisa="telemedicina", ano=2020, sigla_tipo="PL")
 print(df[["sigla_tipo", "numero", "ano", "ementa"]].head())
@@ -100,6 +101,7 @@ print(df["sigla_tipo"].value_counts())
 
 ```python
 camara = raspe.scraper("camara")
+
 # Autores e tramitação das proposições encontradas
 lista = camara.proposicoes(pesquisa="telemedicina", ano=2020, sigla_tipo="PL")
 ids = lista["id"].tolist()

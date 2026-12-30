@@ -74,6 +74,7 @@ A busca precisa de `pesquisa` ou de algum filtro; sem nenhum, levanta `Validatio
 import raspe
 
 receita = raspe.scraper("receita")
+
 # o mesmo objeto reaproveita o formulário do portal
 df = receita.decisoes_drj(pesquisa='"stock options"', tipo="Acórdão", data_fim="2023-04-18")
 df = receita.decisoes_drj(unidade="DRJ08", assunto="IRPF", ano=2023)

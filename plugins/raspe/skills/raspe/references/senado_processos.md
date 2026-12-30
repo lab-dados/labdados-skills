@@ -117,6 +117,7 @@ Contagens do dia da consulta, sem período.
 import raspe
 
 senado = raspe.scraper("senado")
+
 # Processos de 2020 sobre telemedicina
 df = senado.processos(pesquisa="telemedicina", ano=2020)
 print(df[["identificacao", "ementa", "situacao_atual"]].head())
@@ -132,6 +133,7 @@ print(df["tramitando"].value_counts())
 
 ```python
 senado = raspe.scraper("senado")
+
 # O projeto que deu origem à Lei 13.989/2020, e os pareceres e emendas dele
 processo = senado.processos(numero_norma=13989, ano_norma=2020)
 projeto = processo[processo["identificacao"].str.startswith("PL ")]   # vem também o veto, VET 6/2020
