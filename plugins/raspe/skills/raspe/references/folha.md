@@ -1,4 +1,4 @@
-# raspe.folha
+# folha.noticias()
 
 ## Fonte e escopo
 
@@ -7,7 +7,8 @@ Busca de notícias da Folha de São Paulo — `https://search.folha.uol.com.br/s
 ## Assinatura
 
 ```python
-raspe.folha().raspar(
+folha = raspe.scraper("folha")
+folha.noticias(
     pesquisa: str | list[str],
     site: Literal["todos", "online", "jornal"] = "todos",
     data_inicio: str | None = None,
@@ -49,7 +50,8 @@ raspe.folha().raspar(
 ```python
 import raspe
 
-df = raspe.folha().raspar(
+folha = raspe.scraper("folha")
+df = folha.noticias(
     pesquisa="reforma tributária",
     site="online",
     data_inicio="2024-01-01",

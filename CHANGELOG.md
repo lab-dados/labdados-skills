@@ -4,12 +4,74 @@ Todas as mudanças notaveis deste marketplace serao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/); versionamento
 segue [Semantic Versioning](https://semver.org/).
 
-## [1.18.23] - 2026-11-17
+## [1.19.1] - 2026-12-30
 
-Alterado:
+Modificado:
 
 - `openalex` (plugin 1.1.4): a `description` passa a disparar a skill so quando o usuario cita o OpenAlex pelo nome. A versao anterior disparava em qualquer pedido de levantamento de literatura: num pedido de literatura sobre pre-registro, sem mencao ao OpenAlex, o agente carregou a skill, parou na checagem da chave de API e so seguiu com busca na web depois de o usuario mandar.
-- `raspe` (plugin 1.1.9), `juscraper` (plugin 1.5.8) e `dataframeit` (plugin 1.3.5): as tabelas de encaminhamento mandavam revisao de literatura para o `openalex`, o que contrariava a nova regra. Passam a indicar busca na web e o `openalex` so quando o usuario pede o OpenAlex pelo nome. A `description` do `raspe` continua avisando do `openalex`, agora como skill que so entra quando o usuario cita o OpenAlex, e diz que revisao de literatura ou bibliometria sem citar a CAPES nao e raspe. O cruzamento por ID do OpenAlex em `raspe/references/capes.md` nao mudou.
+- `raspe` (plugin 2.0.1), `juscraper` (plugin 1.5.8) e `dataframeit` (plugin 1.3.7): o encaminhamento de revisao de literatura passa a ser a busca na web, e o `openalex` so quando o usuario pede o OpenAlex pelo nome. A `description` do `raspe` diz tambem que revisao de literatura ou bibliometria sem citar a CAPES nao e raspe. O cruzamento por ID do OpenAlex em `raspe/references/capes.md` nao mudou.
+
+## [1.19.0] - 2026-12-30
+
+Modificado:
+
+- **Incompativel**, `raspe` (plugin 2.0.0): a skill passa a ensinar a API nova do raspe (bdcdo/raspe#232), com um objeto por orgao ou fonte e um metodo por coleta: `camara = raspe.scraper("camara")` e `camara.votos(...)`, no lugar da funcao por fonte seguida de `.raspar(...)`, que saiu da biblioteca. Quem tem o raspe instalado de antes de 30/12/2026 precisa atualiza-lo.
+  - `references/api.md` ganha "Opcoes do objeto" (`debug`, `download_path`, `timeout`, `sleep_time`, `max_retries`, `headless` e `api_key`, que vao em `raspe.scraper()`) e "Codigo da API antiga", com os nomes que mudaram alem da troca do primeiro `_` por ponto.
+  - O teto das fontes com navegador (`_max_pages`) e do raspador da coleta, e nao do objeto: posto no objeto, nao tem efeito nem da erro.
+  - Parametros e colunas saem de `help(camara.votos)` e de `camara.votos.raspador`, e a lista de coletas, de `senado.coletas()`.
+- `raspe-builder` (plugin 1.2.0): a coleta nova e um metodo com `@coleta` em `src/raspe/orgaos/<orgao>.py`, o `Registro` fica em `tests/<pasta>/registro.py`, e nao se edita `src/raspe/__init__.py`. No sync com a skill `raspe`, a tabela de colunas segue o titulo da reference (`# ipea.publicacoes()`), e nao o nome do arquivo.
+
+Corrigido:
+
+- `raspe`: `receita.decisoes_drj()` para com `CaptchaError`, e nao `RateLimitError`, se o portal pedir captcha (bdcdo/raspe#210); com 20 ids ou mais, os votos, as orientacoes e os autores e temas de proposicoes da Camara saem dos arquivos anuais, e nao de uma consulta por id (bdcdo/raspe#196 e bdcdo/raspe#212).
+- `juscraper-builder` (plugin 1.3.1): caminho do inteiro teor do eproc, que virou pasta no juscraper.
+
+## [1.18.28] - 2026-12-27
+
+Adicionado:
+
+- `raspe` (plugin 1.3.0): contencioso administrativo fiscal, conforme bdcdo/raspe#193 e bdcdo/raspe#194. `references/carf.md` cobre `raspe.carf()` (acordaos do CARF e dos antigos Conselhos de Contribuintes) e `raspe.carf_inteiro_teor()` (PDFs), e `references/drj.md`, `raspe.drj()` (ementas das Delegacias de Julgamento): operadores da busca, acordaos que o filtro de data perde, busca normal ou exportacao, e a diferenca para `raspe.receita()`. A `description` ganha o gatilho, e o encaminhamento de acordaos para a `juscraper` passa a valer so para os judiciais.
+
+## [1.18.27] - 2026-12-27
+
+Corrigido:
+
+- `raspe` (plugin 1.2.1): `expand` e `extract` em `references/api.md`, conforme bdcdo/raspe#195: termo de varias palavras fica inteiro, expressao malformada levanta `ValueError`, e o link que falha entra num `UserWarning`.
+
+## [1.18.26] - 2026-12-27
+
+Modificado:
+
+- `raspe` (plugin 1.2.0): alinhada a `main` do raspe (`6824140`), que passou de 13 para 178 fontes com as tabelas de Dados Abertos da Camara e do Senado e a Receita Federal.
+  - Onze references novas: `dados-abertos.md` (regras comuns e como ler parametros e colunas no pacote instalado), nove de area (deputados, votacoes e eventos, arquivos anuais, senadores, plenario, comissoes, normas e orcamento, servidores, contratacoes) e `receita.md`. As tabelas de detalhe de proposicoes e processos ficam em `camara_proposicoes.md` e `senado_processos.md`, que ganham tambem os filtros novos.
+  - `SKILL.md`: roteamento e vocabulario por area, `description` com os gatilhos novos, aviso sobre dado pessoal e sobre contar as consultas antes.
+  - Sai a matriz de colunas da `fontes.md`, que repetia as tabelas das references.
+- `raspe-builder` (plugin 1.1.1): `raspe-skill-sync.md` segue o desenho novo, e a regra de cache das fontes em arquivos aponta para "Que fontes entram", do `CONTRIBUTING.md` do raspe.
+
+Corrigido:
+
+- `raspe`: colunas de `camara` e `senado` (nao ha `descricao` nem `trecho_descricao`) e o Exemplo 1, que as renomeava; `tipo_materia` invalido na Camara levanta erro; `revogada` do CFM e `S`, `N` ou `U`; `sleep_time` padrao de 1 s; o que `expand`, `remove_duplicates`, `extract` e `check` fazem.
+
+## [1.18.25] - 2026-12-27
+
+Modificado:
+
+- Destino das fontes novas nas tres skills: tribunal, inclusive de contas, vai para o juscraper; as demais fontes vao para o raspe, tambem quando sao lista ou arquivos para baixar; `raspador-builder` fica para o que nao cabe nos dois ou para quem quer um programa avulso. Fonte que publica os dados em arquivos: baixar tudo uma vez, guardar em cache local e depois baixar so o que e novo ou mudou.
+- `juscraper-builder` (plugin 1.3.0): alinhada a `main` do juscraper (`260fe62`), que trocou o Quarto pelo Sphinx, reorganizou o `CONTRIBUTING.md` e ganhou as bases do `cjsg`, os catalogos, a `retomada` e o token de captcha num Chrome comum.
+  - A skill aponta para o repositorio e para o raspador do TJDFT como modelo. Captcha de widget que um Chrome comum recebe sem desafio deixa de ser caso de parar, e o TJGO deixa de ser exemplo de captcha nao conferido.
+- `raspe-builder` (plugin 1.1.0): alinhada a `main` do raspe (`ed3e0af`): fabrica por `scrapers.ScraperX`, registro em `_REGISTROS`, ty no lugar do mypy, `sleep_time` da base, tabelas das APIs da Camara e do Senado pelo roteiro do `CONTRIBUTING.md` e raspador de arquivos.
+- `raspador-builder` (plugin 1.0.2): `description` e Etapa 0 dizem quando a fonte cabe numa das bibliotecas.
+
+Removido:
+
+- `juscraper-builder`: `validate_scraper.py`, que reprovava raspadores corretos da `main` (TJRO, TJPA, TSE, STM) e cujo papel e dos testes do proprio juscraper; `analyze_requests.py`, que nao achava a paginacao em corpo JSON; o template e as references, que copiavam regras e codigo do repositorio.
+- `raspe-builder`: as references de arquitetura, fabrica, testes e checklist, que copiavam as docstrings e o `CLAUDE.md` do raspe.
+
+## [1.18.24] - 2026-12-26
+
+Adicionado:
+
+- `dataframeit` (plugin 1.3.6): `references/modelos-parametros.md` diz qual `prompt_cache_options` passar na OpenAI e no Azure, com e sem busca web, por modelo e por versao do dataframeit, e manda perguntar o modelo em vez de deduzi-lo do nome do deployment. O `SKILL.md` e o `references/runs-longos.md` apontam para a secao.
 
 ## [1.18.22] - 2026-11-16
 

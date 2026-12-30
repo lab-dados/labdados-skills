@@ -1,161 +1,159 @@
-"""Testa o sincronizador das colunas da skill raspe sem rede e sem o raspe.
+"""Testa a conferencia da skill raspe sem rede e sem o raspe instalado.
 
-O documento daqui imita o `docs/colunas.md` do raspe. A conferencia contra o raspe de verdade
+`ler_raspe` e trocada por um raspe de mentira. A conferencia contra o raspe de verdade
 e o passo `--check` do workflow `colunas-raspe`.
 """
 
 import colunas_raspe
 import pytest
 
-DOCUMENTO = """# Colunas devolvidas por `raspar()`
+DOCUMENTO = """# Colunas devolvidas por cada coleta
 
-Texto de abertura que cita `raspe.folha()` sem tabela nenhuma.
+Texto de abertura que cita `folha.noticias()` sem tabela nenhuma.
 
-## `raspe.ans()` e `raspe.anvisa()`
+## `ans.normas()` e `anvisa.normas()`
 
-Schema: `OutputDatalegis`.
+| Coluna | Tipo |
+| --- | --- |
+| `url` | texto |
 
-| Coluna | Tipo | Descrição | Exemplo |
-| --- | --- | --- | --- |
-| `url` | texto | Endereço do ato. | https://exemplo |
-| `termo_busca` | texto | Termo de busca. | natjus |
+## `cfm.normas()`
 
-## `raspe.cfm()`
+| Coluna | Tipo |
+| --- | --- |
+| `ementa` | texto |
+| `termo_busca` | texto |
 
-Schema: `OutputCFM`.
+Valores de `ementa`:
 
-| Coluna | Tipo | Descrição | Exemplo |
-| --- | --- | --- | --- |
-| `tipo` | texto | Tipo da norma. | Resolução |
-| `termo_busca` | texto | Termo de busca. | natjus |
-
-## Raspadores ainda sem schema de saída
-
-`raspe.camara()`, `raspe.senado()`. As colunas deles estão no README.
+| Valor |
+| --- |
+| Outro |
 """
 
+SKILL_MD = "`references/cfm.md`, `references/fontes.md` e `references/senado.md`\n"
+CFM_MD = f"""# cfm.normas()
 
-def test_ler_tabelas():
-    tabelas = colunas_raspe.ler_tabelas(DOCUMENTO)
-    assert list(tabelas) == ["ans", "anvisa", "cfm", "camara", "senado"]
-    assert tabelas["ans"] == tabelas["anvisa"]
-    assert tabelas["cfm"][2] == "| `tipo` | texto | Tipo da norma. | Resolução |"
-    assert tabelas["camara"] == tabelas["senado"] == []
+```python
+cfm.normas(
+    pesquisa: str | list[str] = "",  # um termo, uma lista = varios
+    ano: int | None = None,
+) -> pd.DataFrame
+```
 
+{colunas_raspe.INICIO}
+{colunas_raspe.FIM}
 
-def test_so_a_secao_sem_schema_lista_fontes_sem_tabela():
-    documento = DOCUMENTO + "\n## Observações\n\n`raspe.cfm()` e `raspe.folha()` aceitam filtros.\n"
-    assert colunas_raspe.ler_tabelas(documento) == colunas_raspe.ler_tabelas(DOCUMENTO)
+`raspe.scraper("cfm", timeout=(10, 60)).normas(pesquisa="a, b=c (d)", ano=max(1, int("2")))`
 
+atalho = raspe.scraper("cfm", debug=False)
+atalho.normas(ano=2024)
+"""
+FONTES_MD = """## Nomes de coluna em dataframeit / analise
 
-def test_so_a_primeira_tabela_da_secao_conta():
-    documento = DOCUMENTO.replace("## Raspadores", "Valores de `tipo`:\n\n| Valor |\n| --- |\n| Parecer |\n\n## Raspadores")
-    assert colunas_raspe.colunas(colunas_raspe.ler_tabelas(documento)["cfm"]) == ["`tipo`", "`termo_busca`"]
-
-
-def test_documento_sem_tabela_falha():
-    with pytest.raises(SystemExit, match="formato"):
-        colunas_raspe.ler_tabelas("# Colunas\n\n## `raspe.cfm()`\n\nSem tabela.\n")
-
-
-def test_matriz():
-    assert colunas_raspe.matriz(colunas_raspe.ler_tabelas(DOCUMENTO)) == [
-        "| Fonte | Colunas, na ordem do DataFrame |",
-        "|---|---|",
-        "| `ans` | `url`, `termo_busca` |",
-        "| `anvisa` | `url`, `termo_busca` |",
-        "| `cfm` | `tipo`, `termo_busca` |",
-        "| `camara` | sem schema de saída; veja `references/camara.md` |",
-        "| `senado` | sem schema de saída; veja `references/senado.md` |",
-    ]
-
-
-TEXT_COLUMN = """## Nomes de coluna em dataframeit / análise textual
-
-| Fonte | `text_column` recomendada |
+| Fonte | `text_column` |
 |---|---|
-| `ans` | `url` |
-| `anvisa` | `url` |
-| `cfm` | `tipo` (fallback: `termo_busca`) |
-| `camara` | `ementa` |
-| `senado` | `descricao` |
+| `cfm.normas` | `ementa` (fallback: `termo_busca`) |
 
-## Quando combinar fontes
+## Outra secao
+"""
+SENADO_MD = """| `senado.sessoes(...)` | `debug` | `data_inicio: str \\| None = None` |
+
+| Comando | Uma linha por | Filtros |
+|---|---|---|
+| `senado.sessoes()` | sessao | `data_inicio` (obrigatoria, como `"2024-01-01"`) |
+
+`raspe.expand()` e utilitario, e nao coleta; `senado.coletas()` lista as coletas, e `senado.leg.br/busca` e endereco.
+As colunas de `senado.sessoes.raspador.schema_saida` saem sem pedido.
 """
 
 
-def _preparar(tmp_path, monkeypatch, fontes=("fontes", "ans", "anvisa", "cfm")):
-    """Skill falsa com blocos vazios em ``fontes`` e o documento em ``colunas.md``."""
-    monkeypatch.setattr(colunas_raspe, "RAIZ", tmp_path)
-    monkeypatch.setattr(colunas_raspe, "REFERENCES", tmp_path)
-    for fonte in fontes:
-        inicio, fim = colunas_raspe.marcadores("matriz" if fonte == "fontes" else "tabela")
-        extra = TEXT_COLUMN if fonte == "fontes" else ""
-        (tmp_path / f"{fonte}.md").write_text(f"# {fonte}\n\n{inicio}\n{fim}\n\n{extra}fim\n", encoding="utf-8")
-    documento = tmp_path / "colunas.md"
-    documento.write_text(DOCUMENTO, encoding="utf-8")
-    return str(documento)
+@pytest.fixture
+def fontes():
+    tabelas = colunas_raspe.ler_tabelas(DOCUMENTO)
+    return {
+        "cfm.normas": colunas_raspe.Fonte({"pesquisa", "ano"}, ["ementa", "termo_busca"], tabelas["cfm.normas"]),
+        "senado.sessoes": colunas_raspe.Fonte({"data_inicio"}),
+    }
 
 
-def test_grava_e_depois_confere(tmp_path, monkeypatch):
-    documento = _preparar(tmp_path, monkeypatch)
-    antes = (tmp_path / "cfm.md").read_text(encoding="utf-8")
-    assert colunas_raspe.main([documento, "--check"]) == 1
-    assert (tmp_path / "cfm.md").read_text(encoding="utf-8") == antes  # --check nao grava
-
-    assert colunas_raspe.main([documento]) == 0
-    cfm = (tmp_path / "cfm.md").read_text(encoding="utf-8")
-    assert "| `tipo` | texto | Tipo da norma. | Resolução |" in cfm
-    assert cfm.startswith("# cfm\n\n<!-- colunas-raspe:tabela:inicio") and cfm.endswith("fim -->\n\nfim\n")
-    assert "| `camara` | sem schema" in (tmp_path / "fontes.md").read_text(encoding="utf-8")
-    assert colunas_raspe.main([documento, "--check"]) == 0
+@pytest.fixture
+def skill(tmp_path, monkeypatch, fontes):
+    """Skill em dia com o raspe de mentira, menos a tabela da cfm.md, ainda por gerar."""
+    (tmp_path / "references").mkdir()
+    (tmp_path / "SKILL.md").write_text(SKILL_MD, encoding="utf-8")
+    for nome, texto in (("cfm", CFM_MD), ("fontes", FONTES_MD), ("senado", SENADO_MD)):
+        (tmp_path / "references" / f"{nome}.md").write_text(texto, encoding="utf-8")
+    monkeypatch.setattr(colunas_raspe, "SKILL", tmp_path)
+    monkeypatch.setattr(colunas_raspe, "ler_raspe", lambda: (fontes, {"scraper", "expand"}))
+    return tmp_path
 
 
-def test_fonte_sem_reference(tmp_path, monkeypatch, capsys):
-    documento = _preparar(tmp_path, monkeypatch, fontes=("fontes", "ans", "cfm"))
-    assert colunas_raspe.main([documento]) == 1
-    assert "anvisa.md: falta a reference" in capsys.readouterr().err
+def trocar(skill, nome, de, para):
+    """Troca um trecho de um arquivo da skill de teste, que precisa existir."""
+    caminho = skill / nome
+    texto = caminho.read_text(encoding="utf-8")
+    assert de in texto
+    caminho.write_text(texto.replace(de, para), encoding="utf-8")
 
 
-def test_bloco_de_fonte_fora_do_documento(tmp_path, monkeypatch, capsys):
-    documento = _preparar(tmp_path, monkeypatch, fontes=("fontes", "ans", "anvisa", "cfm", "capes"))
-    assert colunas_raspe.main([documento]) == 1
-    assert "capes.md: tem bloco de colunas" in capsys.readouterr().err
+def test_ler_tabelas_divide_a_secao_e_pega_so_a_primeira_tabela():
+    tabelas = colunas_raspe.ler_tabelas(DOCUMENTO)
+    assert list(tabelas) == ["ans.normas", "anvisa.normas", "cfm.normas"]
+    assert tabelas["ans.normas"] == tabelas["anvisa.normas"]
+    assert tabelas["cfm.normas"][-1] == "| `termo_busca` | texto |"
 
 
-def test_marcadores_ausentes_nao_grava_nada(tmp_path, monkeypatch):
-    documento = _preparar(tmp_path, monkeypatch)
-    (tmp_path / "cfm.md").write_text("sem marcadores\n", encoding="utf-8")
-    antes = (tmp_path / "fontes.md").read_text(encoding="utf-8")
-    with pytest.raises(SystemExit, match="marcadores"):
-        colunas_raspe.main([documento])
-    # fontes.md vem antes de cfm.md e ficaria gravado se a escrita fosse arquivo a arquivo.
-    assert (tmp_path / "fontes.md").read_text(encoding="utf-8") == antes
+def test_check_acusa_a_tabela_velha_sem_gravar_e_o_script_a_grava(skill, capsys):
+    assert colunas_raspe.main(["--check"]) == 1
+    assert "cfm.md: tabela de colunas desatualizada" in capsys.readouterr().err
+    assert (skill / "references/cfm.md").read_text(encoding="utf-8") == CFM_MD
+
+    assert colunas_raspe.main([]) == 0
+    assert "| `ementa` | texto |" in (skill / "references/cfm.md").read_text(encoding="utf-8")
+    assert colunas_raspe.main(["--check"]) == 0
 
 
+def test_tabela_nova_de_familia_citada_passa_com_aviso(skill, fontes, capsys):
+    fontes["senado.sessoes_pauta"] = colunas_raspe.Fonte({"id_sessao"})
+    assert colunas_raspe.main([]) == 0
+    assert "`senado.sessoes_pauta()`" in capsys.readouterr().out
 
-def _trocar(caminho, de, para):
-    caminho.write_text(caminho.read_text(encoding="utf-8").replace(de, para), encoding="utf-8")
+
+# `cfm.pareceres` e `senado.vetos`: citar o orgao, ou outra coleta dele, nao basta.
+@pytest.mark.parametrize("nova", ["senado.vetos", "carf.acordaos", "cfm.pareceres"])
+def test_coleta_de_area_nova_reprova(skill, fontes, capsys, nova):
+    fontes[nova] = colunas_raspe.Fonte(set())
+    assert colunas_raspe.main([]) == 1
+    assert f"nada na skill leva a `{nova}()`" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
-    ("de", "para", "erro"),
+    ("nome", "de", "para", "erro"),
     [
-        ("`tipo` (fallback: `termo_busca`)", "`tipo` (fallback: `ementa`)", "text_column de 'cfm' cita `ementa`"),
-        ("| `anvisa` | `url` |\n", "", "falta a fonte 'anvisa' na tabela de text_column"),
-        ("| `senado` |", "| `folha` |", "text_column cita a fonte 'folha'"),
-        ("## Nomes de coluna em dataframeit", "## Outra secao", "falta a tabela de text_column"),
-        ("| `senado` | `descricao` |", "| `senado`", "linha mal formada"),
+        ("references/senado.md", "raspe.expand()", "raspe.sumiu()", "`raspe.sumiu()` nao existe"),
+        ("references/senado.md", "raspe.expand()", "raspe.senado_sessoes()", "`raspe.senado_sessoes()` nao existe"),
+        ("references/senado.md", "raspe.expand()", "senado.sumiu", "`senado.sumiu()` nao existe"),
+        ("references/senado.md", "senado.sessoes.raspador", "senado.sumiu.raspador", "`senado.sumiu()` nao existe"),
+        ("references/senado.md", "raspe.expand()", "raspe.scraper('sumiu')", "o raspe nao tem o orgao 'sumiu'"),
+        ("references/cfm.md", "atalho.normas(", "atalho.sumiu(", "`cfm.sumiu()` nao existe"),
+        ("references/senado.md", "`data_inicio`", "`inicio`", "`senado.sessoes()` nao aceita inicio"),
+        ("references/senado.md", "`data_inicio: str", "`dia: str", "`senado.sessoes()` nao aceita dia"),
+        ("references/cfm.md", "    ano: int", "    exercicio: int", "`cfm.normas()` nao aceita exercicio"),
+        ("references/cfm.md", 'ano=max(1, int("2"))', "uf=1", "`cfm.normas()` nao aceita uf"),
+        ("references/fontes.md", "`ementa`", "`resumo`", "text_column de 'cfm.normas' cita `resumo`"),
+        ("references/fontes.md", "| `cfm.normas`", "| `crm`", "cita a coleta 'crm'"),
+        ("references/fontes.md", "## Nomes de coluna", "## Colunas", "falta a tabela de text_column"),
+        ("SKILL.md", "`references/senado.md`", "", "senado.md: a SKILL.md nao cita esta reference"),
+        ("references/cfm.md", colunas_raspe.FIM, "", "os marcadores"),
+        ("references/cfm.md", f"{colunas_raspe.INICIO}\n{colunas_raspe.FIM}", "", "os marcadores"),
+        ("references/cfm.md", "atalho.normas(ano", "atalho.normas(exercicio", "`cfm.normas()` nao aceita exercicio"),
+        ("references/senado.md", "`raspe.expand()`", f"{colunas_raspe.INICIO}\n{colunas_raspe.FIM}", "o titulo nao e"),
+        ("references/cfm.md", "# cfm.normas()", "# CFM", "o titulo nao e o de uma coleta"),
     ],
 )
-def test_text_column(tmp_path, monkeypatch, capsys, de, para, erro):
-    documento = _preparar(tmp_path, monkeypatch)
-    _trocar(tmp_path / "fontes.md", de, para)
-    assert colunas_raspe.main([documento]) == 1
-    assert erro in capsys.readouterr().err
-
-
-def test_text_column_de_fonte_sem_schema_nao_e_conferida(tmp_path, monkeypatch):
-    documento = _preparar(tmp_path, monkeypatch)
-    _trocar(tmp_path / "fontes.md", "`ementa`", "`qualquer`")
-    assert colunas_raspe.main([documento]) == 0
+def test_texto_que_diverge_do_raspe_reprova(skill, capsys, nome, de, para, erro):
+    trocar(skill, nome, de, para)
+    assert colunas_raspe.main([]) == 1
+    erros = capsys.readouterr().err.splitlines()
+    assert len(erros) == 1 and erro in erros[0]

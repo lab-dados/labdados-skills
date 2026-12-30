@@ -1,13 +1,14 @@
-# raspe.senado
+# senado.legislacao()
 
 ## Fonte e escopo
 
-Busca no portal do Senado Federal — `https://www6g.senado.leg.br/busca`. Retorna resultados filtrados pela coleção "Legislação Federal" (normas já publicadas). Projetos de lei e demais processos legislativos saem de `raspe.senado_processos()`.
+Busca no portal do Senado Federal — `https://www6g.senado.leg.br/busca`. Retorna resultados filtrados pela coleção "Legislação Federal" (normas já publicadas). Projetos de lei e demais processos legislativos saem de `senado.processos()`.
 
 ## Assinatura
 
 ```python
-raspe.senado().raspar(
+senado = raspe.scraper("senado")
+senado.legislacao(
     pesquisa: str | list[str] = "",
     ano: int | None = None,
     tipo_materia: str = "",
@@ -17,14 +18,19 @@ raspe.senado().raspar(
 
 ## Colunas retornadas
 
-| Coluna | Conteúdo |
-|---|---|
-| `titulo` | Título da norma. |
-| `link_norma` | URL direto da norma. |
-| `link_detalhes` | URL com metadados de tramitação (pode ser `"NA"` se ausente). |
-| `descricao` | Descrição principal (tipicamente a ementa). |
-| `trecho_descricao` | Trecho adicional com contexto de busca. |
-| `termo_busca` | Adicionada automaticamente. |
+<!-- colunas-raspe:tabela:inicio (gerado por scripts/colunas_raspe.py do docs/colunas.md do raspe; nao editar a mao) -->
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `titulo` | texto | Tipo, número e data da norma e, entre parênteses, a versão do texto. | Decreto nº 10.558 de 03/12/2020 (Publicação Original) |
+| `link_norma` | texto | Endereço do texto da norma nessa versão. | https://legis.senado.leg.br/norma/32956034/publicacao/32957954 |
+| `link_detalhes` | texto ou nulo | Endereço da ficha da norma, ou nulo quando o resultado não traz o botão da ficha. | https://legis.senado.leg.br/norma/32956034 |
+| `ementa` | texto ou nulo | Ementa da norma, inteira (a página a mostra cortada quando é longa). | Institui o Comitê Interministerial de Doenças Raras. |
+| `data_norma` | texto ou nulo | Data da norma, em DD/MM/AAAA. | 03/12/2020 |
+| `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+<!-- colunas-raspe:tabela:fim -->
 
 ## Parâmetros específicos
 
@@ -34,14 +40,17 @@ raspe.senado().raspar(
 
 ## Gotchas
 
-- A página de resultados tem **duas estruturas possíveis** dependendo do tipo de busca: quando o primeiro parágrafo diz "Legislação", a descrição real está no segundo parágrafo. O parser já trata isso. Item com layout atípico é pulado, e o erro dele chega a quem chamou (veja "Tratamento de erros" na `SKILL.md`).
+- **Uma linha por versão do texto da norma** (a original, a compilada), e não por norma: o `titulo` diz qual é a versão. Para contar normas, tire as repetidas por `link_detalhes`, que é o endereço da norma. Ele vem nulo quando o portal não o traz: conte essas linhas à parte, porque `drop_duplicates` trata os nulos como iguais.
+- O portal às vezes pede uma verificação anti-robô; o raspe a resolve sozinho.
+- 10 resultados por página.
 
 ## Exemplo
 
 ```python
 import raspe
 
-df = raspe.senado().raspar(
+senado = raspe.scraper("senado")
+df = senado.legislacao(
     pesquisa=["educação", "saúde"],
     ano=2024,
     paginas=range(1, 3),

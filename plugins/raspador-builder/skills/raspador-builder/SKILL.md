@@ -1,6 +1,6 @@
 ---
 name: raspador-builder
-description: "Usar quando pedirem um programa que colete, raspe ou baixe para CSV os resultados de busca, lista ou tabela de um site, em todas as páginas, quando nenhuma biblioteca cobre o site. Não confundir com juscraper e raspe (preferir quando cobrem o site), juscraper-builder e raspe-builder (adicionar fonte a essas bibliotecas)."
+description: "Usar quando pedirem um programa que colete, raspe ou baixe para CSV os resultados de busca, lista ou tabela de um site, em todas as páginas, e a fonte não cabe no juscraper nem no raspe, ou quem pede quer só um programa avulso. Não confundir com juscraper e raspe (preferir quando cobrem o site), juscraper-builder (tribunal novo, inclusive de contas) nem raspe-builder (as demais fontes novas, também listas e arquivos para baixar)."
 ---
 
 # Raspador Builder
@@ -34,7 +34,10 @@ Anote, antes de abrir o site: o endereço, a busca e os filtros, os campos
 pedidos (ex.: data, órgão e título), se são todas as páginas e o formato de saída.
 Se o site é coberto pelo `juscraper` (tribunais) ou pelo `raspe` (fontes
 oficiais e imprensa), diga isso ao usuário, porque a biblioteca já resolve o
-caso; siga com o programa avulso se for isso que ele quer. Com o pedido
+caso; siga com o programa avulso se for isso que ele quer. Se nenhuma das duas
+cobre o site ainda, mas a coleta vai servir a mais gente ou se repetir, diga que
+a fonte nova cabe numa delas: tribunal, inclusive de contas, no juscraper
+(`juscraper-builder`); as demais, no raspe (`raspe-builder`). Com o pedido
 completo, não pergunte: decida e registre a decisão no relato.
 
 ## Etapa 1: pode coletar?

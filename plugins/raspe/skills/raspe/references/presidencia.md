@@ -1,4 +1,4 @@
-# raspe.presidencia
+# presidencia.legislacao()
 
 ## Fonte e escopo
 
@@ -7,7 +7,8 @@ Portal da Legislação da Presidência da República — `https://legislacao.pre
 ## Assinatura
 
 ```python
-raspe.presidencia().raspar(
+presidencia = raspe.scraper("presidencia")
+presidencia.legislacao(
     pesquisa: str | list[str],
     paginas: range | None = None,
 ) -> pd.DataFrame
@@ -40,9 +41,10 @@ raspe.presidencia().raspar(
 ```python
 import raspe
 
-df = raspe.presidencia().raspar(pesquisa="meio ambiente", paginas=range(1, 4))
+presidencia = raspe.scraper("presidencia")
+df = presidencia.legislacao(pesquisa="meio ambiente", paginas=range(1, 4))
 print(df[["nome", "descricao"]].head())
 
 # Múltiplos temas
-df = raspe.presidencia().raspar(pesquisa=["saúde", "educação"])
+df = presidencia.legislacao(pesquisa=["saúde", "educação"])
 ```
