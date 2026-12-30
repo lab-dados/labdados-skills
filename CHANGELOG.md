@@ -4,6 +4,17 @@ Todas as mudanças notaveis deste marketplace serao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/); versionamento
 segue [Semantic Versioning](https://semver.org/).
 
+## [1.19.1] - 2026-12-30
+
+Adicionado:
+
+- `raspe` (plugin 2.1.0): casos da Corte Interamericana de Direitos Humanos em supervisao de cumprimento de sentenca e arquivados, conforme bdcdo/raspe#204. `references/corteidh.md` cobre `corteidh.casos()`: o que fica fora das listas, o cache local (`cache_path`) e o download dos PDFs.
+
+Modificado:
+
+- `openalex` (plugin 1.1.4): a `description` passa a disparar a skill so quando o usuario cita o OpenAlex pelo nome. A versao anterior disparava em qualquer pedido de levantamento de literatura: num pedido de literatura sobre pre-registro, sem mencao ao OpenAlex, o agente carregou a skill, parou na checagem da chave de API e so seguiu com busca na web depois de o usuario mandar.
+- `raspe` (plugin 2.1.0), `juscraper` (plugin 1.5.8) e `dataframeit` (plugin 1.3.7): o encaminhamento de revisao de literatura passa a ser a busca na web, e o `openalex` so quando o usuario pede o OpenAlex pelo nome. A `description` do `raspe` diz tambem que revisao de literatura ou bibliometria sem citar a CAPES nao e raspe. O cruzamento por ID do OpenAlex em `raspe/references/capes.md` nao mudou.
+
 ## [1.19.0] - 2026-12-30
 
 Modificado:

@@ -13,11 +13,11 @@ Nesta skill, `camara.votos()` é o método `votos` de `raspe.scraper("camara")`,
 
 ## Coletas
 
-As fontes com busca por termo estão nas duas tabelas abaixo. As tabelas de Dados Abertos da Câmara e do Senado (`camara.votacoes()`, `senado.servidores()` e outras), as de atos da Receita e `carf.inteiro_teor()` não têm busca por termo: os filtros de cada uma estão na reference da área, e as regras comuns, em `references/dados-abertos.md`.
+As fontes com busca por termo estão nas duas tabelas abaixo. As tabelas de Dados Abertos da Câmara e do Senado (`camara.votacoes()`, `senado.servidores()` e outras), as de atos da Receita, `carf.inteiro_teor()` e `corteidh.casos()` não têm busca por termo: os filtros de cada uma estão na reference da área, e as regras comuns, em `references/dados-abertos.md`.
 
 ### Fontes HTTP (não precisam de `[browser]`)
 
-As opções que vão em `raspe.scraper(...)`, comuns a todas, estão em "Opções do objeto", abaixo. Só o NYT tem uma própria, `api_key: str | None = None` (na falta dela, vale a variável de ambiente `NYT_API_KEY`).
+As opções que vão em `raspe.scraper(...)`, comuns a todas, estão em "Opções do objeto", abaixo. Entre estas, só o NYT tem uma própria, `api_key: str | None = None` (na falta dela, vale a variável de ambiente `NYT_API_KEY`).
 
 | Coleta | Parâmetros |
 |---|---|
@@ -129,17 +129,18 @@ Qualquer um desses erros interrompe a coleta e sobe para quem a chamou: nenhuma 
 
 ## Opções do objeto
 
-Vão em `raspe.scraper("<fonte>", ...)` e valem para todas as coletas do objeto. O nome da fonte vale em qualquer caixa e pode vir de uma variável. São `ans`, `anvisa`, `camara`, `capes`, `carf`, `cfm`, `folha`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`; outro nome levanta `ValueError`, e opção que a fonte não tem, `TypeError`.
+Vão em `raspe.scraper("<fonte>", ...)` e valem para todas as coletas do objeto. O nome da fonte vale em qualquer caixa e pode vir de uma variável. São `ans`, `anvisa`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`; outro nome levanta `ValueError`, e opção que a fonte não tem, `TypeError`.
 
 | Opção | Padrão | O que faz |
 |---|---|---|
 | `debug` | `True` | Mostra cada passo e guarda em disco as respostas baixadas; `debug=False` as apaga |
-| `download_path` | pasta temporária | Onde ficam as respostas baixadas |
-| `sleep_time` | 1 (0,5 nas tabelas de Dados Abertos; 12 no NYT, por causa do rate limit) | Intervalo mínimo, em segundos, entre dois pedidos da mesma coleta. Aumentar é seguro; reduzir causa bloqueio |
+| `download_path` | pasta temporária | Onde ficam as respostas baixadas. Não vale em `corteidh`, que usa `cache_path` |
+| `sleep_time` | 1 (0,5 nas tabelas de Dados Abertos; 12 no NYT, por causa do rate limit; 2 em `corteidh`) | Intervalo mínimo, em segundos, entre dois pedidos da mesma coleta. Aumentar é seguro; reduzir causa bloqueio |
 | `timeout` | `(10, 30)`; nas coletas de resposta lenta (`cfm.normas`, `carf.acordaos`, os textos da Receita, as contratações do Senado), `(10, 120)` | `(connect, read)`, em segundos |
 | `max_retries` | 3 | Máximo de tentativas de cada pedido |
 | `headless` | `True` | Só em `ans`, `anvisa` e `saudelegis`: `False` mostra o navegador |
 | `api_key` | variável `NYT_API_KEY` | Só no `nyt` |
+| `cache_path` | `~/.cache/raspe/corteidh` | Só em `corteidh`: pasta do cache das listas e dos PDFs, que `debug=False` não apaga |
 
 `sleep_time`, `timeout` e `max_retries` não têm efeito nas três fontes com navegador. Não os mude sem motivo claro (ex.: rede muito lenta justifica `timeout=(30, 120)`), e passe-os ao criar o objeto: `camara.timeout = (30, 120)` depois não dá erro nem muda nada.
 

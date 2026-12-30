@@ -29,6 +29,10 @@ Visão comparada das fontes da biblioteca. Use este arquivo quando precisar esco
 
 Sem busca por termo: pedem-se por id, período ou código. Todas por HTTP, sem autenticação. A lista por área, com a fonte de partida e a reference de cada uma, está em "Tabelas de Dados Abertos da Câmara e do Senado", na `SKILL.md`. O texto integral e as relações entre atos da Receita, também pedidos por id, estão em `references/receita.md`, e os PDFs do CARF, em `references/carf.md`.
 
+### Corte Interamericana de Direitos Humanos
+
+`corteidh.casos()` lê as listas de supervisão de www.corteidh.or.cr, por HTTP GET, sem autenticação nem busca por termo: filtra por `pais`, `caso` e período.
+
 ## Colunas retornadas
 
 A tabela de colunas de cada fonte com busca por termo está na reference dela. As das tabelas de Dados Abertos saem do pacote instalado: veja `references/dados-abertos.md`. Uma busca sem resultado devolve DataFrame vazio com as mesmas colunas (menos em `camara.arquivos()`, que não tem schema de saída).
@@ -48,6 +52,7 @@ A tabela de colunas de cada fonte com busca por termo está na reference dela. A
 | `receita.normas` | nenhum explícito; 1.000 itens/página (200 com `paginas`) | Sem filtro, a base inteira: cerca de 117 mil atos |
 | `carf.acordaos` | **20.000 acórdãos (200 páginas de 100)**; 100.000 com `exportacao=True` | Acima de 20 mil, `UserWarning`. Como dividir sem perder os acórdãos sem data, e quando usar a exportação: `references/carf.md` |
 | `receita.decisoes_drj` | nenhum explícito; 1.000 itens/página (100 com `paginas`) | Sem `pesquisa` nem filtro, `ValidationError` |
+| `corteidh.casos` | nenhum explícito; as duas listas vêm inteiras | Um pedido a cada 2 s. Com `baixar_pdfs=True`, um por PDF: filtre antes |
 | Tabelas de Dados Abertos | nenhum explícito | Uma consulta por id pedido, a 0,5 s cada. Para um ano inteiro da Câmara, `camara.arquivos()` baixa tudo num pedido |
 | `folha.noticias` | **10.000 resultados (400 páginas)** | Biblioteca emite `UserWarning` ao atingir o teto; divida por `data_inicio`/`data_fim` |
 | `nyt.noticias` | **1000 resultados (100 páginas), 5 req/min, 500 req/dia** | Scraper já aplica `sleep_time=12s`. Acima de 1000 resultados, `UserWarning`; divida por `ano` ou datas |
@@ -62,6 +67,7 @@ A tabela de colunas de cada fonte com busca por termo está na reference dela. A
 - **Atividade parlamentar e gestão das Casas**: as tabelas de Dados Abertos cobrem votações, discursos, comissões, gastos de gabinete e tramitação das duas casas, e os servidores e contratos do Senado. As séries começam em anos diferentes, e algumas têm lacunas: a reference da área diz quais.
 - **Atos tributários e aduaneiros**: `receita.normas` traz os atos da Receita Federal, inclusive os revogados, com o texto integral em `receita.normas_textos()`.
 - **Contencioso administrativo fiscal**: `carf.acordaos` traz os acórdãos da segunda instância, inclusive os dos antigos Conselhos de Contribuintes, com o PDF do inteiro teor em `carf.inteiro_teor()`; `receita.decisoes_drj` traz os da primeira, só com a ementa, e outros atos decisórios da Receita (filtre com `tipo="Acórdão"`).
+- **Direitos humanos**: `corteidh.casos` traz os casos da Corte Interamericana em supervisão de cumprimento de sentença e os arquivados, de todos os países; caso sem supervisão não entra.
 - **Atos regulatórios**: ANS (saúde suplementar), ANVISA (vigilância sanitária), SaudeLegis (Ministério da Saúde em geral), CFM (ética médica). Juntos cobrem quase todo o universo normativo de saúde pública no Brasil.
 - **CAPES Periódicos**: base bibliográfica acadêmica indexada via OpenAlex, com 29+ milhões de itens (artigos, livros, capítulos). Cobre tanto produção nacional quanto internacional, com flags para acesso aberto e revisão por pares. Acesso ao **texto completo** dos artigos geralmente exige login institucional via CAFe — o raspador coleta apenas metadados da página pública de busca.
 - **Imprensa**: Folha cobre desde 1994 para jornal impresso, online varia por período. NYT tem cobertura desde 1851 na API.
