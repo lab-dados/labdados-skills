@@ -130,7 +130,7 @@ Qualquer um desses erros interrompe a coleta e sobe para quem a chamou: nenhuma 
 
 ## Opções do objeto
 
-Vão em `raspe.scraper("<fonte>", ...)` e valem para todas as coletas do objeto. O nome da fonte vale em qualquer caixa e pode vir de uma variável. São `ans`, `anvisa`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`; outro nome levanta `ValueError`, e opção que a fonte não tem, `TypeError`.
+Vão em `raspe.scraper("<fonte>", ...)` e valem para todas as coletas do objeto. O nome da fonte vale em qualquer caixa e pode vir de uma variável. São `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`; outro nome levanta `ValueError`, e opção que a fonte não tem, `TypeError`.
 
 | Opção | Padrão | O que faz |
 |---|---|---|

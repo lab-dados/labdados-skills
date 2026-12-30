@@ -4,11 +4,15 @@ Todas as mudanças notaveis deste marketplace serao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/); versionamento
 segue [Semantic Versioning](https://semver.org/).
 
-## [1.19.2] - 2026-12-30
+## [1.20.0] - 2026-12-30
+
+Adicionado:
+
+- `raspe` (plugin 2.2.0): taxas de juros por instituicao financeira do Banco Central, conforme bdcdo/raspe#211. `references/bcb.md` cobre `bcb.juros_diarios()`, `bcb.juros_mensais()`, `bcb.juros_modalidades()` e `bcb.juros_periodos()`: codigos de modalidade, janelas que se sobrepoem e filtro por CNPJ.
 
 Modificado:
 
-- `raspe` (plugin 2.1.1): o limite de paginas de `ans`, `anvisa` e `saudelegis` passa a ser a opcao `max_paginas`, como em `raspe.scraper("anvisa", max_paginas=3)`, conforme bdcdo/raspe#235, no lugar do atributo interno `_max_pages`. Quem tem o raspe instalado de antes dela precisa atualiza-lo.
+- `raspe` (plugin 2.2.0): o limite de paginas de `ans`, `anvisa` e `saudelegis` passa a ser a opcao `max_paginas`, como em `raspe.scraper("anvisa", max_paginas=3)`, conforme bdcdo/raspe#235, no lugar do atributo interno `_max_pages`. Quem tem o raspe instalado de antes dela precisa atualiza-lo.
 - `raspe-builder` (plugin 1.2.1): a chamada real de uma pagina em fonte com navegador usa `max_paginas=1`, e o construtor do raspador novo precisa aceitar a opcao.
 
 Corrigido:

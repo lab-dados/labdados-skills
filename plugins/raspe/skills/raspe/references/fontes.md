@@ -33,6 +33,10 @@ Sem busca por termo: pedem-se por id, período ou código. Todas por HTTP, sem a
 
 `corteidh.casos()` lê as listas de supervisão de www.corteidh.or.cr, por HTTP GET, sem autenticação nem busca por termo: filtra por `pais`, `caso` e período.
 
+### Banco Central
+
+`bcb.juros_diarios()` e `bcb.juros_mensais()` leem a API de dados abertos do Banco Central (olinda.bcb.gov.br), por HTTP GET (JSON), sem autenticação nem busca por termo: filtram por modalidade, instituição e período (`references/bcb.md`).
+
 ## Colunas retornadas
 
 A tabela de colunas de cada fonte com busca por termo está na reference dela. As das tabelas de Dados Abertos saem do pacote instalado: veja `references/dados-abertos.md`. Uma busca sem resultado devolve DataFrame vazio com as mesmas colunas (menos em `camara.arquivos()`, que não tem schema de saída).
@@ -53,6 +57,7 @@ A tabela de colunas de cada fonte com busca por termo está na reference dela. A
 | `carf.acordaos` | **20.000 acórdãos (200 páginas de 100)**; 100.000 com `exportacao=True` | Acima de 20 mil, `UserWarning`. Como dividir sem perder os acórdãos sem data, e quando usar a exportação: `references/carf.md` |
 | `receita.decisoes_drj` | nenhum explícito; 1.000 itens/página (100 com `paginas`) | Sem `pesquisa` nem filtro, `ValidationError` |
 | `corteidh.casos` | nenhum explícito; as duas listas vêm inteiras | Um pedido a cada 2 s. Com `baixar_pdfs=True`, um por PDF: filtre antes |
+| `bcb.juros_diarios` | nenhum explícito; 20 mil linhas por pedido | Sem modalidade, instituição nem `data_inicio`, `ValidationError` |
 | Tabelas de Dados Abertos | nenhum explícito | Uma consulta por id pedido, a 0,5 s cada. Para um ano inteiro da Câmara, `camara.arquivos()` baixa tudo num pedido |
 | `folha.noticias` | **10.000 resultados (400 páginas)** | Biblioteca emite `UserWarning` ao atingir o teto; divida por `data_inicio`/`data_fim` |
 | `nyt.noticias` | **1000 resultados (100 páginas), 5 req/min, 500 req/dia** | Scraper já aplica `sleep_time=12s`. Acima de 1000 resultados, `UserWarning`; divida por `ano` ou datas |

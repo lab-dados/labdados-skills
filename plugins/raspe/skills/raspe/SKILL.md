@@ -1,6 +1,6 @@
 ---
 name: raspe
-description: "Usar em coleta, para DataFrame, de legislação, atos normativos e diário oficial federais; projetos de lei, votações, deputados, senadores, cota parlamentar (CEAP, CEAPS), discursos, comissões e vetos da Câmara, do Senado e do Congresso; servidores, folha e contratos do Senado; normas e soluções de consulta da Receita Federal; acórdãos administrativos fiscais do CARF (antigos Conselhos de Contribuintes) e das Delegacias de Julgamento (DRJ); casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento; normas da ANS, ANVISA, SaudeLegis ou CFM, publicações do IPEA, periódicos da CAPES ou notícias da Folha e do NYT, mesmo sem citar \"raspe\". Não confundir com openalex (só quando o usuário cita o OpenAlex) nem com juscraper (acórdãos e jurisprudência de tribunais); revisão de literatura ou bibliometria sem citar a CAPES não é raspe."
+description: "Usar em coleta, para DataFrame, de legislação, atos normativos e diário oficial federais; projetos de lei, votações, deputados, senadores, cota parlamentar (CEAP, CEAPS), discursos, comissões e vetos da Câmara, do Senado e do Congresso; servidores, folha e contratos do Senado; normas e soluções de consulta da Receita Federal; acórdãos administrativos fiscais do CARF (antigos Conselhos de Contribuintes) e das Delegacias de Julgamento (DRJ); casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento; taxas de juros por banco, do Banco Central; normas da ANS, ANVISA, SaudeLegis ou CFM, publicações do IPEA, periódicos da CAPES ou notícias da Folha e do NYT, mesmo sem citar \"raspe\". Não confundir com openalex (só quando o usuário cita o OpenAlex) nem com juscraper (acórdãos e jurisprudência de tribunais); revisão de literatura ou bibliometria sem citar a CAPES não é raspe."
 ---
 
 # Raspe Skill
@@ -79,7 +79,7 @@ Comece identificando a **natureza do dado** que o usuário quer, depois confirme
 | Atos normativos da ANS (plano de saúde) | `ans.normas()` | Playwright + stealth | `pesquisa` (sem `paginas`) | nenhuma, requer `[browser]` |
 | Atos normativos da ANVISA (vigilância sanitária) | `anvisa.normas()` | Playwright + stealth | `pesquisa` (sem `paginas`) | nenhuma, requer `[browser]` |
 
-Sem busca por termo, `corteidh.casos()` traz os casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento de sentença e os arquivados, por `pais`, `caso` e período (`references/corteidh.md`).
+Sem busca por termo, `corteidh.casos()` traz os casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento de sentença e os arquivados, por `pais`, `caso` e período (`references/corteidh.md`). `bcb.juros_diarios()` e `bcb.juros_mensais()` trazem a taxa média de juros de cada instituição financeira por modalidade de crédito, pelo Banco Central (`references/bcb.md`).
 
 ### Tabelas de Dados Abertos da Câmara e do Senado
 
@@ -123,6 +123,7 @@ O usuário raramente diz "presidência" ou "câmara" diretamente. Traduza termos
 | "DRJ", "Delegacia de Julgamento", "decisão de primeira instância da Receita" | `receita.decisoes_drj` |
 | "contencioso administrativo fiscal", "acórdão tributário administrativo" | `carf.acordaos` (segunda instância) e `receita.decisoes_drj` (primeira, só ementas): pergunte qual das duas, se o usuário não disser |
 | "Corte Interamericana", "Corte IDH", "condenações do Brasil na Corte", "supervisão de cumprimento de sentença" | `corteidh.casos` (só casos com supervisão, em curso ou arquivada) |
+| "taxa de juros do banco X", "juros do rotativo", "taxa média de mercado", "juros do crédito imobiliário" | `bcb.juros_diarios`; no financiamento imobiliário, `bcb.juros_mensais` |
 | "portarias do Ministério da Saúde", "normas sanitárias federais" | `saudelegis.normas` |
 | "resoluções da ANS", "RN da ANS", "normativo de plano de saúde" | `ans.normas` |
 | "RDC", "resoluções da ANVISA", "portarias ANVISA", "registro sanitário" | `anvisa.normas` |
@@ -238,6 +239,7 @@ Leia a referência apropriada **antes** de gerar código. A tabela abaixo indica
 | `references/carf.md` | Antes de chamar `carf.acordaos()` ou `carf.inteiro_teor()` — cobre operadores, exportação e os acórdãos que o filtro de data perde. |
 | `references/drj.md` | Antes de chamar `receita.decisoes_drj()` — cobre operadores e a diferença para `receita.normas()`. |
 | `references/corteidh.md` | Antes de chamar `corteidh.casos()` — cobre o que fica fora das listas, o cache local e o download dos PDFs. |
+| `references/bcb.md` | Antes de chamar qualquer coleta de `bcb`: cobre os códigos de modalidade e as janelas que se sobrepõem. |
 | `references/ipea.md` | Antes de chamar `ipea.publicacoes()`. |
 | `references/capes.md` | Antes de chamar `capes.periodicos()` — cobre sintaxe `all:contains(...)` e colunas. |
 | `references/cfm.md` | Antes de chamar `cfm.normas()`. |
