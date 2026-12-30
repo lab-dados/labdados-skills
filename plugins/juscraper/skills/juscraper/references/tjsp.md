@@ -13,13 +13,13 @@ Cada tribunal brasileiro tem peculiaridades de plataforma, janela de
 cobertura temporal, parametros especificos e gotchas. Esta skill
 convenciona que **cada tribunal pode ter sua propria reference**
 (`references/tjsp.md`, `references/tjrs.md`, etc.) a medida que
-especificidades sejam validadas. O TJSP e o primeiro porque e o unico
-tribunal com suporte completo (cpopg + cposg + cjsg + cjpg) e o mais
-usado em pesquisa empirica.
+especificidades sejam validadas. O TJSP e o primeiro porque tem suporte
+completo (cpopg + cposg + cjsg + cjpg) e e o mais usado em pesquisa
+empirica.
 
 ## Endpoints suportados
 
-TJSP e o unico tribunal com os quatro endpoints do juscraper:
+Na 0.7.0, o TJSP e o unico tribunal com os quatro endpoints do juscraper (na `main` `[unreleased]`, o TJMS tambem tem os quatro):
 
 | Endpoint | Descricao | Construtor |
 |---|---|---|
@@ -28,55 +28,112 @@ TJSP e o unico tribunal com os quatro endpoints do juscraper:
 | `cpopg` | Consulta Processual Originaria de 1º grau | `jus.scraper('tjsp').cpopg(id_cnj, ...)` |
 | `cposg` | Consulta Processual Originaria de 2º grau | `jus.scraper('tjsp').cposg(id_cnj, ...)` |
 
-Construtor com `sleep_time=0.5` como default. Para descobrir IDs de filtros antes de consultar `[v0.4.0+]`, use `listar_classes(grau="2")`, `listar_assuntos(grau="2")`, `listar_orgaos(grau="2")` e `listar_varas(grau="1")`; todos retornam arvore com `id`, `nome`, `id_pai`, `nivel`, `selecionavel`, `caminho`.
+Construtor com `sleep_time=0.5` como default. Para descobrir IDs de filtros antes de consultar `[v0.4.0+]`, use `listar_classes(grau="2")`, `listar_assuntos(grau="2")`, `listar_orgaos(grau="2")` e `listar_varas(grau="1")`; todos retornam arvore com `id`, `nome`, `id_pai`, `nivel`, `selecionavel`, `caminho`. `listar_relatores()`, `listar_juizes_prolatores()` e `listar_comarcas()` `[v0.7.0+]` retornam `id` e `nome`.
 
 ## Parametros e endpoints especificos
 
-### `method` em `cpopg`/`cposg`
+### eSAJ ou eproc: `fonte` `[v0.7.0+]`
+
+**Leia antes de qualquer recorte que chegue a 2025.** O TJSP leva as
+competencias do eSAJ para o eproc em ciclos, e as decisoes tomadas no eproc nao
+aparecem na busca do eSAJ, que e o padrao (`fonte='esaj'`). Inicio de cada
+competencia, segundo a documentacao do juscraper:
+
+| Busca | No eproc desde |
+|---|---|
+| `cjpg` (1º grau) | Juizado Especial Civel, 31/03/2025; civel, 21/07/2025; Fazenda Publica, de 24/08 a 16/11/2026 |
+| `cjsg`, 2º grau | direito privado, 21/07/2025; direito publico, 24/08/2026 |
+| `cjsg`, Colegio Recursal | turmas civeis, 31/03/2025; Fazenda Publica, 24/08/2026 |
+
+Uma serie temporal feita so com o eSAJ cai depois dessas datas porque as decisoes
+mudaram de sistema, nao porque se decidiu menos. Na 0.7.0, a busca do eSAJ que
+alcanca esse periodo emite `DecisoesNoEprocWarning`
+(`juscraper.courts.tjsp.exceptions`): nao silencie o aviso.
 
 ```python
-tjsp.cpopg(id_cnj, method='html')  # padrao
+df = tjsp.cjpg('golpe do pix', fonte='ambos',
+               data_julgamento_inicio='01/01/2025', data_julgamento_fim='31/12/2025')
+df.groupby('fonte').size()
 ```
 
-Use `'html'`. A API do TJSP deixou de devolver processos em novembro de 2026:
-no juscraper 0.5.0, `method='api'` levanta `KeyError: 'basicos'` no `cpopg` e
-devolve DataFrame vazio no `cposg`. Na `main` (`[unreleased]`, #532),
-`method='api'` levanta `ValueError` antes de qualquer requisicao.
+- `fonte='eproc'` busca so no eproc; `'ambos'` junta os dois, com a coluna
+  `fonte`. As colunas dos dois sistemas nao sao as mesmas: as que so um tem saem
+  vazias no outro.
+- Filtros por id (`classe`, `assunto`, `vara`, `relator`...) sao do eSAJ e levantam
+  `ValidationError` com `'eproc'` ou `'ambos'`. Na `main` `[unreleased]`, o eproc
+  tem os seus, pelo nome: `classe_eproc`, `assunto_eproc`, `relator_eproc`,
+  `vara_eproc` (`cjpg`) e `orgao_julgador_eproc` (`cjsg`).
+- No eproc, o portal so entrega a primeira pagina de cada busca: `paginas` acima
+  de 1 levanta `ValueError`. Use `paginas=None`, que divide a busca ate cada
+  pedaco caber numa resposta.
+- `cpopg` e `cposg` consultam so o eSAJ. O processo que corre no eproc sai
+  `nao_encontrado`, e o que migrou no meio pode vir com a historia cortada. Para
+  eles, ofereca JusBR ou PDPJ (`agregadores.md`).
 
-### Retorno e limites de `cpopg`/`cposg` no juscraper 0.5.0
+### Retorno de `cpopg` e `cposg`
 
-Conferido ao vivo em 2026-11-15 com o 0.5.0 e com a `main` (`a2a3421`).
+Chame sem `method`: a API do TJSP deixou de devolver processos em novembro de
+2026, e a 0.7.0 so tem o caminho por HTML. `method='api'` levanta
+`ValidationError`. Os limites que esta skill listava para a 0.5.0 (movimentacoes
+e `cposg` vazios, um processo por vez, advogada colada ao nome da parte) foram
+corrigidos na 0.6.0 e na 0.7.0: se aparecerem, atualize o juscraper.
 
-- **`cpopg`** devolve `dict` com os DataFrames `basicos`, `partes`,
-  `movimentacoes` e `peticoes_diversas`. `movimentacoes` vem vazia (o eSAJ
-  passou a carregar as movimentacoes por AJAX, jtrecenti/juscraper#428) e
-  `basicos` nao traz a situacao do processo; a `main` corrige os dois (#476).
-  Rode um processo por vez: a busca com lista de CNJs perde processos (#472,
-  corrigido na `main` pelo #473). Processo nao achado levanta `ValueError`.
-- **`cposg`** devolve `DataFrame`, nao `dict`: uma linha por processo (colunas
-  em `api.md`). No 0.5.0, todo processo volta **vazio, sem aviso**, pelo mesmo
-  motivo das movimentacoes por AJAX. Corrigido na `main` (#528, `[unreleased]`):
-  para usar o `cposg` do TJSP hoje, instale a `main` (ver `versao.md`).
+- **`cpopg`** aceita um numero ou uma lista e devolve `dict` de DataFrames, ligados
+  por `file_path`:
+
+  | Tabela | Colunas, alem de `file_path` |
+  |---|---|
+  | `basicos` | `id_processo`, `classe`, `assunto`, `foro`, `vara`, `juiz`, `data_distribuicao`, `valor_acao`, `situacao`, `tipo_distribuicao`, `area`, `controle`, `motivo_falha`; `processo_principal`, se algum processo da coleta o tiver |
+  | `partes` | `tipo`, `nome`, `advogados`, `reu_preso` |
+  | `movimentacoes` | `data`, `movimento`, `observacao`, `cd_documento`, `documento_publico`, `caminho_documento` |
+  | `peticoes_diversas` | `data`, `tipo` |
+  | `audiencias` | `data`, `audiencia`, `situacao`, `qt_pessoas` |
+  | `historico_classes` | `data`, `tipo`, `classe`, `area`, `motivo` |
+  | `incidentes` | `data`, `classe`, `id_incidente`, `cd_incidente` |
+  | `delegacia` | `documento`, `numero`, `distrito_policial`, `municipio` |
+
+- **Todo CNJ pedido aparece em `basicos`**; o que nao veio traz so `id_processo` e
+  `motivo_falha`. A excecao e o processo em segredo de justica (a pagina pede
+  senha), que fica fora das tabelas, com um `UserWarning` proprio.
+- `situacao` e a do cabecalho ("Extinto", "Suspenso"). `reu_preso` diz que o reu
+  esteve preso em algum momento do processo, nao que esta preso hoje.
+- `baixar_movimentacoes=False` poupa pedidos quando so interessam os dados
+  cadastrais. `download_pecas=True`, que exige `diretorio`, baixa os PDFs sem
+  senha, a dois pedidos por documento.
+- **`cposg`** devolve `DataFrame`, nao `dict`: uma linha por processo (colunas em
+  `api.md`), com `motivo_falha`.
+- Os dois aceitam `retomada='pasta'`.
+
+`[unreleased]` Na `main`, `id_processo` passa a `processo` e `vara` a
+`orgao_julgador`; `data_distribuicao` sai so com a data, em `datetime.date`; todas
+as tabelas trazem `id_cnj` e `cd_processo`, e e por eles que se faz a juncao;
+`outro_sistema` marca o processo que saiu do eSAJ. `tjsp.vinculos(processos)` lista
+os recursos e cumprimentos de cada processo (`varios-tribunais.md`).
 
 Detalhes de uso do `cpopg` para enriquecer decisoes estao em
 `decisoes-e-processos.md`.
 
-### `cjpg` (1º grau; TJES e TJTO tambem tem)
+### `cjpg` (1º grau)
 
 ```python
 tjsp.cjpg(
     pesquisa='...', paginas=range(1, 4),
-    classe=None,         # int | str | list[int|str] — singular canonico [v0.4.0+] (era `classes`)
-    assunto=None,        # int | str | list[int|str] — singular canonico [v0.4.0+] (era `assuntos`)
-    vara=None,           # str | list[str] — singular canonico [v0.4.0+] (era `varas`)
+    fonte='esaj',        # 'esaj', 'eproc' ou 'ambos' [v0.7.0+]
+    classe=None,         # int | str | list[int|str]
+    assunto=None,        # int | str | list[int|str]
+    vara=None,           # int | str | list[int|str]
+    relator=None,        # magistrado da sentenca [v0.7.0+]
     id_processo=None,    # CNJ do processo, com ou sem mascara; normalizado via clean_cnj()
-    data_julgamento_inicio=None, data_julgamento_fim=None,
-    auto_chunk=True,     # [v0.3.0] divide janela >366 dias automaticamente
-    count_only=False     # [v0.4.0+] retorna int com total estimado
+    data_julgamento_inicio=None, data_julgamento_fim=None,   # filtram a data de DISPONIBILIZACAO
+    auto_chunk=True,     # divide a busca maior que um ano-calendario
+    count_only=False,    # retorna int com o total estimado
+    retomada=None        # pasta para continuar uma coleta interrompida [v0.7.0+]
 )
 ```
 
-Plurais (`classes`/`assuntos`/`varas`), unicos nomes aceitos na 0.3.0, seguem aceitos com `DeprecationWarning` `[v0.4.0+]`. Passar plural + singular juntos -> `ValueError`.
+Os plurais `classes`/`assuntos`/`varas` sairam na 0.7.0 (`TypeError`).
+
+**Data:** o eSAJ filtra a data em que a sentenca foi disponibilizada, a da coluna `data_disponibilizacao`, que pode vir dias depois da assinatura, embora o parametro se chame `data_julgamento_*`. Diga isso na metodologia. Na `main` `[unreleased]`, o parametro se chama `data_disponibilizacao_inicio`/`_fim`.
 
 ```python
 df = tjsp.cjpg(id_processo='1011654-78.2024.8.26.0566', paginas=range(1, 2))
@@ -92,14 +149,18 @@ Para estimar volume antes de baixar sentencas, use `count_only=True`:
 n = tjsp.cjpg(pesquisa='fornecimento medicamento', assunto=10070, count_only=True)
 ```
 
-Retorna `int`; `paginas` e ignorado com `UserWarning`. Com `auto_chunk=True`, janelas longas sao somadas sem dedup por `id_processo`, entao a contagem pode divergir de `len(tjsp.cjpg(...))`.
+Retorna `int`; `paginas` e ignorado com `UserWarning`. Com `auto_chunk=True`, janelas longas sao somadas sem dedup, entao a contagem pode divergir de `len(tjsp.cjpg(...))`.
 
 ### `cjsg` — diferencas em relacao ao eSAJ padrao
 
 Os parametros eSAJ estao em `tribunais.md`. `comarca`, `tipo_decisao` e `count_only` valem para toda a familia eSAJ. No TJSP:
 - `baixar_sg=True` substitui `origem`;
-- `numero_recurso` e `data_publicacao_*` nao existem, e passar qualquer um deles da erro;
-- **`pesquisa=""` aceito** `[v0.4.0+]` — antes era obrigatorio; agora `tjsp.cjsg(classe='...', assunto='...')` sem termo textual funciona, igualando o comportamento de `cjpg`.
+- `fonte` escolhe entre eSAJ e eproc (ver acima);
+- `numero_recurso` `[v0.6.0+]` traz todos os acordaos de um processo;
+- `data_publicacao_*` nao existe, e passar da `TypeError`;
+- **`pesquisa=""` aceito**: `tjsp.cjsg(classe='...', assunto='...')` sem termo textual funciona, como no `cjpg`.
+
+Na `main` `[unreleased]`, `segundo_grau` e `turmas_recursais` substituem `baixar_sg`, e o padrao passa a trazer tambem o Colegio Recursal: para o recorte da 0.7.0, passe `turmas_recursais=False`.
 
 `count_only=True` `[v0.4.0+]`, comum a toda a familia eSAJ, retorna `int` com o total estimado de resultados em vez de `DataFrame`. Mesmo contrato do `cjpg`: ignora `paginas` com warning e soma janelas longas sem dedup.
 
@@ -118,8 +179,8 @@ por ano):
 - Para recortes pre-1998 no `cjpg`/`cjsg`, ausencia de resultado e
   provavelmente ausencia de digitalizacao, nao ausencia do fenomeno.
   Documente a limitacao no protocolo.
-- Em 1985-1993 o `cjpg` retorna "Nao foi encontrado nenhum resultado..."
-  (tratado como erro de parse pela biblioteca).
+- Em 1985-1993 o `cjpg` responde "Nao foi encontrado nenhum resultado...", que
+  sai como DataFrame vazio.
 - `cpopg`/`cposg` dependem de o processo especifico ter sido
   digitalizado, nao da data de referencia. Processos antigos
   fisicamente arquivados podem nao estar disponiveis mesmo com CNJ
@@ -140,39 +201,34 @@ outros tribunais sem testar.
 Tetos empiricos (validos em 2026-04) que afetam a implementacao de
 raspagens do primeiro grau:
 
-- **Janela temporal > 1 ano: `auto_chunk=True` (default) `[v0.3.0]`.**
-  Antes, ranges maiores que 1 ano batiam num teto interno do eSAJ e o
-  `cjpg_n_pags` falhava com "Nao foi possivel encontrar o seletor de
-  numero de paginas" (issue #91). Agora a familia eSAJ (TJSP `cjpg`/`cjsg`,
-  TJAC/TJAL/TJAM/TJCE/TJMS `cjsg`) divide automaticamente intervalos
-  `data_julgamento_*` que excedem 366 dias, baixa cada chunk e
-  concatena com dedup. Falhas em janelas individuais viram
-  `UserWarning` e o DataFrame retorna parcial.
+- **Janela temporal > 1 ano: `auto_chunk=True` (default).** O eSAJ aceita ate um
+  ano por busca. A familia eSAJ (TJSP `cjpg`/`cjsg`, TJMS `cjpg`,
+  TJAC/TJAL/TJAM/TJCE/TJMS `cjsg`) divide sozinha o intervalo maior, por
+  ano-calendario, e junta as janelas sem repetir decisao. Se uma janela falha, a
+  coleta levanta `ColetaParcialError` `[v0.7.0+]`, com o que veio em
+  `.resultado`; ate a 0.6.0, saia so um `UserWarning`.
 
   ```python
-  # [v0.3.0] funciona — divide internamente em chunks anuais e concatena
   df = tjsp.cjpg(
       pesquisa=q, assunto=c,
       data_julgamento_inicio='01/01/2015',
       data_julgamento_fim='31/12/2022',
+      retomada='cjpg_2015_2022',   # repita a chamada se cair no meio
   )
   ```
 
-  Para o comportamento antigo (`ValueError` em janelas longas), passar
-  `auto_chunk=False`. Workaround manual em `pd.concat([cjpg(...) for
-  ano in range(...)])` continua funcionando — util para ter controle
-  granular sobre dedup, retry por chunk, ou progress reporting.
+  Com intervalo maior que um ano, `paginas` tem de ser `None`: uma lista de
+  paginas levanta `ValueError`, porque nao diria de qual janela. O mesmo vale
+  para `auto_chunk=False`.
 
-  **Dedup interno do `cjpg` usa so `id_processo`** (fica a primeira
-  ocorrencia). Um processo com duas sentencas publicadas em janelas
-  diferentes perde uma delas no DataFrame final. Se o estudo precisa de
-  todas as sentencas de cada processo, use `auto_chunk=False` com o
-  workaround manual por ano acima e deduplique voce mesmo por
-  `(id_processo, data_disponibilizacao)`.
+  **A dedup entre janelas e por decisao** (`cd_documento` no `cjpg`,
+  `cd_acordao` no `cjsg`) `[v0.7.0+]`: as varias decisoes de um processo ficam.
+  Nas versoes antigas, era por `id_processo`, e uma se perdia. Para uma linha por
+  processo, deduplique voce mesmo.
 
-- **Campo `pesquisa` ≤ 120 caracteres — `QueryTooLongError` `[v0.3.0]`.**
+- **Campo `pesquisa` ≤ 120 caracteres — `QueryTooLongError` `[v0.3.0+]`.**
   O backend do eSAJ trunca strings com mais de 120 chars silenciosamente.
-  Agora `cjpg_download` e `cjsg_download` levantam
+  O `cjpg` e o `cjsg` levantam
   `juscraper.courts.tjsp.exceptions.QueryTooLongError` (subclasse de
   `ValueError`) antes da requisicao. Priorize os termos mais
   discriminativos. Use `OR`/aspas/parenteses:

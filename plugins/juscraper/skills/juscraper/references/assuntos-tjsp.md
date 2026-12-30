@@ -14,11 +14,10 @@ Justiça do Estado de São Paulo.
 - **Arquivo JSON completo**: `references/assuntos-tjsp.json` (inclui
   código, label, profundidade hierárquica e `searchValue` com o caminho
   completo na árvore)
-- **Script de reextração** (para atualizar periodicamente):
-  ```bash
-  curl -s 'https://esaj.tjsp.jus.br/cjpg/assuntoTreeSelect.do' -o tree.html
-  # extrair spans com regex — ver Bash de investigação nesta skill
-  ```
+- **Lista atual**: `jus.scraper('tjsp').listar_assuntos(grau='1')` (ou `'2'`)
+  devolve a árvore do portal como DataFrame, com `id`, `nome`, `id_pai`, `nivel`,
+  `selecionavel` e `caminho`. Prefira-a ao JSON quando houver acesso à rede,
+  porque a árvore muda.
 
 O TJSP adota como base a **Tabela Processual Unificada do CNJ**
 (Resolução CNJ 46/2007), com extensões próprias. Os códigos numéricos
@@ -123,7 +122,7 @@ Scheffer 2018). Estrutura hierárquica com sub-ramos "Pública" e
 
 ### IMPORTANTE: a busca por assunto no TJSP NÃO é hierárquica
 
-**Erro comum** — passar o código-raiz `6683` para `cjpg(assuntos=['6683'])`
+**Erro comum** — passar o código-raiz `6683` para `cjpg(assunto=['6683'])`
 esperando capturar todos os filhos. Isso **retorna zero resultados**. O
 filtro de assunto do `cjpg`/`cjsg` do TJSP é por **valor exato** e aceita
 apenas os nós marcados como `selectable=True` no `assuntos-tjsp.json`
@@ -132,14 +131,14 @@ agrupadores visuais da UI do eSAJ e não são aceitos como filtro.
 
 No ramo DIREITO DA SAÚDE (46 nós), **36 são `selectable=True`** e 10 são
 agrupadores. Para capturar "tudo do ramo", passe a lista completa dos 36
-códigos selecionáveis no parâmetro `assuntos`:
+códigos selecionáveis no parâmetro `assunto`:
 
 ```python
 import json
 from pathlib import Path
 import juscraper as jus
 
-p = Path.home() / '.claude/skills/juscraper-skill/references/assuntos-tjsp.json'
+p = Path('<pasta desta skill>') / 'references' / 'assuntos-tjsp.json'
 arvore = json.loads(p.read_text())
 
 # Todos os códigos selectable do ramo Direito da Saúde
@@ -152,7 +151,7 @@ assert len(codigos_saude) == 36
 
 scraper = jus.scraper('tjsp')
 df = scraper.cjpg(
-    assuntos=codigos_saude,
+    assunto=codigos_saude,
     data_julgamento_inicio='01/01/2022',
     data_julgamento_fim='31/01/2022',
     paginas=range(1, 2),
@@ -189,29 +188,24 @@ consulte `assuntos-tjsp.json`.
 
 ### Via juscraper
 
-No momento da redação desta skill, `cjpg`/`cjsg` aceitam o filtro de
-assunto como parte da string de busca ou em parâmetro próprio
-(consulte `references/api.md` e `references/tribunais.md` para a
-assinatura atual). Quando o parâmetro próprio não estiver disponível,
-use a URL de busca direta do TJSP e cole na `pesquisa=` a sintaxe que
-o portal expõe.
+`cjpg` e `cjsg` recebem os códigos em `assunto`: um código ou uma lista, em número
+ou em texto. O plural `assuntos` saiu na 0.7.0 e levanta `TypeError`.
 
 ### Verificando volume antes de coletar
 
-Sempre teste o volume de retorno com uma janela temporal curta antes
-de rodar o corpus inteiro. O parâmetro correto é `assuntos` (lista) —
-`codigo_assunto` singular não existe:
+Sempre conte antes de rodar o corpus inteiro. `count_only=True` devolve o total
+sem baixar as páginas:
 
 ```python
 import juscraper as jus
 s = jus.scraper('tjsp')
-teste = s.cjpg(
-    assuntos=['6688'],                     # Fornecimento de medicamentos - Suplementar
+total = s.cjpg(
+    assunto=['6688'],                      # Fornecimento de medicamentos - Suplementar
     data_julgamento_inicio='01/01/2022',
     data_julgamento_fim='31/01/2022',
-    paginas=range(1, 2),
+    count_only=True,
 )
-print(f"Página 1: {len(teste)} resultados")
+print(f"{total} resultados")
 ```
 
 ### Combinando assunto com busca textual
@@ -222,9 +216,10 @@ específicos que não têm código dedicado:
 ```python
 # 1. Frame amostral via um ou mais códigos selectable
 #    (ex: todos os ramos de suplementar + fornecimento)
-s.cjpg(assuntos=['6688', '6694', '6714'], paginas=None)
+df = s.cjpg(assunto=['6688', '6694', '6715'], paginas=None,
+            data_julgamento_inicio='01/01/2022', data_julgamento_fim='31/12/2022')
 
-# 2. Filtro pós-coleta com regex no texto da decisão
+# 2. Filtro pós-coleta com regex no texto da decisão ('inteiro_teor' na main [unreleased])
 df_filtro = df[df['decisao'].str.contains(r'\b(?:TEA|autismo|TDAH)\b',
                                           case=False, regex=True)]
 ```
@@ -235,9 +230,7 @@ df_filtro = df[df['decisao'].str.contains(r'\b(?:TEA|autismo|TDAH)\b',
 import json
 from pathlib import Path
 
-# Caminho relativo à skill
-p = Path.home() / '.claude' / 'skills' / 'juscraper-skill' / \
-    'references' / 'assuntos-tjsp.json'
+p = Path('<pasta desta skill>') / 'references' / 'assuntos-tjsp.json'
 assuntos = json.loads(p.read_text())
 
 # Pesquisa de texto livre
@@ -270,5 +263,6 @@ for ramo, item in hits[:20]:
 - Coletar equivalentes para TJRJ, TJMG, TJPR, TJRS e demais TJs
   suportados pelo juscraper.
 - Padronizar a saída: mesmo schema JSON para todos.
-- Disponibilizar utilitário `juscraper.assuntos(tribunal='tjsp')` que
-  retorna a árvore como pandas DataFrame.
+
+Para os outros tribunais eSAJ (TJAC, TJAL, TJAM, TJCE e TJMS), `listar_assuntos()`
+já devolve a árvore como DataFrame.
