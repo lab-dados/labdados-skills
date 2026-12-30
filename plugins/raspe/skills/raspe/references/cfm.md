@@ -1,4 +1,4 @@
-# raspe.cfm
+# cfm.normas()
 
 ## Fonte e escopo
 
@@ -7,7 +7,8 @@ Portal de busca de normas do Conselho Federal de Medicina e dos Conselhos Region
 ## Assinatura
 
 ```python
-raspe.cfm().raspar(
+cfm = raspe.scraper("cfm")
+cfm.normas(
     pesquisa: str | list[str] = "",
     uf: str = "",
     revogada: str = "",
@@ -54,11 +55,12 @@ Por default, a busca inclui todos os 5 tipos (Resolução, Parecer, Emenda, Norm
 ```python
 import raspe
 
+cfm = raspe.scraper("cfm")
 # Todas as normas sobre "telemedicina"
-df = raspe.cfm().raspar(pesquisa="telemedicina", paginas=range(1, 3))
+df = cfm.normas(pesquisa="telemedicina", paginas=range(1, 3))
 
 # Só as do CRM de São Paulo; `uf="BR"` traria só as do CFM
-df_sp = raspe.cfm().raspar(pesquisa="telemedicina", uf="SP", paginas=range(1, 3))
+df_sp = cfm.normas(pesquisa="telemedicina", uf="SP", paginas=range(1, 3))
 
 # Os rótulos de situação vêm do portal: confira-os antes de filtrar
 print(df["situacao"].value_counts())

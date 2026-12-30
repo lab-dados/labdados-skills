@@ -5,7 +5,7 @@ description: "Usar quando pedirem fonte nova na biblioteca raspe, engenharia rev
 
 # Raspe Builder
 
-Esta skill leva uma fonte do site até um PR na biblioteca [`raspe`](https://github.com/bdcdo/raspe), com a fachada `raspe.<fonte>().raspar(...)`, que devolve um DataFrame. As regras moram no repositório do raspe e não são copiadas aqui. Onde a skill e o repositório divergirem, vale o repositório; avise o usuário para que a skill seja corrigida.
+Esta skill leva uma fonte do site até um PR na biblioteca [`raspe`](https://github.com/bdcdo/raspe), como um método do objeto do órgão, `raspe.scraper("<orgao>").<coleta>(...)`, que devolve um DataFrame. As regras moram no repositório do raspe e não são copiadas aqui. Onde a skill e o repositório divergirem, vale o repositório; avise o usuário para que a skill seja corrigida.
 
 ## O que entra no raspe
 
@@ -33,7 +33,7 @@ As bases estão em `src/raspe/base_scraper.py`, `src/raspe/html_scraper.py`, `sr
 
 ## Etapa 1. Reconhecimento e escolha do caminho
 
-Abra o site e anote a natureza do dado, os campos de busca e os sinais de bloqueio. Depois escolha, nesta ordem de preferência:
+Abra o site e anote a natureza do dado, os campos de busca e os sinais de bloqueio. Decida também de que órgão é a coleta e o nome do método, pelas regras de "Uma coleta nova num órgão", no `CLAUDE.md` do raspe: o órgão é o que publica os dados, e não o sistema em que estão, e, se ele já tem módulo em `src/raspe/orgaos/`, a coleta entra ali. Depois escolha o caminho, nesta ordem de preferência:
 
 1. arquivos publicados ou API documentada;
 2. endpoint JSON que a própria página usa;
@@ -42,7 +42,7 @@ Abra o site e anote a natureza do dado, os campos de busca e os sinais de bloque
 
 **Captcha** (e não só o desafio passivo do Cloudflare): informe o usuário e pare. O raspe não resolve captcha.
 
-Apresente ao usuário **todos** os campos de busca, o caminho escolhido e o que propõe deixar de fora, e espere a confirmação.
+Apresente ao usuário **todos** os campos de busca, o caminho escolhido, o nome da coleta (`<orgao>.<coleta>()`) e o que propõe deixar de fora, e espere a confirmação.
 
 ## Etapa 2. Captura das requisições
 
@@ -61,18 +61,19 @@ O número enviado ao portal é `página * query_page_multiplier + query_page_inc
 
 ## Etapa 3. Código
 
-Siga "Estrutura de Scrapers" do `CLAUDE.md` do raspe e a forma do modelo. São quatro lugares:
+Siga "Estrutura de Scrapers" do `CLAUDE.md` do raspe e a forma do modelo. São quatro lugares, em que `<fonte>` é o nome interno do raspador: `<orgao>_<coleta>`, ou só `<orgao>` na coleta principal dele.
 
 1. `src/raspe/schemas/<fonte>.py`, com `Input<Fonte>` (mixins de `src/raspe/schemas/base.py`) e `Output<Fonte>`, exportados em `src/raspe/schemas/__init__.py`. Os `examples` da saída saem dos samples.
 2. `src/raspe/scrapers/<fonte>.py`, com a classe `Scraper<Fonte>`, reexportada em `src/raspe/scrapers/__init__.py`.
-3. A fábrica em `src/raspe/__init__.py`, que devolve `scrapers.Scraper<Fonte>(**kwargs)`, também na fonte com navegador, e o nome dela em `__all__`. `raspe.scraper("<fonte>")` a acha sozinho.
-4. Os registros da Etapa 4.
+3. O método da coleta em `src/raspe/orgaos/<orgao>.py`, com `@coleta(scrapers.Scraper<Fonte>)`, sem corpo e só com a docstring, que traz um exemplo. A assinatura e as seções `Args` e `Returns` saem do `Input<Fonte>`: não as escreva. Órgão novo é um arquivo novo, com uma única subclasse de `Orgao`; o nome do módulo é o que `raspe.scraper()` recebe. Não edite `src/raspe/__init__.py` nem `src/raspe/scraper_manager.py`: não há registro central. O que o construtor do raspador aceita além de `debug` já vale como opção de `raspe.scraper()`. Modelos: `src/raspe/orgaos/ipea.py` (uma coleta) e `src/raspe/orgaos/receita.py` (várias).
+4. O registro da Etapa 4.
 
 O que costuma escapar:
 
 - O parâmetro de busca por texto, onde a fonte tem uma, é sempre `pesquisa`; o nome que o site usa fica só no `_set_query_base`.
 - O número de páginas sai de `self._paginas_para`, que também avisa do teto de resultados da fonte.
 - O erro de leitura da página sobe. Só o item que falha é pulado, e o erro dele vai para `self._conferir_itens`.
+- Mensagem de erro ou aviso cita a coleta com `self._metodo`, que dá o nome público (`camara.votos()`), e não o da classe.
 - As páginas são gravadas em UTF-8, qualquer que seja o encoding do site. Se o acento já sai quebrado no arquivo, corrija o `r.encoding` num `_set_r` sobrescrito.
 - `sleep_time` tem padrão na base. Aumente se o portal exigir; para diminuir, só com medição ou limite publicado pela fonte, anotados no código.
 - Com navegador, o método de paginação só devolve `True` depois de ver algo que existe apenas na página nova. Sem essa espera, a página anterior é gravada de novo.
@@ -84,18 +85,18 @@ Siga a "Checklist obrigatória ao adicionar um novo scraper" do `CLAUDE.md` do r
 - Os samples de `samples/raspar/` saem do script `tests/fixtures/capture/<fonte>.py`, e não do `outerHTML` do navegador, que não é a resposta que o raspador recebe.
 - Fonte com navegador tem também `test_config.py` e `samples/parse/`, como em `tests/saudelegis/`.
 - No contrato com várias páginas, use `OrderedRegistry`: com o registro padrão, o pedido com parâmetro errado cai na resposta seguinte, e o matcher não verifica nada.
-- Registre a fonte em `_REGISTROS`, de `tests/schemas/test_schema_coverage.py`, e, se o `_parse_page` pula item com erro, em `ITENS`, de `tests/test_parse_page_erros.py`.
+- Registre o raspador na tupla `REGISTROS` de `tests/<fonte>/registro.py`, com o `Registro` de `tests/schemas/registro.py` (modelo: `tests/ipea/registro.py`). A suíte de `tests/schemas/` acha o arquivo sozinha, e `tests/test_orgaos.py` confere o método sem que se edite o teste. Se o `_parse_page` pula item com erro, registre-o também em `ITENS`, de `tests/test_parse_page_erros.py`.
 
 ## Etapa 5. Validação e PR
 
 ```bash
 cd <RASPE_REPO>
 python -m raspe.schemas.documentacao                                                  # regera docs/colunas.md
-pytest tests/<fonte>/ tests/schemas/ tests/test_parse_page_erros.py --no-cov
+pytest tests/<fonte>/ tests/schemas/ tests/test_orgaos.py tests/test_parse_page_erros.py --no-cov
 pre-commit run --all-files                                                            # inclui a suíte inteira, com o piso de cobertura
 ```
 
-Com o ok do usuário, faça uma chamada real de uma página e compare a contagem com o total que o site mostra: `raspar(..., paginas=range(1, 2))` em HTTP; com navegador, que não aceita `paginas`, ponha `raspador._max_pages = 1` antes do `raspar(...)` (o aviso de teto é esperado). Acrescente a fonte ao README e ao CHANGELOG e abra o PR.
+Com o ok do usuário, faça uma chamada real de uma página e compare a contagem com o total que o site mostra: `orgao.<coleta>(..., paginas=range(1, 2))` em HTTP; com navegador, que não aceita `paginas`, ponha `orgao._raspador("<coleta>")._max_pages = 1` antes da chamada (em `orgao._max_pages`, não tem efeito; o aviso de teto é esperado). Acrescente a fonte ao README e ao CHANGELOG e abra o PR.
 
 ## Etapa 6. Sincronizar a skill `raspe`
 

@@ -1,15 +1,16 @@
-# raspe.receita
+# receita.normas()
 
 ## Fonte e escopo
 
-Portal de normas da Receita Federal — `https://normas.receita.fazenda.gov.br`. Instruções normativas, portarias, atos declaratórios, soluções de consulta e de divergência e os demais atos publicados, inclusive os revogados. A busca traz a ementa; o texto integral e as relações entre atos saem de `raspe.receita_textos()` e `raspe.receita_relacoes()`.
+Portal de normas da Receita Federal — `https://normas.receita.fazenda.gov.br`. Instruções normativas, portarias, atos declaratórios, soluções de consulta e de divergência e os demais atos publicados, inclusive os revogados. A busca traz a ementa; o texto integral e as relações entre atos saem de `receita.normas_textos()` e `receita.normas_relacoes()`.
 
-Os acórdãos das Delegacias de Julgamento não estão aqui: saem de `raspe.drj()`, e os do CARF, de `raspe.carf()`.
+Os acórdãos das Delegacias de Julgamento não estão aqui: saem de `receita.decisoes_drj()`, e os do CARF, de `carf.acordaos()`.
 
 ## Assinatura
 
 ```python
-raspe.receita().raspar(
+receita = raspe.scraper("receita")
+receita.normas(
     pesquisa: str | list[str] = "",
     data_inicio: str | None = None,
     data_fim: str | None = None,
@@ -56,18 +57,18 @@ raspe.receita().raspar(
 
 | Comando | Uma linha por | Filtros |
 |---|---|---|
-| `raspe.receita_textos()` | ato, com o texto em três versões | `id_ato` (obrigatório, valor ou lista) |
-| `raspe.receita_relacoes()` | relação entre o ato pedido e outro | `id_ato` (obrigatório, valor ou lista) |
+| `receita.normas_textos()` | ato, com o texto em três versões | `id_ato` (obrigatório, valor ou lista) |
+| `receita.normas_relacoes()` | relação entre o ato pedido e outro | `id_ato` (obrigatório, valor ou lista) |
 
 - `texto_original` é o publicado; `texto_compilado`, a última redação de cada dispositivo, sem os revogados; `texto_anotado`, todas as redações, com as anotações do portal entre colchetes.
-- Em `receita_relacoes`, `direcao` diz se o ato pedido fez (`feita`) ou sofreu (`sofrida`) a alteração, revogação ou retificação. Quem pede os dois atos da relação recebe duas linhas.
+- Em `receita.normas_relacoes`, `direcao` diz se o ato pedido fez (`feita`) ou sofreu (`sofrida`) a alteração, revogação ou retificação. Quem pede os dois atos da relação recebe duas linhas.
 - O ato que o portal não abre fica fora do resultado, com `UserWarning`.
-- As colunas das duas: `raspe.receita_textos().schema_saida.model_fields` (veja `references/dados-abertos.md`).
+- As colunas das duas: `receita.normas_textos.raspador.schema_saida.model_fields` (veja `references/dados-abertos.md`).
 
 ## Gotchas
 
 - **Sem filtro nenhum, vem a base inteira** (cerca de 117 mil atos em dezembro de 2026). Cada página tem 1.000 atos, ou 200 quando se passa `paginas`: teste com `paginas=range(1, 2)`.
-- **Uma consulta por ato no texto integral**: filtre a lista antes. Ato muito longo pode demorar minutos; se passar do limite, aumente-o na instância com `raspador.timeout = (10, 600)`.
+- **Uma consulta por ato no texto integral**: filtre a lista antes. Ato muito longo pode demorar minutos; se passar do limite, aumente-o ao criar o objeto, com `raspe.scraper("receita", timeout=(10, 600))`.
 - **Série no tempo**: de 2012 para 2013 o número de atos passa de 1.000 para 9.286, sobretudo pela entrada de atos das unidades locais. Não leia isso como aumento da produção normativa.
 - Anexo em PDF, Word ou imagem entra no texto só com o nome do arquivo.
 
@@ -76,11 +77,12 @@ raspe.receita().raspar(
 ```python
 import raspe
 
-atos = raspe.receita().raspar(pesquisa="drawback", ano=2020)
-textos = raspe.receita_textos().raspar(id_ato=atos["id"].tolist())
+receita = raspe.scraper("receita")
+atos = receita.normas(pesquisa="drawback", ano=2020)
+textos = receita.normas_textos(id_ato=atos["id"].tolist())
 completo = atos.merge(textos.drop(columns=["data_publicacao", "vigente"]), left_on="id", right_on="id_ato")
 ```
 
 ## Recomendação para dataframeit
 
-`text_column = "ementa"`, ou `"texto_compilado"` em `receita_textos`.
+`text_column = "ementa"`, ou `"texto_compilado"` em `receita.normas_textos`.

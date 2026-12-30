@@ -1,4 +1,4 @@
-# raspe.ipea
+# ipea.publicacoes()
 
 ## Fonte e escopo
 
@@ -7,7 +7,8 @@ Central de Conteúdo do IPEA (Instituto de Pesquisa Econômica Aplicada) — `ht
 ## Assinatura
 
 ```python
-raspe.ipea().raspar(
+ipea = raspe.scraper("ipea")
+ipea.publicacoes(
     pesquisa: str | list[str],
     paginas: range | None = None,
 ) -> pd.DataFrame
@@ -38,6 +39,7 @@ raspe.ipea().raspar(
 ```python
 import raspe
 
-df = raspe.ipea().raspar(pesquisa="renda básica", paginas=range(1, 4))
+ipea = raspe.scraper("ipea")
+df = ipea.publicacoes(pesquisa="renda básica", paginas=range(1, 4))
 print(df[["titulo", "data", "autores"]].head())
 ```

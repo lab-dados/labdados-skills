@@ -1,17 +1,18 @@
-# raspe.drj
+# receita.decisoes_drj()
 
 ## Fonte e escopo
 
-Pesquisa de ementas dos atos decisórios da Receita Federal — `https://atosdecisorios.receita.fazenda.gov.br/consultaweb/index.jsf`. Acórdãos das Delegacias de Julgamento (DRJ), a primeira instância do contencioso administrativo fiscal federal, das câmaras e turmas recursais e do CEJUL, e também decisões e soluções de consulta e de divergência. A segunda instância é o CARF (`raspe.carf()`).
+Pesquisa de ementas dos atos decisórios da Receita Federal — `https://atosdecisorios.receita.fazenda.gov.br/consultaweb/index.jsf`. Acórdãos das Delegacias de Julgamento (DRJ), a primeira instância do contencioso administrativo fiscal federal, das câmaras e turmas recursais e do CEJUL, e também decisões e soluções de consulta e de divergência. A segunda instância é o CARF (`carf.acordaos()`).
 
 **Só ementas.** O inteiro teor fica de fora, porque o portal pede captcha para abrir cada ato. Avise o usuário antes da coleta e não tente contornar.
 
-**Não é `raspe.receita()`**, que busca no portal de normas da Receita (instruções normativas, portarias e soluções de consulta, com o texto integral). Para solução de consulta, prefira `raspe.receita()`; para julgamento de impugnação de contribuinte, `raspe.drj()`.
+**Não é `receita.normas()`**, que busca no portal de normas da Receita (instruções normativas, portarias e soluções de consulta, com o texto integral). Para solução de consulta, prefira `receita.normas()`; para julgamento de impugnação de contribuinte, `receita.decisoes_drj()`.
 
 ## Assinatura
 
 ```python
-raspe.drj().raspar(
+receita = raspe.scraper("receita")
+receita.decisoes_drj(
     pesquisa: str | list[str] = "",
     data_inicio: str | None = None,
     data_fim: str | None = None,
@@ -61,20 +62,21 @@ A busca precisa de `pesquisa` ou de algum filtro; sem nenhum, levanta `Validatio
 ## Gotchas
 
 - **Nem todo ato é acórdão de DRJ.** Sem `tipo="Acórdão"`, vêm também soluções de consulta e outros atos; e, entre os acórdãos, os das câmaras e turmas recursais e do CEJUL se separam pela coluna `unidade`.
-- **Não traz o número do processo**, e por isso não se cruza caso a caso com `raspe.carf()`.
+- **Não traz o número do processo**, e por isso não se cruza caso a caso com `carf.acordaos()`.
 - **Dígitos em `pesquisa` procuram também o número do ato**, mesmo entre aspas: a busca por uma lei ou um ano pode trazer atos que só têm aquele número. Confira pela ementa.
 - **`numero` se repete** entre unidades e anos: identifique o ato por `id`.
 - **Não use o `paginas=range(1, 4)` da `SKILL.md` aqui.** Sem `paginas`, a busca vem em pedidos de 1.000 atos, e até 1.000 atos saem em dois pedidos; com `paginas`, as páginas são de 100. Rode direto a busca com termo específico ou filtro; com termo genérico, sonde com `paginas=range(1, 2)`.
-- Se o portal passar a pedir captcha na lista, a coleta para com `RateLimitError`: espere antes de tentar de novo.
+- Se o portal passar a pedir captcha na lista, a coleta para com `CaptchaError`: esperar não resolve, e a busca tem de ser feita no navegador.
 
 ## Exemplo
 
 ```python
 import raspe
 
-drj = raspe.drj()  # a mesma instância reaproveita o formulário do portal
-df = drj.raspar(pesquisa='"stock options"', tipo="Acórdão", data_fim="2023-04-18")
-df = drj.raspar(unidade="DRJ08", assunto="IRPF", ano=2023)
+receita = raspe.scraper("receita")
+# o mesmo objeto reaproveita o formulário do portal
+df = receita.decisoes_drj(pesquisa='"stock options"', tipo="Acórdão", data_fim="2023-04-18")
+df = receita.decisoes_drj(unidade="DRJ08", assunto="IRPF", ano=2023)
 print(df[["unidade", "numero", "data_ato", "ementa"]].head())
 ```
 

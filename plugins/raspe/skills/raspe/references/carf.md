@@ -1,13 +1,14 @@
-# raspe.carf
+# carf.acordaos()
 
 ## Fonte e escopo
 
-Pesquisa de acórdãos do CARF (Conselho Administrativo de Recursos Fiscais) — `https://acordaos.economia.gov.br`. A base, de 590 mil acórdãos em dezembro de 2026, inclui os antigos Conselhos de Contribuintes e a Câmara Superior de Recursos Fiscais. É a segunda instância do contencioso administrativo fiscal federal; a primeira, das Delegacias de Julgamento, está em `raspe.drj()`. A busca traz a ementa e a decisão; o PDF do inteiro teor sai de `raspe.carf_inteiro_teor()`.
+Pesquisa de acórdãos do CARF (Conselho Administrativo de Recursos Fiscais) — `https://acordaos.economia.gov.br`. A base, de 590 mil acórdãos em dezembro de 2026, inclui os antigos Conselhos de Contribuintes e a Câmara Superior de Recursos Fiscais. É a segunda instância do contencioso administrativo fiscal federal; a primeira, das Delegacias de Julgamento, está em `receita.decisoes_drj()`. A busca traz a ementa e a decisão; o PDF do inteiro teor sai de `carf.inteiro_teor()`.
 
 ## Assinatura
 
 ```python
-raspe.carf().raspar(
+carf = raspe.scraper("carf")
+carf.acordaos(
     pesquisa: str | list[str] = "",
     data_inicio: str | None = None,
     data_fim: str | None = None,
@@ -47,8 +48,8 @@ raspe.carf().raspar(
 | `decisao` | texto ou nulo | Texto da decisão (o resultado do julgamento e a composição), com as quebras de linha. | Acordam os membros do colegiado, por unanimidade de votos, em não conhecer do Recurso Especial. |
 | `texto_indexado` | booleano ou nulo | Se o portal extraiu o texto do PDF; sem isso, `pesquisa` não alcança o inteiro teor. | True |
 | `sem_conteudo` | booleano ou nulo | Se o portal marca o acórdão como sem conteúdo. | False |
-| `arquivo_pdf` | texto ou nulo | Nome do PDF do inteiro teor, que `raspe.carf_inteiro_teor()` recebe. | 10925723207201149_6489966.pdf |
-| `url_pdf` | texto ou nulo | Endereço do PDF. O portal o entrega dentro de um invólucro que os leitores de PDF podem recusar; `raspe.carf_inteiro_teor()` o tira. | https://acordaos.economia.gov.br/documentos/10925723207201149_6489966.pdf |
+| `arquivo_pdf` | texto ou nulo | Nome do PDF do inteiro teor, que `carf.inteiro_teor()` recebe. | 10925723207201149_6489966.pdf |
+| `url_pdf` | texto ou nulo | Endereço do PDF. O portal o entrega dentro de um invólucro que os leitores de PDF podem recusar; `carf.inteiro_teor()` o tira. | https://acordaos.economia.gov.br/documentos/10925723207201149_6489966.pdf |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
 <!-- colunas-raspe:tabela:fim -->
@@ -84,13 +85,13 @@ A busca precisa de `pesquisa` ou de algum filtro; sem nenhum, levanta `Validatio
 
 Use a exportação para ementa e decisão em volume grande. Para ler o inteiro teor, use a busca normal.
 
-Antes de coletar, rode com `paginas=range(1, 2)`: é um pedido só (mais um por filtro de `camara`, `turma` ou `relator`), e, acima de 20 mil, o `UserWarning` já traz o total. Nesse caso, vá direto à divisão: por `secao` ou por termos, que não dependem da data, ou por período, que perde os acórdãos sem data (veja "Gotchas"). Use a mesma instância nos blocos, que guarda os nomes já conferidos. Some os blocos, compare com o total e diga ao usuário a diferença, que é o que faltou.
+Antes de coletar, rode com `paginas=range(1, 2)`: é um pedido só (mais um por filtro de `camara`, `turma` ou `relator`), e, acima de 20 mil, o `UserWarning` já traz o total. Nesse caso, vá direto à divisão: por `secao` ou por termos, que não dependem da data, ou por período, que perde os acórdãos sem data (veja "Gotchas"). Use o mesmo objeto nos blocos, que guarda os nomes já conferidos. Some os blocos, compare com o total e diga ao usuário a diferença, que é o que faltou.
 
 ## Inteiro teor em PDF
 
 | Comando | Uma linha por | Filtros |
 |---|---|---|
-| `raspe.carf_inteiro_teor()` | PDF pedido, com os bytes em `conteudo` | `arquivo_pdf` (obrigatório, valor ou lista) |
+| `carf.inteiro_teor()` | PDF pedido, com os bytes em `conteudo` | `arquivo_pdf` (obrigatório, valor ou lista) |
 
 - `arquivo_pdf` recebe a coluna de mesmo nome da busca, sem os nulos. É um pedido por PDF, a 1 s cada: filtre a lista antes e diga ao usuário quantos serão.
 - `conteudo` é o PDF em bytes, pronto para gravar em disco, e não o texto. O arquivo que o portal não tem sai com `conteudo` nulo e um `UserWarning`.
@@ -109,7 +110,8 @@ from pathlib import Path
 
 import raspe
 
-df = raspe.carf().raspar(
+carf = raspe.scraper("carf")
+df = carf.acordaos(
     pesquisa='"stock options" OR "opção de compra de ações"',
     data_sessao_inicio="2021-01-01",
     data_sessao_fim="2021-12-31",
@@ -121,14 +123,13 @@ pasta.mkdir(exist_ok=True)
 faltam = [a for a in df["arquivo_pdf"].dropna() if not (pasta / a).exists()]
 print(f"{len(faltam)} PDFs a baixar")
 
-teor = raspe.carf_inteiro_teor()
 for i in range(0, len(faltam), 50):  # grava a cada 50, e rodar de novo só baixa o que falta
-    pdfs = teor.raspar(arquivo_pdf=faltam[i:i + 50])
+    pdfs = carf.inteiro_teor(arquivo_pdf=faltam[i:i + 50])
     for pdf in pdfs.dropna(subset=["conteudo"]).itertuples():
         (pasta / pdf.arquivo_pdf).write_bytes(pdf.conteudo)
 
 # Um ano inteiro de ementas e decisões, num pedido só, sem os PDFs
-ano = raspe.carf().raspar(
+ano = carf.acordaos(
     data_sessao_inicio="2021-01-01", data_sessao_fim="2021-12-31", exportacao=True
 )
 ```

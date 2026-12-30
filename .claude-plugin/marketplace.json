@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Skills para pesquisa empirica em direito no Brasil: coleta de dados judiciais, coleta de dados de fontes oficiais/imprensa, busca de literatura academica, enriquecimento de DataFrames com LLMs, construcao de scrapers e producao de videos explicativos. As skills institucionais do LabDados (gestao do projeto, atas, relatorios e prestacao de contas) ficam no marketplace interno privado lab-dados/labdados-skills-interno.",
-    "version": "1.18.28"
+    "version": "1.19.0"
   },
   "plugins": [
     {
@@ -46,7 +46,7 @@
       "name": "raspe",
       "source": "./plugins/raspe",
       "description": "Raspar dados de fontes oficiais brasileiras (Presidencia, Camara, Senado, Receita Federal, CARF, IPEA, CAPES, CFM, ANS, ANVISA, SaudeLegis) e imprensa (Folha, NYT) via biblioteca raspe, com as tabelas de Dados Abertos da Camara e do Senado — retorna DataFrame pandas pronto para analise.",
-      "version": "1.3.0",
+      "version": "2.0.0",
       "author": { "name": "lab-dados" },
       "keywords": ["scraping", "legislacao", "carf", "contencioso-fiscal", "anvisa", "ans", "folha", "nyt", "playwright", "pandas", "brasil"],
       "category": "data-collection",
@@ -57,7 +57,7 @@
       "name": "juscraper-builder",
       "source": "./plugins/juscraper-builder",
       "description": "Criar raspadores de tribunais brasileiros, inclusive tribunais de contas (com e sem captcha), na biblioteca juscraper, por engenharia reversa do formulario de busca e seguindo as convencoes do proprio repositorio.",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "author": { "name": "lab-dados" },
       "keywords": ["scraping", "tribunais", "builder", "engenharia-reversa", "captcha", "playwright"],
       "category": "data-collection",
@@ -68,7 +68,7 @@
       "name": "raspe-builder",
       "source": "./plugins/raspe-builder",
       "description": "Criar raspadores de fontes que nao sao tribunais (orgaos publicos, agencias, imprensa), tambem de listas e arquivos para baixar, na biblioteca raspe, por engenharia reversa e seguindo as convencoes do proprio repositorio. Inclui o sync com a skill raspe.",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "author": { "name": "lab-dados" },
       "keywords": ["scraping", "raspe", "builder", "engenharia-reversa", "playwright", "fontes-oficiais", "brasil", "pandas"],
       "category": "data-collection",

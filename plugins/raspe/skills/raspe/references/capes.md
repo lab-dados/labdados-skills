@@ -1,4 +1,4 @@
-# raspe.capes
+# capes.periodicos()
 
 ## Fonte e escopo
 
@@ -7,7 +7,8 @@ Buscador público do Portal de Periódicos da CAPES — `https://www.periodicos.
 ## Assinatura
 
 ```python
-raspe.capes().raspar(
+capes = raspe.scraper("capes")
+capes.periodicos(
     pesquisa: str | list[str],
     paginas: range | None = None,
 ) -> pd.DataFrame
@@ -53,12 +54,13 @@ raspe.capes().raspar(
 ```python
 import raspe
 
+capes = raspe.scraper("capes")
 # Busca simples
-df = raspe.capes().raspar(pesquisa="natjus", paginas=range(1, 2))
+df = capes.periodicos(pesquisa="natjus", paginas=range(1, 2))
 print(df[["tipo", "ano", "titulo", "revista"]].head())
 
 # Múltiplos termos
-df = raspe.capes().raspar(
+df = capes.periodicos(
     pesquisa=["judicialização saúde", "medicamento alto custo"],
     paginas=range(1, 4),
 )

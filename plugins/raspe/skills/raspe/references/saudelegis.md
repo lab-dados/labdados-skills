@@ -1,4 +1,4 @@
-# raspe.saudelegis
+# saudelegis.normas()
 
 ## Fonte e escopo
 
@@ -6,7 +6,7 @@ Portal SaudeLegis do Ministério da Saúde — `https://saudelegis.saude.gov.br/
 
 ## Requisitos
 
-**Extra `[browser]` obrigatório**. Sem ele, `.raspar()` levanta `DriverNotInstalledError` (o construtor funciona, porque o import do Playwright é preguiçoso):
+**Extra `[browser]` obrigatório**. Sem ele, a coleta levanta `DriverNotInstalledError` (criar o objeto funciona, porque o import do Playwright é preguiçoso):
 
 ```bash
 pip install "raspe[browser] @ git+https://github.com/bdcdo/raspe.git"
@@ -16,10 +16,8 @@ python -m playwright install chromium
 ## Assinatura
 
 ```python
-raspe.saudelegis(
-    debug: bool = True,
-    headless: bool = True,
-).raspar(
+saudelegis = raspe.scraper("saudelegis")  # aceita debug=False e headless=False
+saudelegis.normas(
     pesquisa: str,
 ) -> pd.DataFrame
 ```
@@ -61,12 +59,13 @@ Sem `paginas` e sem lista em `pesquisa`. O que acontece se passá-los, o volume 
 ```python
 import raspe
 
-df = raspe.saudelegis().raspar(pesquisa="doença rara")
+saudelegis = raspe.scraper("saudelegis")
+df = saudelegis.normas(pesquisa="doença rara")
 print(df[["tipo_norma", "numero", "data_pub", "ementa"]].head())
 ```
 
 Para debug visual:
 
 ```python
-df = raspe.saudelegis(headless=False).raspar(pesquisa="doença rara")
+df = raspe.scraper("saudelegis", headless=False).normas(pesquisa="doença rara")
 ```

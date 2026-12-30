@@ -1,4 +1,4 @@
-# raspe.ans
+# ans.normas()
 
 ## Fonte e escopo
 
@@ -16,10 +16,8 @@ python -m playwright install chromium
 ## Assinatura
 
 ```python
-raspe.ans(
-    debug: bool = True,
-    headless: bool = True,
-).raspar(
+ans = raspe.scraper("ans")  # aceita debug=False e headless=False
+ans.normas(
     pesquisa: str,
 ) -> pd.DataFrame
 ```
@@ -65,6 +63,7 @@ Sem `paginas` e sem lista em `pesquisa`. O que acontece se passá-los, o volume 
 ```python
 import raspe
 
-df = raspe.ans().raspar(pesquisa="doença rara")
+ans = raspe.scraper("ans")
+df = ans.normas(pesquisa="doença rara")
 print(df[["titulo", "situacao"]].head())
 ```

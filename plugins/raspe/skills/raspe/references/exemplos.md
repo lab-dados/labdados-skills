@@ -4,18 +4,21 @@ Três workflows realistas. Cada um mostra **instalação → coleta → filtro/t
 
 ## Exemplo 1 — Legislação federal sobre um tema (Presidência + Câmara + Senado)
 
-**Objetivo**: levantar a legislação já publicada sobre "reforma tributária" nas buscas da Presidência, da Câmara e do Senado, consolidar num DataFrame único e salvar em parquet. Projetos de lei e demais proposições saem de `raspe.camara_proposicoes()` e `raspe.senado_processos()`, não destas três fontes.
+**Objetivo**: levantar a legislação já publicada sobre "reforma tributária" nas buscas da Presidência, da Câmara e do Senado, consolidar num DataFrame único e salvar em parquet. Projetos de lei e demais proposições saem de `camara.proposicoes()` e `senado.processos()`, não destas três fontes.
 
 ```python
 import pandas as pd
 import raspe
 
+presidencia = raspe.scraper("presidencia")
+camara = raspe.scraper("camara")
+senado = raspe.scraper("senado")
 termo = "reforma tributária"
 
 # Coleta em cada fonte — começamos com range pequeno para ver o volume
-df_pres = raspe.presidencia().raspar(pesquisa=termo, paginas=range(1, 4))
-df_cam  = raspe.camara().raspar(pesquisa=termo, paginas=range(1, 4))
-df_sen  = raspe.senado().raspar(pesquisa=termo, paginas=range(1, 4))
+df_pres = presidencia.legislacao(pesquisa=termo, paginas=range(1, 4))
+df_cam  = camara.legislacao(pesquisa=termo, paginas=range(1, 4))
+df_sen  = senado.legislacao(pesquisa=termo, paginas=range(1, 4))
 
 # Uniformiza os nomes: as três passam a ter titulo, link e ementa
 df_pres = df_pres.rename(columns={"nome": "titulo", "descricao": "ementa"})
@@ -49,6 +52,7 @@ print(df.groupby("fonte").size())
 import pandas as pd
 import raspe
 
+anvisa = raspe.scraper("anvisa")
 # IMPORTANTE: ANVISA requer o extra [browser]. Se faltar:
 #   pip install "raspe[browser] @ git+https://github.com/bdcdo/raspe.git"
 #   python -m playwright install chromium
@@ -57,9 +61,8 @@ import raspe
 # o volume é limitado pelo atributo interno `_max_pages` (padrão 100), e o
 # UserWarning de teto atingido é esperado aqui.
 # Cada página Playwright leva ~20s.
-scraper = raspe.anvisa()
-scraper._max_pages = 3
-df = scraper.raspar(pesquisa="dispositivo médico")
+anvisa._raspador("normas")._max_pages = 3
+df = anvisa.normas(pesquisa="dispositivo médico")
 
 print(f"Total coletado: {len(df)}")
 print(df["situacao"].value_counts(dropna=False))
@@ -92,14 +95,17 @@ import os
 import pandas as pd
 import raspe
 
+folha = raspe.scraper("folha")
 # NYT precisa de API key — obtenha em developer.nytimes.com/get-started
 os.environ.setdefault("NYT_API_KEY", "sua-chave-aqui")
+
+nyt = raspe.scraper("nyt")  # depois da chave: sem ela, levanta APIKeyError
 
 termo_pt = "reforma tributária"
 termo_en = "Brazil tax reform"
 
 # Coleta
-df_folha = raspe.folha().raspar(
+df_folha = folha.noticias(
     pesquisa=termo_pt,
     site="online",
     data_inicio="2024-01-01",
@@ -107,7 +113,7 @@ df_folha = raspe.folha().raspar(
     paginas=range(1, 6),  # 5 páginas x 25 = até 125 matérias
 )
 
-df_nyt = raspe.nyt().raspar(
+df_nyt = nyt.noticias(
     pesquisa=termo_en,
     data_inicio="2024-01-01",
     data_fim="2024-12-31",

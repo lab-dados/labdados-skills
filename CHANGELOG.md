@@ -4,6 +4,21 @@ Todas as mudanças notaveis deste marketplace serao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/); versionamento
 segue [Semantic Versioning](https://semver.org/).
 
+## [1.19.0] - 2026-12-30
+
+Modificado:
+
+- **Incompativel**, `raspe` (plugin 2.0.0): a skill passa a ensinar a API nova do raspe (bdcdo/raspe#232), com um objeto por orgao ou fonte e um metodo por coleta: `camara = raspe.scraper("camara")` e `camara.votos(...)`, no lugar da funcao por fonte seguida de `.raspar(...)`, que saiu da biblioteca. Quem tem o raspe instalado de antes de 30/12/2026 precisa atualiza-lo.
+  - `references/api.md` ganha "Opcoes do objeto" (`debug`, `download_path`, `timeout`, `sleep_time`, `max_retries`, `headless` e `api_key`, que vao em `raspe.scraper()`) e "Codigo da API antiga", com os nomes que mudaram alem da troca do primeiro `_` por ponto.
+  - O teto das fontes com navegador (`_max_pages`) e do raspador da coleta, e nao do objeto: posto no objeto, nao tem efeito nem da erro.
+  - Parametros e colunas saem de `help(camara.votos)` e de `camara.votos.raspador`, e a lista de coletas, de `senado.coletas()`.
+- `raspe-builder` (plugin 1.2.0): a coleta nova e um metodo com `@coleta` em `src/raspe/orgaos/<orgao>.py`, o `Registro` fica em `tests/<pasta>/registro.py`, e nao se edita `src/raspe/__init__.py`. No sync com a skill `raspe`, a tabela de colunas segue o titulo da reference (`# ipea.publicacoes()`), e nao o nome do arquivo.
+
+Corrigido:
+
+- `raspe`: `receita.decisoes_drj()` para com `CaptchaError`, e nao `RateLimitError`, se o portal pedir captcha (bdcdo/raspe#210); com 20 ids ou mais, os votos, as orientacoes e os autores e temas de proposicoes da Camara saem dos arquivos anuais, e nao de uma consulta por id (bdcdo/raspe#196 e bdcdo/raspe#212).
+- `juscraper-builder` (plugin 1.3.1): caminho do inteiro teor do eproc, que virou pasta no juscraper.
+
 ## [1.18.28] - 2026-12-27
 
 Adicionado:

@@ -135,7 +135,7 @@ abaixo valem trocando `pip install` por `uv add` (num projeto com `pyproject.tom
   skill usa o diretorio atual ou o clone irmao `../raspe` e, se nao
   achar nenhum, pergunta o caminho
 - `uv pip install -e ".[all]"` no repo raspe; para fonte com navegador, tambem `python -m playwright install chromium`
-- A skill gera codigo dentro do repo raspe (scraper, factory, testes offline com `responses`)
+- A skill gera codigo dentro do repo raspe (raspador, metodo do orgao, testes offline com `responses`)
   e tambem atualiza a skill `raspe` deste marketplace com a nova fonte, num clone do
   `labdados-skills`: o diretorio atual ou o irmao `labdados-skills` do clone do raspe e, se
   nao achar nenhum, pergunta o caminho
