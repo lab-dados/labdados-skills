@@ -21,7 +21,7 @@ As 3 fontes aceitam as mesmas opções em `raspe.scraper(...)`:
 |---|---|---|---|
 | `headless` | `bool` | `True` | Se `False`, janela do Chromium aparece durante a coleta. Útil para debug. |
 | `debug` | `bool` | `True` | Se `True`, mantém arquivos intermediários (HTML bruto de cada página) no disco após a coleta. Útil para inspeção e parse manual. |
-| `max_paginas` | `int` | 100 (50 em `saudelegis`) | Máximo de páginas de resultado por busca. |
+| `max_paginas` | `int` | 100 (50 em `saudelegis`) | Máximo de páginas de resultado por busca. O limite é do raspe, e não do portal. |
 
 ```python
 ans = raspe.scraper("ans")
@@ -65,13 +65,7 @@ Você não interage com essas strategies diretamente — elas aparecem em logs d
 
 ## Limites práticos
 
-| Fonte | `max_paginas` padrão | Observação |
-|---|---|---|
-| `saudelegis` | 50 | Mais que suficiente para a maioria das buscas temáticas. |
-| `ans` | 100 | Limite do raspe, e não do portal. |
-| `anvisa` | 100 | Idem. |
-
-Se uma busca tiver mais páginas que o limite, a coleta para no limite e emite `UserWarning`; o controle de volume dessas fontes está em `references/api.md`. Para coletar o restante, aumente `max_paginas` ou refine a `pesquisa` (p. ex. adicione ano: `pesquisa="dispositivo médico 2024"`).
+Se uma busca tiver mais páginas que o limite, a coleta para no limite e emite `UserWarning`; o controle de volume dessas fontes está em `references/api.md`. Para coletar tudo, crie outro objeto com `max_paginas` igual ao total que o aviso informa (a coleta recomeça da página 1) ou refine a `pesquisa` (p. ex. adicione ano: `pesquisa="dispositivo médico 2024"`).
 
 ## Tempo de execução e custo
 

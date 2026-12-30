@@ -87,6 +87,7 @@ Cruzam com a lista pelo `id` dela (`id_proposicao`, valor ou lista, com uma cons
 | Comando | Uma linha por | Filtros |
 |---|---|---|
 | `camara.proposicoes_detalhes()` | proposição, com o status atual e o endereço do inteiro teor | `id_proposicao` (obrigatório) |
+| `camara.proposicoes_inteiro_teor()` | proposição, com o arquivo do inteiro teor em bytes (`conteudo`); `raspe.scraper("camara", pasta="textos")` guarda os arquivos e não os baixa de novo. Antes de abril de 2002, só o endereço do Diário digitalizado | `id_proposicao` ou `url_inteiro_teor` |
 | `camara.proposicoes_autores()` | autor | `id_proposicao` (obrigatório) |
 | `camara.proposicoes_relacionadas()` | proposição relacionada (parecer, requerimento, apensada) | `id_proposicao` (obrigatório) |
 | `camara.proposicoes_temas()` | área temática | `id_proposicao` (obrigatório) |

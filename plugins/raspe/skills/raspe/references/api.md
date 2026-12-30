@@ -45,14 +45,14 @@ As opções que vão em `raspe.scraper(...)`, comuns a todas, estão em "Opçõe
 | `ans.normas()` | `headless: bool = True`, `max_paginas: int = 100` | `pesquisa: str` |
 | `anvisa.normas()` | `headless: bool = True`, `max_paginas: int = 100` | `pesquisa: str` |
 
-Essas três fontes não aceitam `paginas`: passá-lo levanta `ValidationError` antes de abrir o navegador. A coleta começa na primeira página e lê todas as que o site informa, até o limite da opção `max_paginas` (padrão: 50 no SaudeLegis, 100 em ANS e ANVISA), que é o único controle de volume. Se a busca tiver mais páginas que o limite, a coleta para nele e um `UserWarning` diz quantas páginas são. Use um valor baixo numa coleta de teste e um maior que o padrão para ir além dele:
+Essas três fontes não aceitam `paginas`: passá-lo levanta `ValidationError` antes de abrir o navegador. A coleta começa na primeira página e lê todas as que o site informa, até o limite da opção `max_paginas`, que é o único controle de volume. Se a busca tiver mais páginas que o limite, a coleta para nele e um `UserWarning` diz quantas páginas são. Use um valor baixo numa coleta de teste e um maior que o padrão para ir além dele:
 
 ```python
 anvisa = raspe.scraper("anvisa", max_paginas=3)
 df = anvisa.normas(pesquisa="dispositivo médico")
 ```
 
-O limite vale para o objeto, e não para a chamada: para outro limite, crie outro objeto. Valor que não seja inteiro maior ou igual a 1 levanta `ValidationError` na primeira coleta, antes de abrir o navegador. Se `raspe.scraper()` recusar a opção com `TypeError`, o raspe instalado é anterior a ela: atualize-o.
+O limite vale para o objeto, e não para a chamada: para outro limite, crie outro objeto.
 
 ## Parâmetros comuns
 

@@ -77,6 +77,7 @@ O que costuma escapar:
 - As páginas são gravadas em UTF-8, qualquer que seja o encoding do site. Se o acento já sai quebrado no arquivo, corrija o `r.encoding` num `_set_r` sobrescrito.
 - `sleep_time` tem padrão na base. Aumente se o portal exigir; para diminuir, só com medição ou limite publicado pela fonte, anotados no código.
 - Com navegador, o método de paginação só devolve `True` depois de ver algo que existe apenas na página nova. Sem essa espera, a página anterior é gravada de novo.
+- Com navegador, o construtor recebe `max_paginas` e o repassa à base, como em `src/raspe/scrapers/saudelegis.py`: é a única forma de o usuário limitar a coleta.
 
 ## Etapa 4. Testes
 
@@ -96,7 +97,7 @@ pytest tests/<fonte>/ tests/schemas/ tests/test_orgaos.py tests/test_parse_page_
 pre-commit run --all-files                                                            # inclui a suíte inteira, com o piso de cobertura
 ```
 
-Com o ok do usuário, faça uma chamada real de uma página e compare a contagem com o total que o site mostra: `orgao.<coleta>(..., paginas=range(1, 2))` em HTTP; com navegador, que não aceita `paginas`, crie o objeto com `raspe.scraper("<orgao>", max_paginas=1)` (o construtor do raspador precisa receber `max_paginas` e repassá-lo à base, como em `src/raspe/scrapers/saudelegis.py`; o aviso de resultado incompleto é esperado). Acrescente a fonte ao README e ao CHANGELOG e abra o PR.
+Com o ok do usuário, faça uma chamada real de uma página e compare a contagem com o total que o site mostra: `orgao.<coleta>(..., paginas=range(1, 2))` em HTTP; com navegador, que não aceita `paginas`, crie o objeto com `raspe.scraper("<orgao>", max_paginas=1)` (o aviso de resultado incompleto é esperado). Acrescente a fonte ao README e ao CHANGELOG e abra o PR.
 
 ## Etapa 6. Sincronizar a skill `raspe`
 

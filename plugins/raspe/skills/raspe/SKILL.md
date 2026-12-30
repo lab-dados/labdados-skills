@@ -199,7 +199,7 @@ As exceções (em `raspe.exceptions`) e quando cada uma sobe estão em `referenc
 
 - Parte das páginas baixadas não rendeu linhas (erro de leitura, página de bloqueio, layout novo). A mensagem lista as páginas e o erro de cada uma.
 - Parte dos itens de uma página não pôde ser lida e ficou fora. A mensagem diz a página, quantos itens e o primeiro erro.
-- A busca passou do teto da fonte (limites em `references/fontes.md`). Divida a busca por período ou filtro; em `ans`, `anvisa` e `saudelegis`, aumente `max_paginas`.
+- A busca passou do teto da fonte (limites em `references/fontes.md`). Divida a busca por período ou filtro; em `ans`, `anvisa` e `saudelegis`, combine com o usuário e passe em `max_paginas` o total que o aviso informa, porque a coleta recomeça da página 1.
 - Busca com lista: um valor de `pesquisa` falhou e ficou de fora, e os demais voltam no resultado. Depois de um `RateLimitError` ou `CaptchaError`, os valores seguintes não são tentados e entram no aviso. Se nenhum der certo, sobe esse erro ou, sem ele, o primeiro.
 
 ## O que fazer com os dados coletados

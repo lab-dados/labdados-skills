@@ -8,8 +8,8 @@ segue [Semantic Versioning](https://semver.org/).
 
 Adicionado:
 
-- `raspe` (plugin 2.2.0): taxas de juros por instituicao financeira do Banco Central, conforme bdcdo/raspe#211. `references/bcb.md` cobre `bcb.juros_diarios()`, `bcb.juros_mensais()`, `bcb.juros_modalidades()` e `bcb.juros_periodos()`: codigos de modalidade, janelas que se sobrepoem e filtro por CNPJ.
-- `raspe`: autos de infracao do IBAMA (bdcdo/raspe#236), em `references/ibama.md`, e a busca de proposicoes da Camara no inteiro teor, `camara.proposicoes_busca()` (bdcdo/raspe#220), em `references/camara_proposicoes.md`.
+- `raspe` (plugin 2.2.0): taxas de juros por instituicao financeira do Banco Central (bdcdo/raspe#211), em `references/bcb.md`.
+- `raspe`: autos de infracao do IBAMA (bdcdo/raspe#236), em `references/ibama.md`, e a busca de proposicoes da Camara no inteiro teor, `camara.proposicoes_busca()` (bdcdo/raspe#220), com o download dele, `camara.proposicoes_inteiro_teor()` (bdcdo/raspe#222), em `references/camara_proposicoes.md`.
 
 Modificado:
 
