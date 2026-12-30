@@ -82,7 +82,7 @@ with pd.ExcelWriter("anvisa_dispositivo_medico.xlsx") as w:
 print(f"Vigentes: {len(vigentes)} | Revogados: {len(revogados)}")
 ```
 
-**Saída esperada**: coleta ~30-60 registros nas 3 primeiras páginas. Se o usuário pedir a coleção completa, tire `max_paginas` (até 100 páginas, 30 a 60 min) e, se o `UserWarning` disser que a busca tem mais páginas que isso, combine com ele um limite maior.
+**Saída esperada**: coleta ~30-60 registros nas 3 primeiras páginas. O `UserWarning` do teste diz quantas páginas a busca tem. Se o usuário pedir a coleção completa, combine com ele antes, por esse total (15 a 30 s por página), e passe-o em `max_paginas` se for maior que 100: uma nova coleta recomeça da página 1.
 
 **Alerta**: se aparecer `DriverNotInstalledError` ou `BrowserError: Timeout`, consulte `references/playwright.md`.
 

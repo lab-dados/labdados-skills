@@ -1,6 +1,6 @@
 ---
 name: raspe
-description: "Usar em coleta, para DataFrame, de legislação, atos normativos e diário oficial federais; projetos de lei, votações, deputados, senadores, cota parlamentar (CEAP, CEAPS), discursos, comissões e vetos da Câmara, do Senado e do Congresso; servidores, folha e contratos do Senado; normas e soluções de consulta da Receita Federal; acórdãos administrativos fiscais do CARF (antigos Conselhos de Contribuintes) e das Delegacias de Julgamento (DRJ); casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento; taxas de juros por banco, do Banco Central; normas da ANS, ANVISA, SaudeLegis ou CFM, publicações do IPEA, periódicos da CAPES ou notícias da Folha e do NYT, mesmo sem citar \"raspe\". Não confundir com openalex (só quando o usuário cita o OpenAlex) nem com juscraper (acórdãos e jurisprudência de tribunais); revisão de literatura ou bibliometria sem citar a CAPES não é raspe."
+description: "Usar em coleta, para DataFrame, de legislação, atos normativos e diário oficial federais; projetos de lei, votações, deputados, senadores, cota parlamentar (CEAP, CEAPS), discursos, comissões e vetos da Câmara, do Senado e do Congresso; servidores, folha e contratos do Senado; normas e soluções de consulta da Receita Federal; acórdãos administrativos fiscais do CARF (antigos Conselhos de Contribuintes) e das Delegacias de Julgamento (DRJ); casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento; taxas de juros por banco, do Banco Central; autos de infração do IBAMA; normas da ANS, ANVISA, SaudeLegis ou CFM, publicações do IPEA, periódicos da CAPES ou notícias da Folha e do NYT, mesmo sem citar \"raspe\". Não confundir com openalex (só quando o usuário cita o OpenAlex) nem com juscraper (acórdãos e jurisprudência de tribunais); revisão de literatura ou bibliometria sem citar a CAPES não é raspe."
 ---
 
 # Raspe Skill
@@ -27,7 +27,7 @@ pip install git+https://github.com/bdcdo/raspe.git
 
 Python >= 3.11. Verifique com `uv pip show raspe` (com uv) ou `python -c "import raspe; print(raspe.__version__)"`.
 
-A biblioteca ganha tabelas novas com frequência. Se um método citado nesta skill, ou o próprio `raspe.scraper`, não existir na instalação (`AttributeError`), atualize o pacote: `uv add` ou `pip install --upgrade` com o mesmo endereço. Se quem falha é código escrito para a API antiga, de antes de 30/12/2026, com uma função por fonte seguida de `.raspar(...)`, troque as chamadas (`references/api.md`, "Código da API antiga").
+A biblioteca ganha tabelas novas com frequência. Se um método citado nesta skill, ou o próprio `raspe.scraper`, não existir na instalação (`AttributeError`), ou uma opção citada aqui for recusada por `raspe.scraper()` (`TypeError`), atualize o pacote: `uv add --upgrade-package raspe git+https://github.com/bdcdo/raspe.git` num projeto (sem `--upgrade-package`, o `uv.lock` mantém a versão antiga), `uv pip install --upgrade` ou `pip install --upgrade` com o mesmo endereço fora dele. Se quem falha é código escrito para a API antiga, de antes de 30/12/2026, com uma função por fonte seguida de `.raspar(...)`, troque as chamadas (`references/api.md`, "Código da API antiga").
 
 Prefira o [uv](https://docs.astral.sh/uv/): `uv add git+https://github.com/bdcdo/raspe.git` num projeto com `pyproject.toml`, `uv venv` + `uv pip install git+https://github.com/bdcdo/raspe.git` fora dele; vale para todo `pip install` da skill e das references. O pacote fica no `.venv`: rode o Python e o `python -m playwright install chromium` com `uv run`. Sem o uv, sugira instalá-lo ou siga com o pip.
 
@@ -66,10 +66,12 @@ Comece identificando a **natureza do dado** que o usuário quer, depois confirme
 | Legislação federal já publicada, na busca do portal da Câmara | `camara.legislacao()` | HTTP | `pesquisa`, `ano`, `tipo_materia` | nenhuma |
 | Legislação federal já publicada, na busca do portal do Senado | `senado.legislacao()` | HTTP | `pesquisa`, `ano`, `tipo_materia` | nenhuma |
 | Projetos de lei, PECs e demais proposições da Câmara, viradas norma ou não | `camara.proposicoes()` | HTTP (JSON) | `pesquisa`, `ano`, `sigla_tipo`, `data_inicio`, `data_fim` | nenhuma |
+| Proposições da Câmara com o termo no inteiro teor, e não só na ementa | `camara.proposicoes_busca()` | HTTP (JSON) | `pesquisa`, `ano`, `sigla_tipo`, `data_inicio`, `data_fim` | nenhuma |
 | Projetos de lei, PECs e demais processos legislativos do Senado e do Congresso | `senado.processos()` | HTTP (JSON) | `pesquisa`, `ano`, `sigla_tipo`, `data_inicio`, `data_fim` | nenhuma |
 | Normas da Receita Federal (instruções normativas, soluções de consulta, portarias) | `receita.normas()` | HTTP (JSON) | `pesquisa`, `ano`, `tipo`, `orgao`, `data_inicio`, `data_fim` | nenhuma |
 | Acórdãos do CARF e dos antigos Conselhos de Contribuintes, com ementa e decisão; o PDF do inteiro teor sai de `carf.inteiro_teor()` | `carf.acordaos()` | HTTP (JSON) | `pesquisa`, `relator`, `data_sessao_inicio`, `data_sessao_fim`, `exportacao` | nenhuma |
 | Ementas dos acórdãos das Delegacias de Julgamento da Receita (DRJ), com `tipo="Acórdão"`, e dos demais atos decisórios | `receita.decisoes_drj()` | HTTP | `pesquisa`, `tipo`, `unidade`, `assunto`, `ano`, `data_inicio`, `data_fim` | nenhuma |
+| Autos de infração e multas ambientais do IBAMA | `ibama.autos()` | HTTP (JSON) | `pesquisa`, `uf`, `municipio`, `processo`, `data_inicio`, `data_fim` | nenhuma |
 | Estudos e publicações do IPEA | `ipea.publicacoes()` | HTTP | `pesquisa` | nenhuma |
 | Artigos acadêmicos no buscador do Portal de Periódicos da CAPES | `capes.periodicos()` | HTTP | `pesquisa` | nenhuma |
 | Normas do CFM e conselhos regionais de medicina | `cfm.normas()` | HTTP | `pesquisa`, `uf`, `ano`, `numero` | nenhuma |
@@ -123,7 +125,8 @@ O usuário raramente diz "presidência" ou "câmara" diretamente. Traduza termos
 | "DRJ", "Delegacia de Julgamento", "decisão de primeira instância da Receita" | `receita.decisoes_drj` |
 | "contencioso administrativo fiscal", "acórdão tributário administrativo" | `carf.acordaos` (segunda instância) e `receita.decisoes_drj` (primeira, só ementas): pergunte qual das duas, se o usuário não disser |
 | "Corte Interamericana", "Corte IDH", "condenações do Brasil na Corte", "supervisão de cumprimento de sentença" | `corteidh.casos` (só casos com supervisão, em curso ou arquivada) |
-| "taxa de juros do banco X", "juros do rotativo", "taxa média de mercado", "juros do crédito imobiliário" | `bcb.juros_diarios`; no financiamento imobiliário, `bcb.juros_mensais` |
+| "taxa de juros do banco X", "juros do rotativo", "juros do crédito imobiliário" | `bcb.juros_diarios`; no financiamento imobiliário, `bcb.juros_mensais`. São taxas por instituição: a "taxa média de mercado" da modalidade não está no raspe |
+| "multa ambiental", "auto de infração do IBAMA", "infrator ambiental" | `ibama.autos` |
 | "portarias do Ministério da Saúde", "normas sanitárias federais" | `saudelegis.normas` |
 | "resoluções da ANS", "RN da ANS", "normativo de plano de saúde" | `ans.normas` |
 | "RDC", "resoluções da ANVISA", "portarias ANVISA", "registro sanitário" | `anvisa.normas` |
@@ -232,7 +235,7 @@ Leia a referência apropriada **antes** de gerar código. A tabela abaixo indica
 | `references/presidencia.md` | Antes de chamar `presidencia.legislacao()`. |
 | `references/camara.md` | Antes de chamar `camara.legislacao()`. |
 | `references/senado.md` | Antes de chamar `senado.legislacao()`. |
-| `references/camara_proposicoes.md` | Antes de chamar `camara.proposicoes()` — cobre a busca dividida por período e as tabelas de autores, temas e tramitação. |
+| `references/camara_proposicoes.md` | Antes de chamar `camara.proposicoes()` ou `camara.proposicoes_busca()` — cobre a busca no inteiro teor, a busca dividida por período e as tabelas de autores, temas e tramitação. |
 | `references/senado_processos.md` | Antes de chamar `senado.processos()` — cobre a exigência de período e as tabelas de documentos, emendas, relatorias, prazos e o que tramita hoje. |
 | `references/camara-*.md`, `references/senado-*.md` | As de área, na tabela "Tabelas de Dados Abertos" acima. |
 | `references/receita.md` | Antes de chamar `receita.normas()`, `receita.normas_textos()` ou `receita.normas_relacoes()`. |
@@ -240,6 +243,7 @@ Leia a referência apropriada **antes** de gerar código. A tabela abaixo indica
 | `references/drj.md` | Antes de chamar `receita.decisoes_drj()` — cobre operadores e a diferença para `receita.normas()`. |
 | `references/corteidh.md` | Antes de chamar `corteidh.casos()` — cobre o que fica fora das listas, o cache local e o download dos PDFs. |
 | `references/bcb.md` | Antes de chamar qualquer coleta de `bcb`: cobre os códigos de modalidade e as janelas que se sobrepõem. |
+| `references/ibama.md` | Antes de chamar `ibama.autos()`: cobre os filtros exigidos, a base inteira e os dados pessoais. |
 | `references/ipea.md` | Antes de chamar `ipea.publicacoes()`. |
 | `references/capes.md` | Antes de chamar `capes.periodicos()` — cobre sintaxe `all:contains(...)` e colunas. |
 | `references/cfm.md` | Antes de chamar `cfm.normas()`. |

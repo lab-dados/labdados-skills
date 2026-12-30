@@ -9,6 +9,7 @@ segue [Semantic Versioning](https://semver.org/).
 Adicionado:
 
 - `raspe` (plugin 2.2.0): taxas de juros por instituicao financeira do Banco Central, conforme bdcdo/raspe#211. `references/bcb.md` cobre `bcb.juros_diarios()`, `bcb.juros_mensais()`, `bcb.juros_modalidades()` e `bcb.juros_periodos()`: codigos de modalidade, janelas que se sobrepoem e filtro por CNPJ.
+- `raspe`: autos de infracao do IBAMA (bdcdo/raspe#236), em `references/ibama.md`, e a busca de proposicoes da Camara no inteiro teor, `camara.proposicoes_busca()` (bdcdo/raspe#220), em `references/camara_proposicoes.md`.
 
 Modificado:
 
@@ -17,6 +18,7 @@ Modificado:
 
 Corrigido:
 
+- `raspe`: repetir `uv add` com o mesmo endereco nao atualizava o pacote num projeto com `uv.lock`; a `SKILL.md` passa a indicar `--upgrade-package raspe`.
 - `raspe`: `references/playwright.md` atribuia o limite de 100 paginas da ANS e da ANVISA a paginacao do Datalegis; o limite e do raspe.
 
 ## [1.19.1] - 2026-12-30

@@ -65,6 +65,21 @@ A busca precisa de um filtro de tempo (`ano`, `data_inicio` ou `data_fim`) ou de
 - **Não há filtro de situação**: a API documenta um, mas o ignora. Filtre pelo status em `camara.proposicoes_detalhes()`.
 - `data_apresentacao` vem como texto, com hora (`2020-03-18T10:54`). Converta com `pd.to_datetime` antes de ordenar ou filtrar por data.
 
+## Busca no inteiro teor: `camara.proposicoes_busca()`
+
+`pesquisa` em `camara.proposicoes()` procura só na ementa e nas palavras-chave. `camara.proposicoes_busca()` usa a busca do site da Câmara, que procura também no inteiro teor, e traz situação, autores e relatores. Para levantar tudo o que trata de um tema, prefira-a: `aborto`, nos PLs de 01/02/2019 a 31/01/2023, dá 110 proposições, contra 32. A rota não é documentada e pode mudar.
+
+```python
+camara = raspe.scraper("camara")
+df = camara.proposicoes_busca(pesquisa='"jogos de azar" OR loteria', sigla_tipo="PL,PDL", ano=2015)
+```
+
+- `pesquisa` aceita `"frase exata"`, `OR` em maiúsculas, `-termo`, `termo*` e parênteses; palavras soltas têm de aparecer todas. O site recusa alguns textos com parênteses seguidos de negação (`APIError`): ponha a negação no começo.
+- `data_inicio` e `data_fim` filtram pela apresentação, sem o limite de 3 meses.
+- O site entrega só as 10 mil proposições mais recentes de cada busca; acima disso sai `UserWarning`. Divida por período, ano ou tipo.
+- Das proposições anteriores a 2002, o site quase nunca tem o texto pesquisável: não leia a série como tendência sem essa ressalva.
+- `encontrado_em` diz em que campos o termo apareceu, e `trechos`, o texto em volta dele. Situação e relatores são os do dia da coleta.
+
 ## Detalhes de cada proposição
 
 Cruzam com a lista pelo `id` dela (`id_proposicao`, valor ou lista, com uma consulta por item; os autores e os temas de 20 proposições ou mais saem dos arquivos anuais). Regras comuns, parâmetros e colunas: `references/dados-abertos.md`.

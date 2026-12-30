@@ -13,7 +13,7 @@ Nesta skill, `camara.votos()` é o método `votos` de `raspe.scraper("camara")`,
 
 ## Coletas
 
-As fontes com busca por termo estão nas duas tabelas abaixo. As tabelas de Dados Abertos da Câmara e do Senado (`camara.votacoes()`, `senado.servidores()` e outras), as de atos da Receita, `carf.inteiro_teor()` e `corteidh.casos()` não têm busca por termo: os filtros de cada uma estão na reference da área, e as regras comuns, em `references/dados-abertos.md`.
+As fontes com busca por termo estão nas duas tabelas abaixo. As tabelas de Dados Abertos da Câmara e do Senado (`camara.votacoes()`, `senado.servidores()` e outras), as de atos da Receita, `carf.inteiro_teor()`, `corteidh.casos()` e as de `bcb` não têm busca por termo: os filtros de cada uma estão na reference da área, e as regras comuns, em `references/dados-abertos.md`.
 
 ### Fontes HTTP (não precisam de `[browser]`)
 
@@ -26,6 +26,8 @@ As opções que vão em `raspe.scraper(...)`, comuns a todas, estão em "Opçõe
 | `senado.legislacao()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `tipo_materia: str = ''`, `paginas: range = None` |
 | `camara.proposicoes()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `numero: int = None`, `autor: str = ''`, `id_autor: int = None`, `sigla_partido_autor: str = ''`, `sigla_uf_autor: str = ''`, `cod_tema: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
 | `senado.processos()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `numero: int = None`, `autor: str = ''`, `id_autor: int = None`, `sigla_situacao: str = ''`, `tramitando: bool = None`, `sigla_tipo_deliberacao: str = ''`, `casa: str = ''`, `tipo_norma: str = ''`, `numero_norma: int = None`, `ano_norma: int = None`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
+| `camara.proposicoes_busca()` | `pesquisa: str \| list[str] = ''`, `ano: int = None`, `sigla_tipo: str = ''`, `data_inicio: str = None`, `data_fim: str = None`, `paginas: range = None` |
+| `ibama.autos()` | em `references/ibama.md` |
 | `ipea.publicacoes()` | `pesquisa: str \| list[str]`, `paginas: range = None` |
 | `capes.periodicos()` | `pesquisa: str \| list[str]`, `paginas: range = None` |
 | `cfm.normas()` | `pesquisa: str \| list[str] = ''`, `uf: str = ''`, `revogada: str = ''`, `numero: str = ''`, `ano: int = None`, `paginas: range = None` |
@@ -130,14 +132,14 @@ Qualquer um desses erros interrompe a coleta e sobe para quem a chamou: nenhuma 
 
 ## Opções do objeto
 
-Vão em `raspe.scraper("<fonte>", ...)` e valem para todas as coletas do objeto. O nome da fonte vale em qualquer caixa e pode vir de uma variável. São `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`; outro nome levanta `ValueError`, e opção que a fonte não tem, `TypeError`.
+Vão em `raspe.scraper("<fonte>", ...)` e valem para todas as coletas do objeto. O nome da fonte vale em qualquer caixa e pode vir de uma variável. São `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ibama`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`; outro nome levanta `ValueError`, e opção que a fonte não tem, `TypeError`.
 
 | Opção | Padrão | O que faz |
 |---|---|---|
 | `debug` | `True` | Mostra cada passo e guarda em disco as respostas baixadas; `debug=False` as apaga |
 | `download_path` | pasta temporária | Onde ficam as respostas baixadas. Não vale em `corteidh`, que usa `cache_path` |
 | `sleep_time` | 1 (0,5 nas tabelas de Dados Abertos; 12 no NYT, por causa do rate limit; 2 em `corteidh`) | Intervalo mínimo, em segundos, entre dois pedidos da mesma coleta. Aumentar é seguro; reduzir causa bloqueio |
-| `timeout` | `(10, 30)`; nas coletas de resposta lenta (`cfm.normas`, `carf.acordaos`, os textos da Receita, as contratações do Senado), `(10, 120)` | `(connect, read)`, em segundos |
+| `timeout` | `(10, 30)`; nas coletas de resposta lenta (`cfm.normas`, `carf.acordaos`, os textos da Receita, as contratações do Senado, as de `bcb`), `(10, 120)` | `(connect, read)`, em segundos |
 | `max_retries` | 3 | Máximo de tentativas de cada pedido |
 | `headless` | `True` | Só em `ans`, `anvisa` e `saudelegis`: `False` mostra o navegador |
 | `max_paginas` | 100 em `ans` e `anvisa`, 50 em `saudelegis` | Só nessas três: máximo de páginas de resultado por busca |

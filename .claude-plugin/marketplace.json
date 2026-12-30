@@ -45,10 +45,10 @@
     {
       "name": "raspe",
       "source": "./plugins/raspe",
-      "description": "Raspar dados de fontes oficiais brasileiras (Presidencia, Camara, Senado, Receita Federal, CARF, Banco Central, Corte Interamericana, IPEA, CAPES, CFM, ANS, ANVISA, SaudeLegis) e imprensa (Folha, NYT) via biblioteca raspe, com as tabelas de Dados Abertos da Camara e do Senado — retorna DataFrame pandas pronto para analise.",
+      "description": "Raspar dados de fontes oficiais brasileiras (Presidencia, Camara, Senado, Receita Federal, CARF, Banco Central, IBAMA, Corte Interamericana, IPEA, CAPES, CFM, ANS, ANVISA, SaudeLegis) e imprensa (Folha, NYT) via biblioteca raspe, com as tabelas de Dados Abertos da Camara e do Senado — retorna DataFrame pandas pronto para analise.",
       "version": "2.2.0",
       "author": { "name": "lab-dados" },
-      "keywords": ["scraping", "legislacao", "carf", "contencioso-fiscal", "anvisa", "ans", "folha", "nyt", "playwright", "pandas", "brasil"],
+      "keywords": ["scraping", "legislacao", "carf", "contencioso-fiscal", "banco-central", "ibama", "anvisa", "ans", "folha", "nyt", "playwright", "pandas", "brasil"],
       "category": "data-collection",
       "license": "MIT",
       "homepage": "https://github.com/lab-dados/labdados-skills/tree/main/plugins/raspe"

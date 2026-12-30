@@ -13,6 +13,8 @@ Visão comparada das fontes da biblioteca. Use este arquivo quando precisar esco
 | Senado Federal | `senado.legislacao()` | www6g.senado.leg.br/busca | HTTP GET | nenhuma | `pesquisa` |
 | Câmara (proposições) | `camara.proposicoes()` | dadosabertos.camara.leg.br/api/v2/proposicoes | HTTP GET (JSON) | nenhuma | `pesquisa` |
 | Senado (processos) | `senado.processos()` | legis.senado.leg.br/dadosabertos/processo | HTTP GET (JSON) | nenhuma | `pesquisa` |
+| Câmara (busca do site) | `camara.proposicoes_busca()` | www.camara.leg.br/busca-portal | HTTP (JSON) | nenhuma | `pesquisa` |
+| IBAMA | `ibama.autos()` | pamgia.ibama.gov.br | HTTP (JSON) | nenhuma | `pesquisa` |
 | IPEA | `ipea.publicacoes()` | ipea.gov.br/portal/.../busca-publicacoes | HTTP GET | nenhuma | `pesquisa` |
 | CAPES Periódicos | `capes.periodicos()` | www.periodicos.capes.gov.br/.../buscador.html | HTTP GET | nenhuma | `pesquisa` |
 | CFM | `cfm.normas()` | portal.cfm.org.br/buscar-normas-cfm-e-crm | HTTP GET | nenhuma | `pesquisa` |
@@ -50,6 +52,8 @@ A tabela de colunas de cada fonte com busca por termo está na reference dela. A
 | `senado.legislacao` | nenhum explícito; 10 itens/página | Uma linha por versão do texto da norma |
 | `camara.proposicoes` | nenhum explícito; 100 itens/página | Período de mais de 3 meses entre `data_inicio` e `data_fim` sai em várias consultas, e aí `paginas` levanta `ValidationError` |
 | `senado.processos` | nenhum explícito; a API não pagina | Cada consulta volta inteira (`paginas` não limita). Sem `ano` nem outro filtro que dispense o período, ele sai em consultas de até um ano |
+| `camara.proposicoes_busca` | **10.000 proposições** | As mais recentes da busca; acima disso, `UserWarning`: divida por período, `ano` ou `sigla_tipo` |
+| `ibama.autos` | nenhum explícito; a base inteira são cerca de 360 pedidos | Sem filtro, `ValidationError`, a não ser com `base_inteira=True` |
 | `ipea.publicacoes` | nenhum explícito | — |
 | `capes.periodicos` | nenhum explícito; o tamanho da página vem dos itens da página 1 (30 hoje) | Buscas genéricas passam de 1 milhão de páginas: sempre use `paginas=range(1, N)` com N pequeno |
 | `cfm.normas` | 15 itens/página, 1-based | — |
@@ -95,6 +99,8 @@ Ao aplicar `dataframeit-skill` sobre um DataFrame coletado, identifique o campo 
 | `camara.discursos` | `transcricao` |
 | `senado.discursos_texto` | `texto` |
 | `senado.normas` | `ementa` |
+| `camara.proposicoes_busca` | `ementa` |
+| `ibama.autos` | `descricao` |
 | `ipea.publicacoes` | `titulo` (não há abstract) |
 | `capes.periodicos` | `resumo` (fallback: `titulo` + `topicos`) |
 | `cfm.normas` | `ementa` |
