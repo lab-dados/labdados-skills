@@ -56,9 +56,9 @@ A tabela de colunas de cada fonte com busca por termo está na reference dela. A
 | Tabelas de Dados Abertos | nenhum explícito | Uma consulta por id pedido, a 0,5 s cada. Para um ano inteiro da Câmara, `camara.arquivos()` baixa tudo num pedido |
 | `folha.noticias` | **10.000 resultados (400 páginas)** | Biblioteca emite `UserWarning` ao atingir o teto; divida por `data_inicio`/`data_fim` |
 | `nyt.noticias` | **1000 resultados (100 páginas), 5 req/min, 500 req/dia** | Scraper já aplica `sleep_time=12s`. Acima de 1000 resultados, `UserWarning`; divida por `ano` ou datas |
-| `saudelegis.normas` | 50 páginas (limite do `_max_pages`) | Paginação por links numerados |
-| `ans.normas` | 100 páginas (limite do `_max_pages`) | Paginação via SELECT dropdown |
-| `anvisa.normas` | 100 páginas (limite do `_max_pages`) | Paginação via SELECT dropdown |
+| `saudelegis.normas` | 50 páginas por padrão; muda com a opção `max_paginas` | Paginação por links numerados |
+| `ans.normas` | 100 páginas por padrão; muda com a opção `max_paginas` | Paginação via SELECT dropdown |
+| `anvisa.normas` | 100 páginas por padrão; muda com a opção `max_paginas` | Paginação via SELECT dropdown |
 
 ## Cobertura e volume típico
 

@@ -96,7 +96,7 @@ pytest tests/<fonte>/ tests/schemas/ tests/test_orgaos.py tests/test_parse_page_
 pre-commit run --all-files                                                            # inclui a suíte inteira, com o piso de cobertura
 ```
 
-Com o ok do usuário, faça uma chamada real de uma página e compare a contagem com o total que o site mostra: `orgao.<coleta>(..., paginas=range(1, 2))` em HTTP; com navegador, que não aceita `paginas`, ponha `orgao._raspador("<coleta>")._max_pages = 1` antes da chamada (em `orgao._max_pages`, não tem efeito; o aviso de teto é esperado). Acrescente a fonte ao README e ao CHANGELOG e abra o PR.
+Com o ok do usuário, faça uma chamada real de uma página e compare a contagem com o total que o site mostra: `orgao.<coleta>(..., paginas=range(1, 2))` em HTTP; com navegador, que não aceita `paginas`, crie o objeto com `raspe.scraper("<orgao>", max_paginas=1)` (o construtor do raspador precisa receber `max_paginas` e repassá-lo à base, como em `src/raspe/scrapers/saudelegis.py`; o aviso de resultado incompleto é esperado). Acrescente a fonte ao README e ao CHANGELOG e abra o PR.
 
 ## Etapa 6. Sincronizar a skill `raspe`
 

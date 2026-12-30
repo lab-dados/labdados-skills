@@ -4,6 +4,17 @@ Todas as mudanças notaveis deste marketplace serao documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/); versionamento
 segue [Semantic Versioning](https://semver.org/).
 
+## [1.19.2] - 2026-12-30
+
+Modificado:
+
+- `raspe` (plugin 2.1.1): o limite de paginas de `ans`, `anvisa` e `saudelegis` passa a ser a opcao `max_paginas`, como em `raspe.scraper("anvisa", max_paginas=3)`, conforme bdcdo/raspe#235, no lugar do atributo interno `_max_pages`. Quem tem o raspe instalado de antes dela precisa atualiza-lo.
+- `raspe-builder` (plugin 1.2.1): a chamada real de uma pagina em fonte com navegador usa `max_paginas=1`, e o construtor do raspador novo precisa aceitar a opcao.
+
+Corrigido:
+
+- `raspe`: `references/playwright.md` atribuia o limite de 100 paginas da ANS e da ANVISA a paginacao do Datalegis; o limite e do raspe.
+
 ## [1.19.1] - 2026-12-30
 
 Adicionado:

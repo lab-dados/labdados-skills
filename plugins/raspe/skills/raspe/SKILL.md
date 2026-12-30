@@ -147,11 +147,11 @@ presidencia = raspe.scraper("presidencia")
 df = presidencia.legislacao(pesquisa="meio ambiente", paginas=range(1, 4))
 ```
 
-O método sempre retorna `pandas.DataFrame`, e só aceita parâmetros por nome. Crie o objeto uma vez e reaproveite-o: ele guarda a sessão e o intervalo entre os pedidos de uma chamada para a outra. As opções da coleta (`debug`, `download_path`, `timeout`, `sleep_time`, `max_retries` e, onde cabem, `headless` e `api_key`) vão em `raspe.scraper(...)`, e não no método: `raspe.scraper("presidencia", debug=False)`.
+O método sempre retorna `pandas.DataFrame`, e só aceita parâmetros por nome. Crie o objeto uma vez e reaproveite-o: ele guarda a sessão e o intervalo entre os pedidos de uma chamada para a outra. As opções da coleta (`debug`, `download_path`, `timeout`, `sleep_time`, `max_retries` e, onde cabem, `headless`, `max_paginas` e `api_key`) vão em `raspe.scraper(...)`, e não no método: `raspe.scraper("presidencia", debug=False)`.
 
 **Coluna `termo_busca`.** Nas fontes com busca por termo, o DataFrame termina na coluna `termo_busca`, com o valor de `pesquisa`. Nas fontes HTTP, se você passar uma lista (`pesquisa=["a", "b"]`), o scraper roda cada valor, concatena e preenche `termo_busca` com o valor de cada linha. As fontes Playwright recusam lista com `ValidationError`. Busca sem resultado devolve DataFrame vazio com as mesmas colunas da busca com resultado.
 
-**Paginação 1-based via `paginas=range(...)`.** `paginas=range(1, 4)` baixa páginas 1, 2, 3. `paginas=None` (default) baixa todas — **use com cautela**: buscas genéricas podem ter centenas ou milhares de páginas. **Só nas fontes HTTP com busca por termo.** As tabelas de Dados Abertos vêm inteiras, e o volume se controla pelos filtros. As fontes Playwright (`saudelegis`, `ans`, `anvisa`) não aceitam `paginas` e coletam todas as páginas até um teto interno; como limitar o volume nelas está em `references/api.md`.
+**Paginação 1-based via `paginas=range(...)`.** `paginas=range(1, 4)` baixa páginas 1, 2, 3. `paginas=None` (default) baixa todas — **use com cautela**: buscas genéricas podem ter centenas ou milhares de páginas. **Só nas fontes HTTP com busca por termo.** As tabelas de Dados Abertos vêm inteiras, e o volume se controla pelos filtros. As fontes Playwright (`saudelegis`, `ans`, `anvisa`) não aceitam `paginas`: limite o volume com `raspe.scraper("anvisa", max_paginas=3)` (detalhes em `references/api.md`).
 
 **Parâmetro de busca por termo: sempre `pesquisa`.** Os nomes antigos de cada fonte (lista em `references/api.md`) ainda funcionam, com `DeprecationWarning`; em código novo, use `pesquisa`. Parâmetro desconhecido levanta `ValidationError`, em todas as fontes. A reference por fonte tem a assinatura exata.
 
@@ -195,7 +195,7 @@ As exceções (em `raspe.exceptions`) e quando cada uma sobe estão em `referenc
 
 - Parte das páginas baixadas não rendeu linhas (erro de leitura, página de bloqueio, layout novo). A mensagem lista as páginas e o erro de cada uma.
 - Parte dos itens de uma página não pôde ser lida e ficou fora. A mensagem diz a página, quantos itens e o primeiro erro.
-- A busca passou do teto da fonte (limites em `references/fontes.md`). Divida a busca por período ou filtro.
+- A busca passou do teto da fonte (limites em `references/fontes.md`). Divida a busca por período ou filtro; em `ans`, `anvisa` e `saudelegis`, aumente `max_paginas`.
 - Busca com lista: um valor de `pesquisa` falhou e ficou de fora, e os demais voltam no resultado. Depois de um `RateLimitError` ou `CaptchaError`, os valores seguintes não são tentados e entram no aviso. Se nenhum der certo, sobe esse erro ou, sem ele, o primeiro.
 
 ## O que fazer com os dados coletados

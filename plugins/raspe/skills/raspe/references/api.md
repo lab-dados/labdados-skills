@@ -39,17 +39,18 @@ As opções que vão em `raspe.scraper(...)`, comuns a todas, estão em "Opçõe
 
 | Coleta | Opção própria de `raspe.scraper(...)` | Parâmetros |
 |---|---|---|
-| `saudelegis.normas()` | `headless: bool = True` | `pesquisa: str` |
-| `ans.normas()` | `headless: bool = True` | `pesquisa: str` |
-| `anvisa.normas()` | `headless: bool = True` | `pesquisa: str` |
+| `saudelegis.normas()` | `headless: bool = True`, `max_paginas: int = 50` | `pesquisa: str` |
+| `ans.normas()` | `headless: bool = True`, `max_paginas: int = 100` | `pesquisa: str` |
+| `anvisa.normas()` | `headless: bool = True`, `max_paginas: int = 100` | `pesquisa: str` |
 
-Essas três fontes não aceitam `paginas`: passá-lo levanta `ValidationError` antes de abrir o navegador. A coleta percorre todas as páginas que o site informa na primeira tela de resultados, até o teto `_max_pages` (50 no SaudeLegis, 100 em ANS e ANVISA). Se o site informar mais páginas que o teto, a coleta para nele e emite `UserWarning`. O teto é atributo interno do raspador da coleta, sem opção pública, e é o único controle de volume. Ele não fica no objeto: `anvisa._max_pages = 3` não dá erro nem limita nada. Para uma coleta de teste curta:
+Essas três fontes não aceitam `paginas`: passá-lo levanta `ValidationError` antes de abrir o navegador. A coleta começa na primeira página e lê todas as que o site informa, até o limite da opção `max_paginas` (padrão: 50 no SaudeLegis, 100 em ANS e ANVISA), que é o único controle de volume. Se a busca tiver mais páginas que o limite, a coleta para nele e um `UserWarning` diz quantas páginas são. Use um valor baixo numa coleta de teste e um maior que o padrão para ir além dele:
 
 ```python
-anvisa = raspe.scraper("anvisa")
-anvisa._raspador("normas")._max_pages = 3  # nomes internos; podem mudar em versões futuras
+anvisa = raspe.scraper("anvisa", max_paginas=3)
 df = anvisa.normas(pesquisa="dispositivo médico")
 ```
+
+O limite vale para o objeto, e não para a chamada: para outro limite, crie outro objeto. Valor que não seja inteiro maior ou igual a 1 levanta `ValidationError` na primeira coleta, antes de abrir o navegador. Se `raspe.scraper()` recusar a opção com `TypeError`, o raspe instalado é anterior a ela: atualize-o.
 
 ## Parâmetros comuns
 
@@ -139,6 +140,7 @@ Vão em `raspe.scraper("<fonte>", ...)` e valem para todas as coletas do objeto.
 | `timeout` | `(10, 30)`; nas coletas de resposta lenta (`cfm.normas`, `carf.acordaos`, os textos da Receita, as contratações do Senado), `(10, 120)` | `(connect, read)`, em segundos |
 | `max_retries` | 3 | Máximo de tentativas de cada pedido |
 | `headless` | `True` | Só em `ans`, `anvisa` e `saudelegis`: `False` mostra o navegador |
+| `max_paginas` | 100 em `ans` e `anvisa`, 50 em `saudelegis` | Só nessas três: máximo de páginas de resultado por busca |
 | `api_key` | variável `NYT_API_KEY` | Só no `nyt` |
 | `cache_path` | `~/.cache/raspe/corteidh` | Só em `corteidh`: pasta do cache das listas e dos PDFs, que `debug=False` não apaga |
 
