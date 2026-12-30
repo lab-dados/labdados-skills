@@ -40,9 +40,9 @@ scraper = jus.scraper(sigla, **kwargs)
 
 | Categoria | Siglas |
 |---|---|
-| Estaduais (23) | `tjac`, `tjal`, `tjam`, `tjba`, `tjce`, `tjdft`, `tjes`, `tjmg` (parte do dia pede o extra `captcha`), `tjms`, `tjmt`, `tjpa`, `tjpb`, `tjpe`, `tjpi`, `tjpr`, `tjrj`, `tjrn`, `tjro`, `tjrr`, `tjrs`, `tjsc`, `tjsp`, `tjto` |
+| Estaduais (23) | `tjac`, `tjal`, `tjam`, `tjba`, `tjce`, `tjdft`, `tjes`, `tjmg` (extra `captcha`: sempre no `cjsg`, e em parte do dia no `cposg`), `tjms`, `tjmt`, `tjpa`, `tjpb`, `tjpe`, `tjpi`, `tjpr`, `tjrj`, `tjrn`, `tjro`, `tjrr`, `tjrs`, `tjsc`, `tjsp`, `tjto` |
 | Federais `[v0.4.0+]` | `trf1`, `trf3`, `trf5`, `trf6` (TRF6 requer o extra `captcha`) |
-| Superior `[v0.4.0+]` | `stf` (requer o extra `navegador` ou `waf_token`) |
+| Superior `[v0.4.0+]` | `stf` (extra `navegador` ou `waf_token` so quando o portal desafia) |
 | Superiores `[v0.6.0+]` | `stm` (acordaos, processos, sessoes e pautas), `tse` (inteiro teor pelo codigo da decisao e catalogos) |
 | Agregadores estaveis | `datajud`, `jusbr`, `comunica_cnj` (`[v0.3.0+]`) |
 | Agregador `[v0.4.0+]` | `pdpj` |
@@ -288,7 +288,7 @@ df = tjdft.cjsg(
     sinonimos=True,
     espelho=True,
     buscar_em='ementa',                     # [v0.6.0+] 'inteiro_teor' soma o texto completo ao espelho
-    tamanho_pagina=10,                      # ate 40
+    tamanho_pagina=40,                      # o maximo; o padrao da 0.7.0 e 10
     data_julgamento_inicio=None,
     data_julgamento_fim=None,
     data_publicacao_inicio=None,
@@ -309,15 +309,15 @@ df = scraper.cjsg_parse(raw)
 
 ### buscar_em — onde procurar o termo `[v0.6.0+]`
 
-`buscar_em='ementa'` (padrao) ou `'inteiro_teor'`, nos portais que deixam escolher: TJDFT, TJRN, TJSC e STF; o STM aceita tambem `'numero'`. Substitui `campo` (STM e TJSC) e `inteiro_teor` (STF e TJDFT). `[unreleased]` TJPR, TJRS, TSE, TRF2 e TRF4 (nos dois ultimos, o padrao e `'inteiro_teor'`).
+`buscar_em='ementa'` (padrao) ou `'inteiro_teor'`, nos portais que deixam escolher: TJDFT, TJRN, TJSC e STF; o STM aceita tambem `'numero'`. Substitui `campo` (STM e TJSC) e `inteiro_teor` (STF e TJDFT). `[unreleased]` Na `main`, vale tambem em TJPR, TJRS, TSE, TRF2 e TRF4 (nos dois ultimos, o padrao e `'inteiro_teor'`).
 
 No eSAJ e no TRF3, `pesquisa` ja procura no documento inteiro, e `ementa` e um filtro a parte. No TJMG, o equivalente e `pesquisar_por='ementa'|'acordao'`. Para achar decisao sem ementa (monocraticas, sentencas), use `'inteiro_teor'`.
 
 ### Filtros pelo nome da opcao
 
-Parte dos filtros que recebem o nome de uma opcao do formulario (os do TJMG, `relator` e `classe` do TJRR, `relatores` do TJBA, `relator` do TJPE, `tipo` e `origem` do TJPA, `orgao_julgador` do TRF3) casam sem diferenca de acento, caixa e espacos. O nome que nao esta entre as opcoes levanta `ValueError` antes da busca, com os mais parecidos; o que casa com mais de uma opcao tambem. Nos filtros que aceitam lista, `None`, `[]` e `""` buscam sem o filtro, e um item vazio dentro da lista (comum em `df["coluna"].tolist()`) levanta `ValidationError`.
+Parte dos filtros que recebem o nome de uma opcao do formulario casa sem diferenca de acento, caixa e espacos. O nome que nao esta entre as opcoes levanta `ValueError` antes da busca, com os mais parecidos; o que casa com mais de uma opcao tambem. Nos filtros que aceitam lista, `None`, `[]` e `""` buscam sem o filtro, e um item vazio dentro da lista (comum em `df["coluna"].tolist()`) levanta `ValidationError`.
 
-**Sem conferencia do nome:** nos demais (TJES, TJPI, TJRN, TJRO, TJMT, STM, `relator` e `classe` do TJPA e do TRF3), o nome vai ao portal como escrito. Um nome errado volta vazio, sem erro: copie o valor da coluna de uma busca anterior. Alguns tribunais so aceitam codigo (TJRS, TJPB). A tabela completa esta em `references/tribunais.md` §"O que vale para todas as buscas".
+**Sem conferencia do nome:** nos demais, o nome vai ao portal como escrito. Um nome errado volta vazio, sem erro: copie o valor da coluna de uma busca anterior. Ha ainda filtros que so aceitam codigo. A tabela de quais filtros caem em cada caso esta em `references/tribunais.md` §"O que vale para todas as buscas".
 
 ### Buscas que o portal recusa
 
@@ -432,16 +432,18 @@ df[['processo', 'caminho_acordao', 'motivo_falha']]
 sentencas = tjsp.baixar_sentencas(tjsp.cjpg('golpe do pix', paginas=1), 'pdfs')   # caminho_sentenca
 ```
 
-| Metodo | Onde | Desde |
-|---|---|---|
-| `baixar_acordaos(cjsg, diretorio)` | TJSP, TJCE, TJMS | `[v0.6.0+]` |
-| `baixar_acordaos_por_processo(cjsg, diretorio)`, pelas movimentacoes do processo | TJSP e TJAC `[v0.6.0+]`; TJAL e TJAM `[v0.7.0+]` | |
-| `baixar_sentencas(cjpg, diretorio)` | TJSP, TJMS | `[v0.6.0+]` |
-| `baixar_inteiros_teores(...)` | TSE `[v0.6.0+]` (recebe os codigos das decisoes); STM `[v0.7.0+]` (recebe a tabela do `cjsg`) | |
-| `baixar_acordaos` | TJBA, TJGO, TJMG, TJPB, TJPI, TJPR, TJRJ, TJSC, TJTO, TRF2, TRF3, TRF4 e STF | `[unreleased]` |
-| `baixar_sentencas` | TJMG | `[unreleased]` |
+| Metodo | Onde e desde quando |
+|---|---|
+| `baixar_acordaos(cjsg, diretorio)` | TJSP, TJCE e TJMS `[v0.6.0+]`; TJBA, TJGO, TJMG, TJPB, TJPI, TJPR, TJRJ, TJSC, TJTO, TRF2, TRF3, TRF4 e STF `[unreleased]` |
+| `baixar_acordaos_por_processo(cjsg, diretorio)`, pelas movimentacoes do processo | TJSP e TJAC `[v0.6.0+]`; TJAL e TJAM `[v0.7.0+]` |
+| `baixar_sentencas(cjpg, diretorio)` | TJSP e TJMS `[v0.6.0+]`; TJMG `[unreleased]` |
+| `baixar_inteiros_teores(...)` | TSE `[v0.6.0+]` (recebe os codigos das decisoes); STM `[v0.7.0+]` (recebe a tabela do `cjsg`) |
 
-No TJAC, no TJAL e no TJAM, o caminho pelas movimentacoes e o unico: o link direto do acordao pede reCAPTCHA.
+No TJAC, no TJAL e no TJAM, o caminho pelas movimentacoes e o unico: o link direto do acordao pede reCAPTCHA. Segundo a documentacao do juscraper, o portal do TJCE nao entregava nenhum PDF em 24 e 25/12/2026.
+
+E um pedido por decisao, ou mais: filtre a tabela antes de baixar.
+
+**`sem_acordao` nao prova que nao ha acordao:** o processo pode ter ido para outro sistema (o eproc no TJSP, o Projudi no TJAM), e a decisao estar la. `[unreleased]` Na `main`, `baixar_acordaos_por_processo` desses dois diz quais processos num `ProcessoEmOutroSistemaWarning`, quando a pagina registra a mudanca; sem o aviso, a duvida continua.
 
 Um PDF que ja esta na pasta nao e pedido de novo: repetir a chamada baixa so o que falta. **Tambem existem na 0.7.0 as versoes no singular** (`baixar_acordao`, `baixar_acordao_por_processo`, `baixar_sentenca` e `baixar_inteiro_teor`), que recebem os codigos de uma decisao e devolvem o caminho. Elas sairam na `main` `[unreleased]`: use as de lote, que valem nas duas versoes e aceitam uma tabela de uma linha.
 
@@ -479,8 +481,9 @@ Na familia eSAJ, `auto_chunk=True` divide todo periodo de mais de um ano-calenda
 
 ```python
 tjdft = jus.scraper('tjdft')
-df = tjdft.cjsg('dano moral', retomada='coletas/tjdft')   # interrompida...
-df = tjdft.cjsg('dano moral', retomada='coletas/tjdft')   # ...continua dali
+filtros = dict(data_julgamento_inicio='01/01/2025', data_julgamento_fim='31/01/2025', tamanho_pagina=40)
+df = tjdft.cjsg('"golpe do pix"', **filtros, retomada='coletas/tjdft')   # interrompida...
+df = tjdft.cjsg('"golpe do pix"', **filtros, retomada='coletas/tjdft')   # ...continua dali
 ```
 
 Cada pagina (ou processo, no `cpopg`/`cposg`) e gravada na pasta, num banco `retomada.sqlite`. Repetir a chamada com os mesmos parametros e a mesma pasta pede so o que falta; uma coleta completa volta sem nenhum pedido.
@@ -500,7 +503,8 @@ Cada pagina (ou processo, no `cpopg`/`cposg`) e gravada na pasta, num banco `ret
 from juscraper.core.exceptions import ColetaParcialError
 
 try:
-    df = tjsp.cjpg('dano moral', data_julgamento_inicio='01/01/2024', data_julgamento_fim='31/12/2024')
+    df = tjsp.cjpg('"golpe do pix"', data_julgamento_inicio='01/01/2024', data_julgamento_fim='31/01/2024',
+                   retomada='cjpg_pix')   # com a pasta, repetir a chamada pede so o que falta
 except ColetaParcialError as erro:
     print(erro)            # o que falta e como pedir so isso
     df = erro.resultado
@@ -526,7 +530,7 @@ O HTTP 401 de uma credencial sua (chave do Datajud, token do JusBR ou do PDPJ) s
 
 ### Novas tentativas e pausa
 
-Todo scraper HTTP tenta ate 3 vezes nos status 403, 429, 500, 502, 503 e 504, com espera crescente e respeito ao `Retry-After`; depois levanta `RetryExhaustedError` (de `juscraper.core.exceptions`). Timeout e conexao caida nao sao repetidos, salvo em alguns portais. Se um scraper levanta `RetryExhaustedError` com 403 ou 429 varias vezes, aumente `sleep_time` no construtor; se continuar, o bloqueio provavelmente e do IP da rede.
+O padrao e tentar ate 3 vezes nos status 403, 429, 500, 502, 503 e 504, com espera crescente e respeito ao `Retry-After`; depois sobe `RetryExhaustedError` (de `juscraper.core.exceptions`). Timeout e conexao caida nao sao repetidos, salvo em alguns portais. Ha scrapers com perfil proprio: JusBR, PDPJ e Datajud nao repetem o 403, e JusBR e PDPJ repetem o timeout (ver `references/agregadores.md`). Se um scraper levanta `RetryExhaustedError` com 403 ou 429 varias vezes, aumente `sleep_time` no construtor; se continuar, o bloqueio provavelmente e do IP da rede.
 
 ---
 
@@ -656,15 +660,15 @@ Ate a 0.6.0, quase todos os nomes antigos eram aceitos com `DeprecationWarning`.
 
 Tambem sairam os filtros que nunca filtraram: `query_type` do TJPA (ligue as palavras com `E`), `especie` do TJRR (filtre a coluna `tipo_decisao`), `jurisdicao` do `cjpg` do TJES (use `comarca`), `tipo_decisoes_monocraticas` do TJBA (`tipo_acordaos=False` traz so as monocraticas) e `method='api'` do TJSP. As colunas `magistrado` do `cjpg` do eSAJ e do TRF6 viraram `relator`.
 
-**Onde a data do filtro nao e a do julgamento:**
+**O nome diz julgamento, mas o filtro e outro (0.7.0):** `data_julgamento_*` age sobre a juntada no TJES (cores do PJe), sobre a publicacao no TJPI, sobre uma data interna do portal no TJPB (o scraper refiltra pelo julgamento) e sobre a disponibilizacao no `cjpg` do TJSP e do TJMS. Diga na metodologia qual data foi usada.
+
+**Onde nao valem os dois pares, `data_julgamento_*` e `data_publicacao_*`, juntos:**
 
 - **Datajud:** `data_ajuizamento_inicio`/`data_ajuizamento_fim`. Ver `references/agregadores.md`.
 - **ComunicaCNJ:** `data_disponibilizacao_inicio`/`data_disponibilizacao_fim`, no DJe.
 - **Falcao:** `data_juntada_inicio`/`data_juntada_fim`.
 - **TJRJ:** rejeita `data_julgamento_*` e `data_publicacao_*`. Use `ano_inicio`/`ano_fim` (granularidade anual).
-- **TJBA, TJMT:** so `data_publicacao_*`. **TJGO** `[unreleased]`: idem.
-- **TJES:** rejeita `data_publicacao_*`.
-- **TJRR, TRF3:** julgamento ou publicacao, um par por busca.
+- **Demais tribunais** (so um dos pares, ou um par por busca): lista em `references/tribunais.md` §"O que vale para todas as buscas".
 
 ---
 
@@ -682,7 +686,8 @@ A `main` unificou nomes. Codigo da 0.7.0 que usa as colunas abaixo precisa de aj
 | TJDFT | `inteiroTeor` (so nas monocraticas) | `inteiro_teor` |
 | TJBA e TJRN | `tipo_decisao` com o rotulo do portal (`'ACORDAO'`, `'Acórdão'`) | `tipo_decisao` com os valores comuns (`'acordao'`); o rotulo vai para `tipo_decisao_portal` |
 | TRF3 `cjsg`, acordaos antigos | o paragrafo do resultado em `inteiro_teor` | `decisao`, com `inteiro_teor` vazio |
-| TJRS | `tribunal` | `nome_tribunal` |
+| TJRS | `tribunal` | `nome_tribunal`; o texto limpo vem na coluna nova `inteiro_teor` (`documento_text` continua) |
+| `download_documents` do JusBR | `numero_processo` | `processo`, com a mascara do CNJ |
 
 As datas do eSAJ, que na 0.7.0 vem como texto, sao `datetime.date` na `main`. As buscas ganham `tipo_decisao` com os mesmos valores em todo tribunal (`acordao`, `monocratica`, `sentenca`...) e `instancia` (`segundo_grau` ou `turma_recursal`); o rotulo do portal fica em `tipo_decisao_portal`.
 
@@ -692,5 +697,14 @@ As datas do eSAJ, que na 0.7.0 vem como texto, sao `datetime.date` na `main`. As
 | `data_julgamento_*` no `cjpg` do TJSP e do TJMS | `data_disponibilizacao_*` |
 | `data_julgamento_*` no TJES (cores do PJe) | `data_juntada_*` |
 | `data_julgamento_*` no TJPI | `data_publicacao_*` |
+
+**Padroes que mudam:** a mesma chamada pode trazer outra coisa na `main`.
+
+| Onde | Padrao na 0.7.0 | Padrao na `main` |
+|---|---|---|
+| `base` do STF | `'decisoes'` (monocraticas) | `'acordaos'` |
+| `tipo` do TJRO | `['EMENTA']` | `['EMENTA', 'ACÓRDÃO']` |
+| `tipo_documento` do `cjpg` do TJTO | `'acordaos'` | `'sentencas'` |
+| `tamanho_pagina` | TJBA, TJDFT, TJMG e TRF3, 10; TJES, 20 | TJBA e TJES, 250; TJDFT, 40; TJMG e TRF3, 50 |
 
 `segundo_grau`/`turmas_recursais` valem tambem em TJES, TJGO, TJPA, TJRJ, TJSC, TJTO, TRF2, TRF3 e TRF4 (e no TJBA, que ja os tinha). No TJRJ, o padrao passa a ser todos os anos, competencias e origens.

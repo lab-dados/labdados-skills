@@ -135,10 +135,12 @@ Os metadados de processo dos tres continuam no Datajud. O **TJGO** nao tem scrap
 
 **Auto-completar datas parciais `[v0.4.0+]`:** quando o usuario informa apenas `data_*_inicio`, `data_*_fim` vira a data atual. Quando informa apenas `data_*_fim`, `data_*_inicio` vira `01/01/1990` (menos no STF, que deixa a ponta aberta). Um `UserWarning` sugere passar a data explicitamente.
 
+**Mais de uma palavra em `pesquisa`:** a maioria dos portais exige todas; TJBA, TJES, TJRO, TJTO e Falcao aceitam qualquer uma (medicao do juscraper em 12/2026). Ponha a expressao entre aspas (no TJPB, elas nao mudam a busca). Antes de juntar ou comparar tribunais, leia `references/varios-tribunais.md` §"Os portais nao sao iguais", que vale nas duas versoes.
+
 **Tribunais que nao aceitam os dois tipos de data:**
 
 - **TJBA** e **TJMT**: so `data_publicacao_*`.
-- **TJES**, **TJPB**, **TJPE**, **TJPI**, **TJRN**, **TJRO** e **TJTO**: so `data_julgamento_*`. No TJES, no TJPB e no TJPI, o portal aplica o filtro a outra data (ver cada um).
+- **TJSP**, **TJES**, **TJPB**, **TJPE**, **TJPI**, **TJRN**, **TJRO** e **TJTO**: so `data_julgamento_*`. No TJES, no TJPB e no TJPI, o portal aplica o filtro a outra data (ver cada um).
 - **TJRR** e **TRF3**: um par por busca.
 - **TJRJ**: nenhum dos dois; a granularidade e anual, com `ano_inicio`/`ano_fim`.
 - **TJGO** `[unreleased]`: so `data_publicacao_*`.
@@ -194,8 +196,8 @@ scraper.cjsg(
     juiz_prolator=None,               # id de listar_juizes_prolatores(), ou lista [v0.7.0+]
     data_julgamento_inicio=None,      # aceita DD/MM/AAAA, AAAA-MM-DD, etc.
     data_julgamento_fim=None,
-    data_publicacao_inicio=None,
-    data_publicacao_fim=None,
+    data_publicacao_inicio=None,      # nao no TJSP (TypeError)
+    data_publicacao_fim=None,         # nao no TJSP
     origem='T',                       # 'T' (2o grau) ou 'R' (turma recursal); no TJSP, baixar_sg
     tipo_decisao='acordao'            # 'acordao' ou 'monocratica'
 )
@@ -207,7 +209,7 @@ scraper.cjsg(
 
 **Auto-chunk para janelas longas `[v0.3.0+]`:** o eSAJ so aceita ate um ano por busca. Um periodo maior em `data_julgamento_*` e dividido em anos-calendario, e as partes sao juntadas sem repeticao. Se um ano falha, os demais sao baixados e, no fim, sobe `ColetaParcialError`, com o que veio em `.resultado`. Com `auto_chunk=False`, o periodo longo levanta `ValueError`. Veja `references/tjsp.md` para detalhes.
 
-**Acordaos em PDF:** `baixar_acordaos` em TJSP, TJCE e TJMS `[v0.6.0+]`; `baixar_acordaos_por_processo` em TJSP e TJAC `[v0.6.0+]` e em TJAL e TJAM `[v0.7.0+]`. Segundo a documentacao do juscraper, o portal do TJCE nao entregava nenhum PDF em 24 e 25/12/2026.
+**Acordaos em PDF:** `baixar_acordaos` em TJSP, TJCE e TJMS, e `baixar_acordaos_por_processo` em TJSP, TJAC, TJAL e TJAM. Versoes, e o aviso sobre o TJCE, em `references/api.md` §"Baixar o inteiro teor".
 
 **`cpopg` de TJAC, TJAL, TJAM e TJCE `[v0.7.0+]`:** as mesmas tabelas do TJSP (ver `references/tjsp.md` §Retorno). Processo que esta em outro sistema nao aparece no eSAJ e sai `nao_encontrado`: o eproc no TJAC, o Projudi no TJAM, o PJe no TJCE.
 
@@ -230,7 +232,7 @@ tjrs.cjsg(
 )
 ```
 
-`[unreleased]` `buscar_em` e `numero_processo`, e o nome em `classe`, `orgao_julgador` e `relator`. Com `buscar_em='inteiro_teor'`, o portal nao acha as decisoes do eproc, que comecam em 2019.
+`[unreleased]` Na `main`, o `cjsg` ganha `buscar_em` e `numero_processo`, e `classe`, `orgao_julgador` e `relator` aceitam o nome. Com `buscar_em='inteiro_teor'`, o portal nao acha as decisoes do eproc, que comecam em 2019.
 
 ### TJPR
 
@@ -244,7 +246,7 @@ tjpr.cjsg(
 )
 ```
 
-A busca padrao procura na ementa e deixa de fora as monocraticas sem ementa. `[unreleased]` `buscar_em='inteiro_teor'`, `numero_processo` e `incluir_inteiro_teor=True` (coluna `inteiro_teor`, sem pedido a mais).
+A busca padrao procura na ementa e deixa de fora as monocraticas sem ementa. `[unreleased]` Na `main`, o `cjsg` ganha `buscar_em='inteiro_teor'`, `numero_processo` e `incluir_inteiro_teor=True` (coluna `inteiro_teor`, sem pedido a mais).
 
 ### TJDFT
 
@@ -255,7 +257,7 @@ tjdft.cjsg(
     sinonimos=True,
     espelho=True,
     buscar_em='ementa',                 # [v0.6.0+] 'inteiro_teor' soma o texto completo ao espelho
-    tamanho_pagina=10,                  # ate 40; 40 e o padrao na main
+    tamanho_pagina=40,                  # o maximo e o padrao na main; o da 0.7.0 e 10
     data_julgamento_inicio=None, data_julgamento_fim=None,
     data_publicacao_inicio=None, data_publicacao_fim=None
 )
@@ -276,7 +278,7 @@ tjes.cjsg(
     classe=None,
     jurisdicao=None, assunto=None,      # jurisdicao: 'Tribunal de Justiça' ou 'Turma Recursal'
     ordenacao=None,                     # ex.: 'dt_juntada desc'; None = relevancia
-    tamanho_pagina=20,                  # 250 e o padrao na main
+    tamanho_pagina=250,                 # o padrao na main; o da 0.7.0 e 20
     data_julgamento_inicio=None, data_julgamento_fim=None,
 )
 # cjpg usa core='pje1g' e tem comarca= [v0.7.0+] no lugar de jurisdicao
@@ -323,7 +325,7 @@ tjba.cjsg(
     turmas_recursais=True,
     tipo_acordaos=True,                 # False traz so o que o portal rotula de monocratica
     ordenado_por='dataPublicacao',      # ou 'relevancia'
-    tamanho_pagina=10,                  # 250 e o padrao na main
+    tamanho_pagina=250,                 # o padrao na main; o da 0.7.0 e 10
     auto_chunk=True                     # [v0.6.0+] teto de 10.000: divide por data de publicacao
 )
 ```
@@ -523,7 +525,7 @@ with jus.scraper('tjgo') as tjgo:       # fecha a janela do Chrome no fim
         data_publicacao_inicio=None,    # DD/MM/AAAA ou AAAA-MM-DD
         data_publicacao_fim=None
     )
-    df = tjgo.baixar_acordaos(df, 'pdfs')
+    df = tjgo.baixar_acordaos(df.head(5), 'pdfs')   # um pedido por decisao: filtre antes
 ```
 
 - Use um scraper so para varias buscas. Muitas aberturas seguidas do Chrome bloqueiam o IP por uns 15 minutos.
@@ -544,7 +546,7 @@ tjmg.cjsg(
     paginas=range(1, 4),
     pesquisar_por='ementa',             # 'ementa' ou 'acordao' (inteiro teor)
     order_by=2,                         # 2 data julgamento / 1 data publicacao / 0 precisao
-    tamanho_pagina=10,                  # 10, 20 ou 50; 50 e o padrao na main e poupa pedidos
+    tamanho_pagina=50,                  # 10, 20 ou 50; 50 poupa pedidos e e o padrao na main (0.7.0: 10)
     orgao_julgador=None,                # [v0.7.0+] nome, ou lista: '1ª CÂMARA CÍVEL'
     relator=None,                       # [v0.7.0+] nome, ou lista
     classe=None,                        # [v0.7.0+] nome, ou lista
@@ -620,7 +622,7 @@ df = trf4.cjsg(
     so_precedentes_relevantes=False,
     agrupar_resultados=False            # no site do TRF4 vem marcado, e a contagem de la sai menor
 )
-df = trf4.baixar_acordaos(df, 'docs')   # HTML
+df = trf4.baixar_acordaos(df.head(5), 'docs')   # HTML; um pedido por decisao: filtre antes
 ```
 
 - **O que ha no acervo** (documentacao do juscraper, 26/12/2026): TRF2, 933.677 documentos desde maio de 2018, com volume cheio so a partir de 2020; TRF4, 5.518.071 desde 1989, com volume cheio a partir de 2007. Uma serie do TRF2 que atravesse 2018 a 2020 mostra a troca de sistema, e nao o movimento do tribunal.
@@ -628,7 +630,9 @@ df = trf4.baixar_acordaos(df, 'docs')   # HTML
 - Monocraticas nao tem ementa e so aparecem com a busca no inteiro teor, o padrao.
 - A coluna `decisao` traz o texto das monocraticas e, nos acordaos, so o resultado.
 
-### TRF1 e TRF3 — `cpopg` e `cposg`; TRF5 — `cpopg` `[v0.4.0+]`
+### TRF1 e TRF3 — `cpopg` e `cposg`; TRF5 — `cpopg`
+
+`cpopg` `[v0.4.0+]`, mas no TRF1 so a 0.7.0 funciona; `cposg` do TRF3 `[v0.6.0+]` e do TRF1 `[v0.7.0+]`.
 
 ```python
 trf1 = jus.scraper('trf1')   # ou 'trf3', 'trf5'
@@ -637,7 +641,7 @@ df = trf1.cpopg(
     download_pecas=True,
     diretorio='dados/trf1_pecas'
 )
-df2 = trf1.cposg('1003063-27.2023.4.01.3304')   # [v0.7.0+] no TRF1, [v0.6.0+] no TRF3; extra tls
+df2 = trf1.cposg('1003063-27.2023.4.01.3304')   # extra tls
 ```
 
 **Construtor:** `(verbose=0, download_path=None, sleep_time=1.0)`.
@@ -752,7 +756,7 @@ Acordaos do STM, pela aba de jurisprudencia da Consulta Judicial Unificada da Ju
 stm = jus.scraper('stm')          # sleep_time=1.0 entre paginas
 df = stm.cjsg(
     pesquisa='peculato',          # aceita os operadores do portal: E (padrao), OU, NÃO, aspas, * e ?
-    paginas=None,                 # 100 documentos por pagina; None baixa todas
+    paginas=1,                    # 100 documentos por pagina; None baixa todas
     buscar_em='ementa',           # 'ementa' | 'inteiro_teor' | 'numero' (numero do processo)
     classe=None,                  # valor exibido pelo portal: 'APELAÇÃO'
     relator=None,                 # 'CARLOS VUYK DE AQUINO'
@@ -762,7 +766,7 @@ df = stm.cjsg(
     data_julgamento_inicio=None, data_julgamento_fim=None,   # DD/MM/AAAA ou AAAA-MM-DD
     data_publicacao_inicio=None, data_publicacao_fim=None,
 )
-df = stm.baixar_inteiros_teores(df, 'pdfs')    # [v0.7.0+] caminho_inteiro_teor, motivo_falha
+df = stm.baixar_inteiros_teores(df.head(5), 'pdfs')    # [v0.7.0+] caminho_inteiro_teor, motivo_falha
 ```
 
 **Retorna:** uma linha por acordao, do julgamento mais recente para o mais antigo, com `processo`, `classe`, `relator`, `relator_acordao`, `revisor`, `assunto`, `data_autuacao`, `data_julgamento`, `data_publicacao`, `ementa`, `url_inteiro_teor`, `id_documento` e `modais`. Busca sem resultados devolve o DataFrame vazio com as mesmas colunas.
@@ -815,7 +819,7 @@ with jus.scraper('tse') as tse:
         data_julgamento_fim='31/12/2024',
         paginas=1
     )
-    df = tse.baixar_inteiros_teores(df, 'pdfs')
+    df = tse.baixar_inteiros_teores(df.head(5), 'pdfs')   # 10 s por decisao
 ```
 
 - **Monocraticas e sentencas so vem com `tipo_decisao`** (`'Decisão monocrática'`, por exemplo); o texto delas ja sai em `inteiro_teor`. Nos acordaos, `decisao` e so o resultado, e o texto esta no PDF.
@@ -847,7 +851,7 @@ Convencao da skill: cada tribunal pode ter sua propria reference a medida que es
 
 6. **Formatos de data:** `DD/MM/AAAA`, `DD-MM-AAAA`, `AAAA-MM-DD`, `AAAA/MM/DD` e objetos `datetime.date`/`datetime.datetime`.
 
-7. **Filtros parciais auto-completam `[v0.4.0+]`:** informar apenas `data_*_inicio` ou apenas `data_*_fim` faz o outro lado virar respectivamente "hoje" ou `01/01/1990`. Emite `UserWarning`.
+7. **Filtros parciais auto-completam `[v0.4.0+]`:** informar apenas `data_*_inicio` ou apenas `data_*_fim` faz o outro lado virar respectivamente "hoje" ou `01/01/1990` (menos no STF, que deixa a ponta aberta). Emite `UserWarning`.
 
 8. **`method='api'` do TJSP saiu** — a API do TJSP deixou de devolver processos. Chame `cpopg`/`cposg` sem `method` (ver `references/tjsp.md`).
 

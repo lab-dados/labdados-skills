@@ -216,10 +216,13 @@ específicos que não têm código dedicado:
 ```python
 # 1. Frame amostral via um ou mais códigos selectable
 #    (ex: Suplementar, planos de saude: medicamentos, insumos, tratamento, home care)
-df = s.cjpg(assunto=['6715', '6718', '6717', '6926'], paginas=None,
-            data_julgamento_inicio='01/01/2022', data_julgamento_fim='31/12/2022')
+filtros = dict(pesquisa='TEA OR autismo OR TDAH',   # o portal já filtra: menos páginas
+               assunto=['6715', '6718', '6717', '6926'],
+               data_julgamento_inicio='01/01/2022', data_julgamento_fim='31/12/2022')
+print(s.cjpg(**filtros, count_only=True))           # conte antes
+df = s.cjpg(**filtros, paginas=None, retomada='cjpg_suplementar_2022')
 
-# 2. Filtro pós-coleta com regex no texto da decisão ('inteiro_teor' na main [unreleased])
+# 2. Conferência pós-coleta com regex no texto da decisão ('inteiro_teor' na main [unreleased])
 df_filtro = df[df['decisao'].str.contains(r'\b(?:TEA|autismo|TDAH)\b',
                                           case=False, regex=True)]
 ```
@@ -256,13 +259,11 @@ for ramo, item in hits[:20]:
    **sistemático** (por variação de redação).
 4. Outros tribunais (TJRJ, TJMG, TJPR etc.) têm suas próprias árvores,
    derivadas da Tabela CNJ mas com extensões locais. Este arquivo
-   cobre apenas o TJSP.
+   cobre apenas o TJSP. Para os outros tribunais eSAJ (TJAC, TJAL, TJAM,
+   TJCE e TJMS), `listar_assuntos()` já devolve a árvore como DataFrame.
 
 ## Trabalho futuro (issues)
 
 - Coletar equivalentes para TJRJ, TJMG, TJPR, TJRS e demais TJs
   suportados pelo juscraper.
 - Padronizar a saída: mesmo schema JSON para todos.
-
-Para os outros tribunais eSAJ (TJAC, TJAL, TJAM, TJCE e TJMS), `listar_assuntos()`
-já devolve a árvore como DataFrame.

@@ -104,8 +104,8 @@ corrigidos na 0.6.0 e na 0.7.0: se aparecerem, atualize o juscraper.
   `api.md`), com `motivo_falha`.
 - Os dois aceitam `retomada='pasta'`.
 
-`[unreleased]` Na `main`, `id_processo` passa a `processo` e `vara` a
-`orgao_julgador`; `data_distribuicao` sai so com a data, em `datetime.date`; todas
+`[unreleased]` Na `main`, `id_processo` passa a `processo`, `vara` a
+`orgao_julgador` e, no `cjpg`, `decisao` a `inteiro_teor`; `data_distribuicao` sai so com a data, em `datetime.date`; todas
 as tabelas trazem `id_cnj` e `cd_processo`, e e por eles que se faz a juncao;
 `outro_sistema` marca o processo que saiu do eSAJ. `tjsp.vinculos(processos)` lista
 os recursos e cumprimentos de cada processo (`varios-tribunais.md`).
@@ -218,8 +218,9 @@ raspagens do primeiro grau:
   ```
 
   Com intervalo maior que um ano, `paginas` tem de ser `None`: uma lista de
-  paginas levanta `ValueError`, porque nao diria de qual janela. O mesmo vale
-  para `auto_chunk=False`.
+  paginas levanta `ValueError`, porque nao diria de qual janela.
+  `auto_chunk=False` nesse intervalo tambem levanta `ValueError`, porque o portal
+  recusa a busca.
 
   **A dedup entre janelas e por decisao** (`cd_documento` no `cjpg`,
   `cd_acordao` no `cjsg`) `[v0.7.0+]`: as varias decisoes de um processo ficam.

@@ -42,7 +42,7 @@ Verifique se `juscraper` esta instalado:
 | Salvar em parquet (`df.to_parquet`) | `pip install pyarrow` (nao vem nas dependencias base) |
 | Recursos `[unreleased]` (so na `main`) | `pip install "git+https://github.com/jtrecenti/juscraper.git"` |
 
-Os extras `waf`, `stf`, `govbr`, `tjmg` e `firefox` sairam na 0.7.0, e o pip nao falha com um extra que nao existe: instala sem ele e so avisa. A chamada que precisa de um extra ausente levanta `ExtraAusenteError` (um `ImportError`), com o comando de instalacao na mensagem.
+Os extras `waf`, `stf`, `govbr`, `tjmg` e `firefox` sairam na 0.7.0, e o pip instala sem eles, so com um aviso (equivalencias em `references/api.md` §Instalacao). A chamada que precisa de um extra ausente levanta `ExtraAusenteError` (um `ImportError`), com o comando de instalacao na mensagem.
 
 Prefira o [uv](https://docs.astral.sh/uv/): `uv add juscraper` num projeto com `pyproject.toml`, `uv venv` + `uv pip install juscraper` fora dele; vale para todo `pip install` da skill e das references. O pacote fica no `.venv`: rode o Python e o `playwright install chromium` com `uv run`. Sem o uv, sugira instala-lo ou siga com o pip.
 
@@ -93,10 +93,10 @@ Prefira o [uv](https://docs.astral.sh/uv/): `uv add juscraper` num projeto com `
 ### Passo 2: Qual tribunal?
 
 - Se o usuario especificou um **tribunal estadual** com scraper (ver a lista abaixo; o **TJMG** requer o extra `captcha`) → use o scraper direto. O **TJGO** so existe na `main` `[unreleased]`.
-- Se o usuario especificou um **tribunal federal** → `cpopg` direto em TRF1, TRF5 e TRF6, ou o Datajud para metadados. O `cpopg` do TRF3 existe, mas, segundo a documentacao do juscraper, o portal o bloqueia desde 15/11/2026, e toda linha sai `bloqueio_anti_bot`: para o 1o grau da 3a Regiao, use JusBR ou PDPJ. Jurisprudencia: `cjsg` no TRF3; no TRF2 e no TRF4, `[unreleased]`. Para baixar pecas junto com `cpopg`, isso existe em TRF1/TRF3/TRF5 (`download_pecas=True`, `diretorio=...`), nao em TRF6.
+- Se o usuario especificou um **tribunal federal** → `cpopg` direto em TRF1, TRF5 e TRF6, ou o Datajud para metadados. O `cpopg` do TRF3 esta bloqueado pelo portal (tabela acima): toda linha sai `bloqueio_anti_bot`, e o 1o grau da 3a Regiao sai por JusBR ou PDPJ. Jurisprudencia: `cjsg` no TRF3; no TRF2 e no TRF4, `[unreleased]`. Para baixar pecas junto com `cpopg`, isso existe em TRF1/TRF3/TRF5 (`download_pecas=True`, `diretorio=...`), nao em TRF6.
 - Se o usuario pediu **jurisprudencia do STF** → use o scraper `stf` (`listar_decisoes`/`contar_decisoes`). O Datajud tem o alias do STF, mas so devolve metadados de processos, sem ementa nem texto da decisao.
 - Se o usuario pediu **jurisprudencia do STM** → use o scraper `stm` (`cjsg`). O portal recusa IP de datacenter fora do Brasil (`BotChallengeBlockedError`); ver `references/tribunais.md` §STM.
-- Se o usuario pediu **jurisprudencia do TSE ou de um TRE** → na 0.7.0, o juscraper **nao busca** (`cjsg` levanta `NotImplementedError`): o scraper `tse` so baixa o PDF do inteiro teor de decisoes cujo codigo o usuario ja tem. A busca (`cjsg`) existe na `main` `[unreleased]` e abre o Chrome da maquina. Ver `references/tribunais.md` §TSE. Para metadados de processos eleitorais, use o Datajud.
+- Se o usuario pediu **jurisprudencia do TSE ou de um TRE** → na 0.7.0, o juscraper **nao busca** (`cjsg` levanta `NotImplementedError`), so baixa o PDF pelo codigo da decisao; a busca e `[unreleased]` e abre o Chrome da maquina. Ver `references/tribunais.md` §TSE. Para metadados de processos eleitorais, use o Datajud.
 - Se o tribunal estadual nao tem scraper direto (TJAP, TJMA e TJSE) → use **Datajud** para metadados ou **JusBR**/**PDPJ** para consultar por CNJ e baixar documentos.
 - Para jurisprudencia sem tribunal especificado → TJSP e o maior e mais completo.
 - Para jurisprudencia de 1o grau → apenas TJSP, TJES, TJTO e TJMS suportam `cjpg` (TJMG e TRF4 `[unreleased]`); no TJSP, `cjpg(id_processo=cnj)` busca pelo numero CNJ do processo, nao por ID interno do eSAJ.

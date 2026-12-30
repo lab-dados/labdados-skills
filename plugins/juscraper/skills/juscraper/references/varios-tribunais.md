@@ -28,13 +28,15 @@ except ColetaParcialError as erro:
 ## `jus.cjsg` — a mesma busca em varios tribunais
 
 ```python
-jus.cjsg(['tjdft', 'tjba', 'tjpe'], '"dano moral"', count_only=True)   # conte antes
+tribunais = ['tjsp', 'tjpr', 'tjsc']
+filtros = dict(data_julgamento_inicio='01/01/2025', data_julgamento_fim='31/01/2025')
+
+jus.cjsg(tribunais, '"dano moral"', **filtros, count_only=True)   # conte antes
 
 df = jus.cjsg(
-    ['tjsp', 'tjpr', 'tjsc'],
-    '"dano moral"',
-    data_julgamento_inicio='01/01/2025',
-    data_julgamento_fim='31/01/2025',
+    tribunais, '"dano moral"', **filtros,
+    paginas=1,                      # None traz tudo
+    retomada='cjsg_dano_moral',
 )
 df.groupby('tribunal').size()
 ```
@@ -91,6 +93,7 @@ df = jus.cjpg(
     '"dano moral"',
     data_inicio='01/01/2025',
     data_fim='31/01/2025',
+    paginas=1,                      # None traz tudo
 )
 ```
 
@@ -150,7 +153,7 @@ Uma linha por vinculo; o numero sem vinculo sai com uma linha por consulta feita
 | TRF5, TJPE | processos de 1o grau que citam o numero, sem os recursos |
 | TRF6 | os "Processos relacionados", sem dizer qual e o principal |
 
-- **`sem_vinculo` nao e "processo sem recurso"**: vale so para a consulta da coluna `fonte`, e a pagina do 1o grau pode nao mostrar a apelacao. `nao_informado` tambem nao e: e nao saber. Nunca conte nenhum dos dois como ausencia de recurso.
+- **`sem_vinculo` nao e "processo sem recurso"**: vale so para a consulta da coluna `fonte`, e a pagina do 1o grau pode nao mostrar a apelacao. `nao_informado` quer dizer que nao da para saber se ha vinculo. Nunca conte nenhum dos dois como ausencia de recurso.
 - **Taxas nao se comparam entre tribunais**: cada portal mostra uma parte das ligacoes.
 - **Um nivel so**: para os embargos de um agravo, chame de novo com o numero do agravo.
 - O cumprimento nos mesmos autos nao aparece, porque o numero nao muda.

@@ -4,7 +4,7 @@ Este arquivo registra ate que versao da biblioteca `juscraper` a skill esta alin
 
 ## Alinhamento atual
 
-A skill **v1.6.0** esta alinhada com o `juscraper` **0.7.0** (PyPI, 2026-12-22) e com a `main` no snapshot `9e7868b` (2026-12-30). O texto, os exemplos e os nomes de parametro e de coluna sao os da 0.7.0; o que so existe na `main` aparece com a tag `[unreleased]` (`grep -rn 'unreleased\]' SKILL.md references` lista todos).
+A skill **v1.6.0** esta alinhada com o `juscraper` **0.7.0** (PyPI, 2026-12-22) e com a `main` no snapshot `10b83fe` (2026-12-30). O texto, os exemplos e os nomes de parametro e de coluna sao os da 0.7.0; o que so existe na `main` aparece com a tag `[unreleased]` (`grep -rn 'unreleased\]' SKILL.md references` lista todos).
 
 A 0.6.0 (2026-11-30) e a 0.7.0 tem muitas quebras de compatibilidade: os nomes antigos de parametro que a 0.5.0 aceitava com aviso levantam `TypeError`, os extras `[tjmg]`, `[waf]`, `[stf]` e `[govbr]` mudaram de nome, `auth_firefox()` saiu, e os scrapers do TJAP e do TJGO sairam (o do TJGO voltou na `main`). Codigo escrito para a 0.5.0 ou anterior: ver `api.md` §"Codigo escrito para versoes antigas". O guia de migracao completo e o `docs/api-conventions.md` do repositorio.
 
@@ -16,7 +16,7 @@ Para confirmar a versao instalada no ambiente do usuario: `python -c "import jus
 
 | Skill | juscraper release | Snapshot de referencia | Principais inclusoes |
 |---|---|---|---|
-| 1.6.0 | 0.7.0 (2026-12-22) + `main` | tag `v0.7.0` e `9e7868b` (main) | Skill inteira revista para a 0.7.0, com parametros, colunas, extras e excecoes conferidos no codigo das duas versoes, sem pedido aos portais. Da 0.6.0: STM e TSE, `cjpg` do TJMS, `cposg` do TRF3, downloads de acordaos e sentencas do eSAJ, `buscar_em`, divisao por data nos portais com teto. Da 0.7.0: `retomada=` no lugar de `checkpoint_dir`/`resume`, `cpopg` de TJAC/TJAL/TJAM/TJCE, `cposg` do TRF1, processos, sessoes e pautas do STM, `fonte="eproc"` no TJSP, extras `navegador`/`tls`/`captcha`, fim dos aliases, saida de TJAP e TJGO. `[unreleased]`: TRF2, TRF4, TJGO de volta, busca do TSE, agregador CNJ, `cpopg` do TJMS, `cposg` de todo o eSAJ, `vinculos`, `jus.cjsg` e as demais funcoes de varios tribunais, metodos novos do STF, `count_only` em toda busca, nomes de coluna unificados |
+| 1.6.0 | 0.7.0 (2026-12-22) + `main` | tag `v0.7.0` e `10b83fe` (main) | Skill inteira revista para a 0.7.0, com parametros, colunas, extras e excecoes conferidos no codigo das duas versoes, sem pedido aos portais. Da 0.6.0: STM e TSE, `cjpg` do TJMS, `cposg` do TRF3, downloads de acordaos e sentencas do eSAJ, `buscar_em`, divisao por data nos portais com teto. Da 0.7.0: `retomada=` no lugar de `checkpoint_dir`/`resume`, `cpopg` de TJAC/TJAL/TJAM/TJCE, `cposg` do TRF1, processos, sessoes e pautas do STM, `fonte="eproc"` no TJSP, extras `navegador`/`tls`/`captcha`, fim dos aliases, saida de TJAP e TJGO. `[unreleased]`: TRF2, TRF4, TJGO de volta, busca do TSE, agregador CNJ, `cpopg` do TJMS, `cposg` de todo o eSAJ, `vinculos`, `jus.cjsg` e as demais funcoes de varios tribunais, metodos novos do STF, `count_only` em toda busca, nomes de coluna unificados |
 | 1.5.7 | 0.5.0 (2026-10-21) + `main` | `38ccf44` (main) | Sem mudanca de cobertura (o `src/` e o mesmo do `2fcfaf2`). STM e TSE entram nos trechos escritos a mao que paravam no STF: a tabela "scrapers diretos vs agregadores" e as linhas de `cjsg` da `SKILL.md`, a lista de siglas, os construtores e a disponibilidade do `cjsg` na `references/api.md`, o alias do Datajud na `references/agregadores.md` e o `grep` de siglas da secao "Verificacao" abaixo, que tambem nao citava `falcao`. |
 | 1.5.6 | 0.5.0 (2026-10-21) + `main` | `2fcfaf2` (main) | Cobertura regenerada: scrapers novos do STM (`cjsg`) e do TSE (`baixar_inteiro_teor`/`baixar_inteiros_teores` e catalogos, sem busca), `cjpg` e `baixar_sentenca`/`baixar_sentencas` no TJMS, todos `[unreleased]` |
 | 1.5.5 | 0.5.0 (2026-10-21) + `main` | wheel do PyPI, tag `v0.5.0` e `30eb73c` (main) | Cobertura regenerada: `cposg` do TRF3 e `baixar_acordao`/`baixar_acordaos` em TJCE e TJMS, `[unreleased]`. Resto da 0.5.0 revisto: JusBR e PDPJ com o mesmo token, carregado de `PDPJ_JWT` ou do cache do `auth_govbr()` (extra `govbr`); `motivo_falha` por linha; `politica=` em JusBR, PDPJ, Datajud e TRF3; `numero_processo` no ComunicaCNJ; `with_text`/`with_binary` keyword-only no PDPJ. Corrigidas a afirmacao de que JusBR e PDPJ usam tokens distintos e a de que o PDPJ aceita token vencido |
@@ -39,7 +39,7 @@ Ao longo das references, recursos novos ganham tags inline:
 
 | Tag | Significado | Acao para o usuario |
 |---|---|---|
-| (sem tag) | Disponivel desde versoes antigas (v0.1.x/v0.2.x), estavel no PyPI | `pip install juscraper` resolve |
+| (sem tag) | Vale na 0.7.0; em versoes anteriores, pode nao existir ou ter outro nome | `pip install -U juscraper` resolve |
 | `[v0.3.0+]` | Adicionado na v0.3.0 (estavel no PyPI hoje) | `pip install juscraper>=0.3.0` |
 | `[v0.4.0+]` | Adicionado na v0.4.0 (PyPI, 2026-09-15) | `pip install -U 'juscraper>=0.4.0'` |
 | `[v0.5.0+]` | Adicionado na v0.5.0 (PyPI, 2026-10-21) | `pip install -U 'juscraper>=0.5.0'` |
@@ -93,7 +93,8 @@ Em ordem de menor para maior risco:
 4. `references/agregadores.md` — se houver agregador novo ou metodo novo em agregador existente.
 5. `references/tjsp.md` — se houver especificidade nova do TJSP.
 6. `SKILL.md` — atualizar a nota de versao no topo, frontmatter `description` se mudou a contagem de tribunais/agregadores, secao de roteamento e tratamento de erros.
-7. `.claude-plugin/marketplace.json` — bump da `version` da skill e atualizar a `description`.
+7. `references/varios-tribunais.md`, `references/decisoes-e-processos.md` e `references/assuntos-tjsp.md` — rodar `grep -rn 'unreleased\]' SKILL.md references` e rever cada nota: o que saiu na release perde a marca ou vira `[vX.Y.Z+]`.
+8. `.claude-plugin/marketplace.json` — bump da `version` da skill e atualizar a `description`.
 
 ### 4. Verificacao
 

@@ -25,7 +25,10 @@ e para os dados do recurso, use o `cposg`. As decisoes do eproc
 
 O `cpopg` aceita a lista inteira de processos e faz alguns pedidos por processo:
 a busca, a pagina e a lista de movimentacoes. Se so interessam os dados
-cadastrais, passe `baixar_movimentacoes=False`, que poupa pedidos. Entre eles ha a
+cadastrais, passe `baixar_movimentacoes=False`, que poupa pedidos. Decida antes de
+comecar: se a pesquisa precisa da data da sentenca ou da duracao do processo (ver
+"Data da sentenca"), deixe `baixar_movimentacoes=True`, porque trocar depois e outra
+coleta, em outra pasta, que consulta todos os processos de novo. Entre os pedidos ha a
 pausa do construtor (`sleep_time`): com 3 s, conte em horas a coleta de mil
 processos. Passe `retomada='pasta'` `[v0.7.0+]`: se a coleta parar, repetir a mesma
 chamada consulta so o que falta.

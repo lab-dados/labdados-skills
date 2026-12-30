@@ -13,7 +13,7 @@ Adicionado:
 
 Modificado:
 
-- `juscraper` (plugin 1.6.0): a skill inteira passa a descrever a 0.7.0 do PyPI (22/12/2026) e a `main` de 30/12/2026 (`9e7868b`); antes, descrevia a 0.5.0. Quem tem uma versao anterior do pacote precisa atualiza-lo: a 0.7.0 tirou os nomes antigos de parametros e de extras.
+- `juscraper` (plugin 1.6.0): a skill inteira passa a descrever a 0.7.0 do PyPI (22/12/2026) e a `main` de 30/12/2026 (`10b83fe`); antes, descrevia a 0.5.0. Quem tem uma versao anterior do pacote precisa atualiza-lo: a 0.7.0 tirou os nomes antigos de parametros e de extras.
   - Extras: `navegador`, `captcha` e `tls`, no lugar de `waf`, `stf`, `govbr` e `tjmg`. O `auth_firefox()` e o extra `firefox` sairam.
   - Falhas: a coleta que para no meio levanta `ColetaParcialError`, com o que veio em `.resultado`, tambem no Datajud, que antes avisava e devolvia menos. `references/api.md` tem uma secao para codigo escrito para versoes antigas e outra para o que muda na `main`.
   - Downloads: so os metodos de lote sao ensinados; os no singular ainda existem na 0.7.0 e sairam na `main` (jtrecenti/juscraper#1615).

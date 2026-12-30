@@ -300,7 +300,7 @@ O construtor dos dois aceita `politica=`, que ajusta campo a campo os perfis `"l
 pdpj = jus.scraper('pdpj', politica={'documento': {'timeout': 120, 'max_retries': 3}})
 ```
 
-Campos (os de `juscraper.core.http.RequestPolicy`): `timeout` (segundos ou `(conexao, leitura)`), `max_retries` (tentativas, inclusive a primeira), `base_backoff`, `max_backoff`, `max_retry_after`, `retryable_statuses`, `retry_on_timeout`, `retry_on_connection_error`. Os defaults de cada perfil estao em `jus.scraper('pdpj').perfis_http` (ou `'jusbr'`): na 0.7.0, 6 tentativas, 30 s na listagem e 60 s no documento. O 403 fica fora do retry de proposito: a API o usa para negar um documento isolado, como um sigiloso. Muitos `motivo_falha="timeout"` pedem um `timeout` maior no perfil correspondente.
+Campos (os de `juscraper.core.http.RequestPolicy`): `timeout` (segundos ou `(conexao, leitura)`), `max_retries` (tentativas, inclusive a primeira), `base_backoff`, `max_backoff`, `max_retry_after`, `retryable_statuses`, `retry_on_timeout`, `retry_on_connection_error`. Os defaults de cada perfil estao em `jus.scraper('pdpj').perfis_http` (ou `'jusbr'`): na 0.7.0, 6 tentativas, 30 s na listagem e 60 s no documento no PDPJ; 3 tentativas, 15 s e 30 s no JusBR. O 403 fica fora do retry de proposito: a API o usa para negar um documento isolado, como um sigiloso. Muitos `motivo_falha="timeout"` pedem um `timeout` maior no perfil correspondente.
 
 ---
 
@@ -441,14 +441,11 @@ docs = pdpj.documentos(['1000149-71.2024.8.26.0346', '...'])
 texts = pdpj.download_documents(docs, max_docs_per_process=20)
 
 # Caminho B: busca por parte/OAB e depois baixa pecas
-processos = pdpj.pesquisa(
-    nome_parte='Joao da Silva',
-    tribunal='TJSP',
-    instancia='PRIMEIRO_GRAU',
-    paginas=range(1, 3)
-)
+filtros = dict(nome_parte='Joao da Silva', tribunal='TJSP', instancia='PRIMEIRO_GRAU')
+pdpj.contar(**filtros)       # conte antes: nome comum traz muitos homonimos
+processos = pdpj.pesquisa(**filtros, paginas=range(1, 3))
 docs = pdpj.documentos(processos['numero_processo'].tolist())   # 'processo' na main [unreleased]
-texts = pdpj.download_documents(docs)
+texts = pdpj.download_documents(docs, max_docs_per_process=20, retomada='pdpj_docs')
 ```
 
 ### PDPJ vs JusBR — qual usar?
