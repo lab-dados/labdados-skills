@@ -26,7 +26,7 @@ Removido:
 Corrigido:
 
 - `juscraper`: os limites do `cpopg` e do `cposg` do TJSP na 0.5.0 (movimentacoes vazias, um processo por vez) nao existem mais, e o exemplo de juncao com o `cjpg` passa a consultar a lista inteira.
-- `juscraper`: os exemplos de `references/assuntos-tjsp.md` usavam `assuntos=`, que a 0.7.0 recusa, um caminho de arquivo com erro de sintaxe e um codigo agrupador, que nao traz resultado.
+- `juscraper`: os exemplos de `references/assuntos-tjsp.md` usavam `assuntos=`, que a 0.7.0 recusa, um caminho de arquivo com erro de sintaxe e um codigo agrupador, que nao traz resultado. A arvore do ramo da saude misturava os codigos da rede publica e dos planos de saude: 6688 e medicamento na rede publica, e nao na suplementar (6715). O codigo 10070, citado como "Saude" do TJSP, nao existe na arvore.
 
 ## [1.20.0] - 2026-12-30
 

@@ -146,7 +146,7 @@ Para juntar a base do `cjpg` ou do `cjsg` aos dados do `cpopg` de cada processo,
 Para estimar volume antes de baixar sentencas, use `count_only=True`:
 
 ```python
-n = tjsp.cjpg(pesquisa='fornecimento medicamento', assunto=10070, count_only=True)
+n = tjsp.cjpg(pesquisa='fornecimento medicamento', assunto=[6688, 6715], count_only=True)
 ```
 
 Retorna `int`; `paginas` e ignorado com `UserWarning`. Com `auto_chunk=True`, janelas longas sao somadas sem dedup, entao a contagem pode divergir de `len(tjsp.cjpg(...))`.

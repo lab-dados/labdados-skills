@@ -6,7 +6,7 @@ Nomes, padroes e colunas da **0.7.0** (PyPI). O que so vale na `main` esta marca
 
 ```bash
 pip install -U juscraper                                              # PyPI (recomendado)
-pip install -U 'juscraper[navegador]' && playwright install chromium  # Playwright: STF, auth_govbr() e TJPE cpopg quando o portal desafia
+pip install -U 'juscraper[navegador]' && playwright install chromium  # Playwright: auth_govbr(), e STF e TJPE cpopg quando o portal desafia
 pip install -U 'juscraper[captcha]'                                   # txtcaptcha: TRF6 e TJMG
 pip install -U 'juscraper[tls]'                                       # curl_cffi: TRF3 cpopg/cposg e TRF1 cposg
 pip install pyarrow                                                   # so para df.to_parquet(); nao vem nas dependencias base
@@ -26,7 +26,7 @@ Os extras tem nome de recurso desde a 0.7.0. Os antigos sairam, e o pip nao falh
 
 A chamada que precisa de um extra ausente levanta `ExtraAusenteError` (de `juscraper.core.exceptions`, subclasse de `ImportError`), com o comando de instalacao na mensagem.
 
-`[unreleased]` Na `main`, `auth_govbr()` nao pede mais extra nenhum (usa o Chrome, o Chromium ou o Edge da maquina), o STF so pede `navegador` nos downloads, em `listar_pecas` e quando o portal desafia a busca, e tres raspadores resolvem o captcha com o Chrome da maquina, sem extra, mas com janela (nao rodam no Colab nem em CI): `cjsg` do TJGO, `cpopg` do TJMS e `cjsg` do TSE.
+`[unreleased]` Na `main`, `auth_govbr()` nao pede mais extra nenhum (usa o Chrome, o Chromium ou o Edge da maquina), o STF pede `navegador` tambem nos downloads e em `listar_pecas`, e tres raspadores resolvem o captcha com o Chrome da maquina, sem extra, mas com janela (nao rodam no Colab nem em CI): `cjsg` do TJGO, `cpopg` do TJMS e `cjsg` do TSE.
 
 ## Factory function
 
@@ -83,13 +83,13 @@ Sem `verbose` nem `download_path`. O TJPE aceita `download_path` e `max_renovaco
 
 ```python
 stf = jus.scraper('stf',
-    waf_token=None,      # cookie aws-waf-token ja obtido; None = obtem via Playwright na 1a busca
+    waf_token=None,      # cookie aws-waf-token ja obtido; None = obtem via Playwright se o WAF desafiar
     verbose=0,
     sleep_time=1.0
 )
 ```
 
-Instanciar nao faz requisicao nem exige Playwright. Sem `waf_token` e sem o extra `navegador` instalado, a primeira chamada de `listar_decisoes`/`contar_decisoes` levanta `ExtraAusenteError`. Metodos e gotchas em `references/tribunais.md` §STF.
+A busca vai sem cookie; so quando o WAF desafia o scraper usa o Playwright (extra `navegador`), e sem ele levanta `ExtraAusenteError`. Metodos e gotchas em `references/tribunais.md` §STF.
 
 ### STM e TSE `[v0.6.0+]`
 
@@ -181,7 +181,7 @@ df = trf1.cpopg(
 )
 ```
 
-**Retorna:** `pd.DataFrame` com uma linha por processo. Colunas: `id_cnj`, `processo`, `classe`, `assunto`, `data_distribuicao`, `orgao_julgador`, `orgao_julgador_colegiado` (TRF1 e TRF3), `jurisdicao`, `endereco_orgao`, `polo_ativo`, `polo_passivo`, `outros_interessados` (TRF1 e TRF3), `movimentacoes`, `documentos`, `motivo_falha`. Com `download_pecas=True`, que exige `diretorio`, salva cada peca em `<diretorio>/<cnj>/<id>.pdf` no TRF1 e no TRF3 e em `<id>.html` no TRF5 e no TJPE, e acrescenta `pecas` (os caminhos) e `pecas_falhas`.
+**Retorna:** `pd.DataFrame` com uma linha por processo. Colunas: `id_cnj`, `processo`, `classe`, `assunto`, `data_distribuicao`, `orgao_julgador`, `orgao_julgador_colegiado` (TRF1 e TRF3), `jurisdicao`, `endereco_orgao`, `polo_ativo`, `polo_passivo`, `outros_interessados` (TRF1 e TRF3), `movimentacoes`, `documentos`, `motivo_falha`. Com `download_pecas=True`, passe tambem `diretorio`: sem ele, os arquivos vao para o `download_path` do construtor, que por padrao e uma pasta temporaria. Salva cada peca em `<diretorio>/<cnj>/<id>.pdf` no TRF1 e no TRF3 e em `<id>.html` no TRF5 e no TJPE, e acrescenta `pecas` (os caminhos) e `pecas_falhas`.
 
 **Diferenca para o eSAJ:** o eSAJ devolve `dict` com varios DataFrames; os TRFs e o TJPE, **um unico DataFrame**. **Processo que o portal nao acha** (inexistente ou em segredo de justica) volta, na 0.7.0, numa linha so com `id_cnj` e com `motivo_falha` vazio, igual ao do processo lido: confira `df['processo'].isna()`. `[unreleased]` Na `main`, sai com `nao_encontrado`. Falha individual nao interrompe o lote, menos o bloqueio anti-robo e o erro de disco, que encerram o lote e marcam as linhas seguintes com o mesmo motivo.
 
@@ -252,10 +252,10 @@ Nos demais eSAJ (TJAC, TJAL, TJAM, TJCE, TJMS), os mesmos parametros sem `fonte`
 df = tjrs.cjsg(
     pesquisa='dano moral',
     paginas=range(1, 4),
-    classe=None,                            # nome ou codigo do portal
-    assunto=None,                           # so o codigo do portal
-    orgao_julgador=None,                    # nome ou codigo
-    relator=None,                           # nome ou codigo
+    classe=None,                            # codigo do portal (coluna cod_classe_cnj)
+    assunto=None,                           # codigo do portal
+    orgao_julgador=None,                    # codigo do portal (coluna cod_org_julg)
+    relator=None,                           # codigo do portal (coluna cod_relator)
     data_julgamento_inicio=None,
     data_julgamento_fim=None,
     data_publicacao_inicio=None,
@@ -315,9 +315,9 @@ No eSAJ e no TRF3, `pesquisa` ja procura no documento inteiro, e `ementa` e um f
 
 ### Filtros pelo nome da opcao
 
-Filtros que recebem o nome de uma opcao do formulario (relator do TJMG e do TJRR, `relatores` do TJBA, `tipo` do TJPA) casam sem diferenca de acento, caixa e espacos. O nome que nao esta entre as opcoes levanta `ValueError` antes da busca, com os mais parecidos; o que casa com mais de uma opcao tambem. Nos filtros que aceitam lista, `None`, `[]` e `""` buscam sem o filtro, e um item vazio dentro da lista (comum em `df["coluna"].tolist()`) levanta `ValidationError`.
+Parte dos filtros que recebem o nome de uma opcao do formulario (os do TJMG, `relator` e `classe` do TJRR, `relatores` do TJBA, `relator` do TJPE, `tipo` e `origem` do TJPA, `orgao_julgador` do TRF3) casam sem diferenca de acento, caixa e espacos. O nome que nao esta entre as opcoes levanta `ValueError` antes da busca, com os mais parecidos; o que casa com mais de uma opcao tambem. Nos filtros que aceitam lista, `None`, `[]` e `""` buscam sem o filtro, e um item vazio dentro da lista (comum em `df["coluna"].tolist()`) levanta `ValidationError`.
 
-**Sem conferencia do nome:** `relator`, `orgao_julgador` e `classe` do TJMT e `relator` e `classe` do TRF3 vao ao portal como escritos. Um nome errado volta vazio, sem erro: copie o valor da coluna de uma busca anterior.
+**Sem conferencia do nome:** nos demais (TJES, TJPI, TJRN, TJRO, TJMT, STM, `relator` e `classe` do TJPA e do TRF3), o nome vai ao portal como escrito. Um nome errado volta vazio, sem erro: copie o valor da coluna de uma busca anterior. Alguns tribunais so aceitam codigo (TJRS, TJPB). A tabela completa esta em `references/tribunais.md` §"O que vale para todas as buscas".
 
 ### Buscas que o portal recusa
 
@@ -368,7 +368,7 @@ df = tjsp.cjpg(id_processo=cnj, paginas=range(1, 2))
 `count_only=True` `[v0.4.0+]` tambem funciona em `tjsp.cjpg` e `tjms.cjpg`:
 
 ```python
-n = tjsp.cjpg(pesquisa='fornecimento medicamento', assunto=10070, count_only=True)
+n = tjsp.cjpg(pesquisa='home care', assunto=[6688, 6715], count_only=True)   # medicamentos: rede publica e plano de saude
 ```
 
 **Retorna:** `pandas.DataFrame` com colunas: `id_processo`, `classe`, `assunto`, `relator` (era `magistrado` antes da 0.7.0), `comarca`, `foro`, `vara`, `data_disponibilizacao`, `decisao`, `cd_processo`, `cd_foro`, `cd_documento`, `nm_alias` (e `fonte`, no TJSP).

@@ -77,47 +77,47 @@ Scheffer 2018). Estrutura hierárquica com sub-ramos "Pública" e
   [  6724] * Doação e transplante de órgãos, tecidos ou partes
   [  9287] * Doença Rara
   [  6723] * Genética / Células Tronco
-  [  6719]   Mental
-  [  6684]   Pública                                   (agrupador)
-  [  6713]   Suplementar                               (agrupador)
-    [  6694] * Fornecimento de insumos
-    [  6688] * Fornecimento de medicamentos
+  [  6719]   Mental                                       (agrupador)
     [  6720] * Internação compulsória
     [  6721] * Internação involuntária
     [  6722] * Internação voluntária
-    [  6685]   Internação/Transferência Hospitalar     (agrupador)
-    [  6714]   Planos de saúde                         (agrupador)
-    [  6704]   Sistema Único de Saúde (SUS)            (agrupador)
-    [  6925] * Tratamento Domiciliar (Home Care)
-    [  6926] * Tratamento Domiciliar (Home Care)       (duplicata)
-    [  6698]   Tratamento médico-hospitalar            (agrupador)
-    [  6712] * Vigilância Sanitária e Epidemológica
+  [  6684]   Pública                                      (agrupador)
+    [  6694] * Fornecimento de insumos
       [  6696] * Cadeira de rodas / cadeira de banho / cama hospitalar
-      [  6700]   Cirurgia                              (agrupador)
-      [  6699] * Consulta
-      [  6711] * Controle Social e Conselhos de Saúde
-      [  6705] * Convênio médico com o SUS
       [  6695] * Curativos/Bandagem
-      [  6703] * Diálise/Hemodiálise
-      [  6706] * Financiamento do SUS
-      [  6718] * Fornecimento de insumos
-      [  6715] * Fornecimento de medicamentos
       [  6697] * Fraldas
-      [  6686] * Leito de enfermaria / leito oncológico
+    [  6688] * Fornecimento de medicamentos
       [  6693] * Oncológico
-      [  6716] * Reajuste contratual
-      [  6707] * Reajuste da tabela do SUS
-      [  6689]   Registrado na ANVISA                  (agrupador)
-      [  6708] * Repasse de verbas do SUS
-      [  6709] * Ressarcimento do SUS
-      [  6692] * Sem registro na ANVISA
-      [  6710] * Terceirização do SUS
-      [  6717] * Tratamento médico-hospitalar
-      [  6687] * Unidade de terapia intensiva (UTI) / unidade de cuidados intensivos (UCI)
-        [  6701] * Eletiva
+      [  6689]   Registrado na ANVISA                     (agrupador)
         [  6691] * Não padronizado
         [  6690] * Padronizado
+      [  6692] * Sem registro na ANVISA
+    [  6685]   Internação/Transferência Hospitalar        (agrupador)
+      [  6686] * Leito de enfermaria / leito oncológico
+      [  6687] * Unidade de terapia intensiva (UTI) / unidade de cuidados intensivos (UCI)
+    [  6704]   Sistema Único de Saúde (SUS)               (agrupador)
+      [  6711] * Controle Social e Conselhos de Saúde
+      [  6705] * Convênio médico com o SUS
+      [  6706] * Financiamento do SUS
+      [  6707] * Reajuste da tabela do SUS
+      [  6708] * Repasse de verbas do SUS
+      [  6709] * Ressarcimento do SUS
+      [  6710] * Terceirização do SUS
+    [  6925] * Tratamento Domiciliar (Home Care)
+    [  6698]   Tratamento médico-hospitalar               (agrupador)
+      [  6700]   Cirurgia                                 (agrupador)
+        [  6701] * Eletiva
         [  6702] * Urgência
+      [  6699] * Consulta
+      [  6703] * Diálise/Hemodiálise
+    [  6712] * Vigilância Sanitária e Epidemológica
+  [  6713]   Suplementar                                  (agrupador)
+    [  6714]   Planos de saúde                            (agrupador)
+      [  6718] * Fornecimento de insumos
+      [  6715] * Fornecimento de medicamentos
+      [  6716] * Reajuste contratual
+      [  6717] * Tratamento médico-hospitalar
+    [  6926] * Tratamento Domiciliar (Home Care)
 ```
 
 ### IMPORTANTE: a busca por assunto no TJSP NÃO é hierárquica
@@ -200,7 +200,7 @@ sem baixar as páginas:
 import juscraper as jus
 s = jus.scraper('tjsp')
 total = s.cjpg(
-    assunto=['6688'],                      # Fornecimento de medicamentos - Suplementar
+    assunto=['6715'],                      # Fornecimento de medicamentos - Suplementar (na Publica, 6688)
     data_julgamento_inicio='01/01/2022',
     data_julgamento_fim='31/01/2022',
     count_only=True,
@@ -215,8 +215,8 @@ específicos que não têm código dedicado:
 
 ```python
 # 1. Frame amostral via um ou mais códigos selectable
-#    (ex: todos os ramos de suplementar + fornecimento)
-df = s.cjpg(assunto=['6688', '6694', '6715'], paginas=None,
+#    (ex: Suplementar, planos de saude: medicamentos, insumos, tratamento, home care)
+df = s.cjpg(assunto=['6715', '6718', '6717', '6926'], paginas=None,
             data_julgamento_inicio='01/01/2022', data_julgamento_fim='31/12/2022')
 
 # 2. Filtro pós-coleta com regex no texto da decisão ('inteiro_teor' na main [unreleased])

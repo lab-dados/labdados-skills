@@ -96,7 +96,7 @@ abaixo valem trocando `pip install` por `uv add` (num projeto com `pyproject.tom
 - `pip install -U juscraper` (ou `uv add juscraper`); a skill esta alinhada a v0.7.0 e a `main` (ver `references/versao.md` da skill)
 - Para TJMG e TRF6 (captcha): `pip install 'juscraper[captcha]'`
 - Para TRF3 `cpopg`/`cposg` e TRF1 `cposg`: `pip install 'juscraper[tls]'`
-- Para STF: `pip install 'juscraper[navegador]'` e `playwright install chromium` (ou um cookie `waf_token` ja obtido)
+- Para STF, so se o portal desafiar a busca: `pip install 'juscraper[navegador]'` e `playwright install chromium` (ou um cookie `waf_token` ja obtido)
 - Para salvar em parquet: `pip install pyarrow`, que saiu das dependencias base na v0.4.0
 - Recursos marcados `[unreleased]` na skill: `pip install "git+https://github.com/jtrecenti/juscraper.git"`
 - Para Datajud: API key do CNJ (opcional — existe chave publica default)

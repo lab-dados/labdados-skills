@@ -1,9 +1,9 @@
 {
   "name": "juscraper",
-  "description": "Raspar dados judiciais brasileiros via biblioteca juscraper.",
+  "description": "Raspar dados judiciais brasileiros (33 tribunais: 24 estaduais + 6 TRFs + STF, STM e TSE; 6 agregadores nacionais: Datajud, JusBR, ComunicaCNJ, PDPJ, Falcao e CNJ) via biblioteca juscraper.",
   "author": { "name": "lab-dados", "url": "https://github.com/lab-dados" },
   "homepage": "https://github.com/lab-dados/labdados-skills/tree/main/plugins/juscraper",
   "repository": "https://github.com/lab-dados/labdados-skills",
   "license": "MIT",
-  "keywords": ["scraping", "tribunais", "cnj", "jurisprudencia"]
+  "keywords": ["scraping", "tribunais", "cnj", "jurisprudencia", "direito", "brasil", "trf", "stf", "pdpj", "comunica-cnj", "djen"]
 }

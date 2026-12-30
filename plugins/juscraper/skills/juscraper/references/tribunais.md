@@ -97,7 +97,7 @@ O resto da matriz esta na 0.7.0. Nela existem ainda os downloads no singular (`b
 | **TRF3** | API do PJe; `cjsg` no portal web.trf3 | `cpopg` `[v0.4.0+]` e `cposg` `[v0.6.0+]`, com o extra `tls`; `cjsg` `[v0.5.0+]` |
 | **TRF5** | PJe ConsultaPublica | `[v0.4.0+]` |
 | **TRF6** | eproc/SJMG + captcha textual | `[v0.4.0+]`, extra `captcha` |
-| **STF** | API do portal + AWS WAF | `[v0.4.0+]`, extra `navegador` ou `waf_token` |
+| **STF** | API do portal + AWS WAF | `[v0.4.0+]`; extra `navegador` ou `waf_token` so quando o portal desafia |
 | **STM** | Consulta Judicial Unificada da JMU (HTML), atras de WAF que recusa por IP; sessoes e pautas no eproc | `cjsg` `[v0.6.0+]`; o resto `[v0.7.0+]` |
 | **TSE** | Servicos REST do portal de jurisprudencia | inteiro teor e catalogos `[v0.6.0+]`; busca `[unreleased]`, com o Chrome da maquina |
 
@@ -121,7 +121,15 @@ Os metadados de processo dos tres continuam no Datajud. O **TJGO** nao tem scrap
 
 **Filtros de id em eSAJ aceitam `int | str | list[int|str]` `[v0.4.0+]`:** `tjsp.cjsg('...', classe=[417], assunto=[3607, 5885])`. Os ids saem de `listar_classes`, `listar_assuntos`, `listar_orgaos`, `listar_relatores`, `listar_comarcas` e, no `cjpg` de TJSP e TJMS, `listar_varas`.
 
-**Filtros pelo nome da opcao:** nos demais tribunais, `relator`, `classe` e `orgao_julgador` em geral recebem o nome, sem diferenca de acento e caixa, e o nome que nao existe levanta `ValueError` com os parecidos. Excecoes: `classe` e `assunto` do TJPE (codigo CNJ), `assunto` do TJRS e os do TJPB (id do portal ou nome), e `relator`/`orgao_julgador`/`classe` do TJMT e `relator`/`classe` do TRF3, que nao sao conferidos.
+**Filtros por nome, fora do eSAJ:** na 0.7.0, o nome so e conferido em parte dos tribunais. Onde nao e, um nome errado devolve zero resultados, sem erro: copie o valor da coluna de uma busca anterior e nao conclua que nao ha decisoes.
+
+| Na 0.7.0 | Tribunais e filtros |
+|---|---|
+| Nome conferido: acento e caixa nao importam, e o que nao existe levanta `ValueError` com os parecidos | TJMG (`orgao_julgador`, `relator`, `classe`, `assunto`); TJRR (`relator`, `classe`); TJBA (`relatores`); TJPE (`relator`); TJPA (`tipo`, `origem`); TRF3 (`orgao_julgador`, `sistema_interamericano`) |
+| Nome sem conferencia, na grafia do portal | TJES, TJPI, TJRN, TJMT e STM; TJPA (`relator`, `orgao_julgador_colegiado`, `classe`); TJRO (`relator`, `classe`); TRF3 (`relator`, `classe`) |
+| So codigo ou id do portal | TJRS (`classe`, `assunto`, `orgao_julgador`, `relator`); TJPB (`id_*`); TJRO (`orgao_julgador`, `orgao_julgador_colegiado`); TJBA (`orgaos`, `classe`); TJRJ (`orgao_codigo`, `magistrado_codigo`); TJRR (`orgao_julgador`, como `PRIMEIRA_TURMA_CIVEL`); TJPE (`classe` e `assunto`, codigo CNJ) |
+
+`[unreleased]` Na `main`, quase todos aceitam o nome e o conferem. Continuam sem conferencia os do TJMT e `relator` e `classe` do TRF3; so por codigo, `classe` e `assunto` do TJPE, `assunto` do TJRS e `id_classe` do TJPB.
 
 **Datas:** `'DD/MM/AAAA'`, `'DD-MM-AAAA'`, `'AAAA-MM-DD'`, `'AAAA/MM/DD'`, `datetime.date` ou `datetime.datetime`.
 
@@ -213,8 +221,8 @@ scraper.cjsg(
 tjrs.cjsg(
     pesquisa='...',
     paginas=range(1, 4),
-    classe=None, orgao_julgador=None, relator=None,   # nome, ou codigo do portal
-    assunto=None,                       # so o codigo do portal; um nome levanta erro
+    classe=None, orgao_julgador=None, relator=None,   # codigo do portal: colunas cod_classe_cnj, cod_org_julg, cod_relator
+    assunto=None,                       # codigo do portal; um nome levanta erro, aqui e nos tres acima
     data_julgamento_inicio=None, data_julgamento_fim=None,
     data_publicacao_inicio=None, data_publicacao_fim=None,
     tipo_processo=None,
@@ -222,7 +230,7 @@ tjrs.cjsg(
 )
 ```
 
-`[unreleased]` `buscar_em` e `numero_processo`. Com `buscar_em='inteiro_teor'`, o portal nao acha as decisoes do eproc, que comecam em 2019.
+`[unreleased]` `buscar_em` e `numero_processo`, e o nome em `classe`, `orgao_julgador` e `relator`. Com `buscar_em='inteiro_teor'`, o portal nao acha as decisoes do eproc, que comecam em 2019.
 
 ### TJPR
 
@@ -372,8 +380,8 @@ tjpb.cjsg(
     paginas=range(1, 4),
     numero_processo=None,
     id_classe=None,                     # id interno da classe no PJe
-    id_orgao_julgador=None,             # nome ou id
-    id_relator=None,                    # nome ou id
+    id_orgao_julgador=None,             # id interno do PJe (nome so na main [unreleased])
+    id_relator=None,                    # id interno do PJe (nome so na main [unreleased])
     id_origem='8,2',                    # '8' turmas recursais, '2' Pleno e camaras
     decisoes=False,                     # True = so as monocraticas
     data_julgamento_inicio=None, data_julgamento_fim=None,
@@ -669,14 +677,15 @@ df = trf6.cpopg(id_cnj='1000149-71.2024.4.06.3800')
 
 Raspa a busca de jurisprudencia do portal `jurisprudencia.stf.jus.br` (acordaos e decisoes monocraticas), com o mesmo corpo de requisicao que o site envia (jtrecenti/juscraper#345).
 
-**Instalacao e cookie do WAF:** o portal fica atras de um desafio JavaScript do AWS WAF. O scraper obtem o cookie `aws-waf-token` com Playwright na primeira busca e o renova quando o WAF volta a desafiar; as buscas seguem em `requests`.
+**Instalacao e cookie do WAF:** o portal fica atras de um AWS WAF, que pode responder com um desafio JavaScript. Na 0.7.0, a busca vai sem cookie, e so quando o WAF desafia o scraper obtem o `aws-waf-token` com Playwright. Segundo o codigo do juscraper, desde novembro de 2026 o portal responde sem desafio: tente antes de instalar o extra.
 
 ```bash
+# so se a busca levantar ExtraAusenteError
 pip install -U 'juscraper[navegador]'
 playwright install chromium
 ```
 
-Alternativa sem Playwright: passar um cookie ja obtido no navegador em `jus.scraper('stf', waf_token='...')`. Instanciar o scraper nao exige nenhum dos dois; sem ambos, a primeira chamada de `listar_decisoes`/`contar_decisoes` levanta `ExtraAusenteError`.
+Alternativa sem Playwright: passar um cookie ja obtido no navegador em `jus.scraper('stf', waf_token='...')`. Sem o extra e sem cookie, `listar_decisoes`/`contar_decisoes` levantam `ExtraAusenteError` se o WAF desafiar.
 
 ```python
 stf = jus.scraper('stf', waf_token=None, sleep_time=1.0)
@@ -854,4 +863,4 @@ Convencao da skill: cada tribunal pode ter sua propria reference a medida que es
 
 14. **Os nomes de coluna mudam entre a 0.7.0 e a `main`** — ver `references/api.md` §"O que muda na `main`". Ao integrar com `dataframeit` (`text_column=...`), conferir o DataFrame retornado.
 
-15. **Busca vazia nem sempre quer dizer que nao ha decisao:** pode ser termo procurado so na ementa (`buscar_em`), decisao que esta no eproc (`fonte`, no TJSP) ou nome de filtro que o portal nao conhece (TJMT, TRF3).
+15. **Busca vazia nem sempre quer dizer que nao ha decisao:** pode ser termo procurado so na ementa (`buscar_em`), decisao que esta no eproc (`fonte`, no TJSP) ou nome de filtro que o portal nao conhece e que a 0.7.0 nao confere (ver a tabela em §"O que vale para todas as buscas").

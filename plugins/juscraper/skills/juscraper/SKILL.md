@@ -36,7 +36,7 @@ Verifique se `juscraper` esta instalado:
 | Necessidade | Comando |
 |---|---|
 | Tudo que esta no PyPI (default, recomendado) | `pip install -U juscraper` |
-| STF, login gov.br do JusBR e do PDPJ com `auth_govbr()`, e TJPE `cpopg` quando o portal desafia (Playwright) | `pip install 'juscraper[navegador]'` e depois `playwright install chromium` |
+| Login gov.br do JusBR e do PDPJ com `auth_govbr()`; STF e TJPE `cpopg` so quando o portal desafia (Playwright) | `pip install 'juscraper[navegador]'` e depois `playwright install chromium` |
 | TJMG e TRF6 (captcha automatico via `txtcaptcha`) | `pip install 'juscraper[captcha]'` |
 | TRF3 `cpopg`/`cposg` e TRF1 `cposg` (`curl_cffi`) | `pip install 'juscraper[tls]'` |
 | Salvar em parquet (`df.to_parquet`) | `pip install pyarrow` (nao vem nas dependencias base) |
@@ -49,7 +49,7 @@ Prefira o [uv](https://docs.astral.sh/uv/): `uv add juscraper` num projeto com `
 ### 2. Autenticacao (condicional)
 
 - **Tribunais estaduais e TRFs:** Nenhuma autenticacao necessaria. TJMG e TRF6 tem captcha textual, que o scraper resolve via `txtcaptcha` (extra `captcha`). O `cpopg` do TJPE fica atras de um AWS WAF que desafia de forma intermitente: sem o Playwright (extra `navegador`), funciona enquanto o WAF nao desafia. `[unreleased]`: TJGO e TSE (`cjsg`) e TJMS (`cpopg`) abrem o Chrome da maquina para o captcha, com janela; nao rodam no Colab nem em CI.
-- **STF:** sem login, mas o portal fica atras de um desafio JavaScript do AWS WAF. O scraper obtem o cookie `aws-waf-token` com Playwright na primeira busca (extra `navegador` + `playwright install chromium`) ou usa um cookie ja obtido em `jus.scraper('stf', waf_token=...)`. Sem nenhum dos dois, a primeira busca levanta `ExtraAusenteError`.
+- **STF:** sem login. O portal fica atras de um AWS WAF que pode desafiar: tente a busca direto, sem extra. Se ela levantar `ExtraAusenteError`, instale o extra `navegador` (+ `playwright install chromium`) ou passe um cookie `aws-waf-token` ja obtido em `jus.scraper('stf', waf_token=...)`.
 - **Datajud:** Tem API key publica embutida. Funciona sem configuracao, ate o CNJ trocar a chave (`CredencialRecusadaError`): atualize o juscraper ou passe `api_key=`.
 - **ComunicaCNJ:** API publica, sem autenticacao.
 - **JusBR e PDPJ:** autenticacao obrigatoria, com o mesmo token (JWT do SSO do PJe, login
@@ -80,7 +80,7 @@ Prefira o [uv](https://docs.astral.sh/uv/): `uv add juscraper` num projeto com `
 | Baixar o PDF das decisoes encontradas na busca | `baixar_acordaos(tabela, pasta)`, `baixar_sentencas(tabela, pasta)`, `baixar_inteiros_teores(...)` | Ver `references/api.md` §"Baixar o inteiro teor" |
 | Decisoes do TSE ou de um TRE | `baixar_inteiros_teores(codigos)`, com os codigos em maos; busca com `cjsg(pesquisa)` `[unreleased]` | TSE |
 | Recursos e cumprimentos de sentenca de um processo | `vinculos(processos)` ou `jus.vinculos(processos)` `[unreleased]` | Ver `references/varios-tribunais.md` |
-| Dados de processo por numero CNJ (1o grau, federal) | `cpopg(id_cnj)` | TRF1, TRF3, TRF5, TRF6 |
+| Dados de processo por numero CNJ (1o grau, federal) | `cpopg(id_cnj)` | TRF1, TRF5, TRF6; TRF3 bloqueado pelo portal desde 15/11/2026 (use JusBR, PDPJ ou Datajud) |
 | Dados de processo por numero CNJ (2o grau) | `cposg(id_cnj)` | TJSP; TJMG (aceita CNJ ou o numero TJMG do `cjsg`); TRF3 `[v0.6.0+]`; TRF1 `[v0.7.0+]`; os demais eSAJ `[unreleased]` |
 | Listar/contar processos em qualquer tribunal | `listar_processos()` / `contar_processos()` | Datajud (40+ tribunais) |
 | Baixar texto de documentos/pecas | `download_documents()`; `cpopg(download_pecas=True, diretorio=...)` | JusBR e PDPJ; TRF1, TRF3, TRF5, TJPE e eSAJ com `cpopg` |
@@ -93,7 +93,7 @@ Prefira o [uv](https://docs.astral.sh/uv/): `uv add juscraper` num projeto com `
 ### Passo 2: Qual tribunal?
 
 - Se o usuario especificou um **tribunal estadual** com scraper (ver a lista abaixo; o **TJMG** requer o extra `captcha`) → use o scraper direto. O **TJGO** so existe na `main` `[unreleased]`.
-- Se o usuario especificou um **tribunal federal** → `cpopg` direto em TRF1, TRF3, TRF5 e TRF6, ou o Datajud para metadados. Jurisprudencia: `cjsg` no TRF3; no TRF2 e no TRF4, `[unreleased]`. Para baixar pecas junto com `cpopg`, isso existe em TRF1/TRF3/TRF5 (`download_pecas=True`, `diretorio=...`), nao em TRF6.
+- Se o usuario especificou um **tribunal federal** → `cpopg` direto em TRF1, TRF5 e TRF6, ou o Datajud para metadados. O `cpopg` do TRF3 existe, mas, segundo a documentacao do juscraper, o portal o bloqueia desde 15/11/2026, e toda linha sai `bloqueio_anti_bot`: para o 1o grau da 3a Regiao, use JusBR ou PDPJ. Jurisprudencia: `cjsg` no TRF3; no TRF2 e no TRF4, `[unreleased]`. Para baixar pecas junto com `cpopg`, isso existe em TRF1/TRF3/TRF5 (`download_pecas=True`, `diretorio=...`), nao em TRF6.
 - Se o usuario pediu **jurisprudencia do STF** → use o scraper `stf` (`listar_decisoes`/`contar_decisoes`). O Datajud tem o alias do STF, mas so devolve metadados de processos, sem ementa nem texto da decisao.
 - Se o usuario pediu **jurisprudencia do STM** → use o scraper `stm` (`cjsg`). O portal recusa IP de datacenter fora do Brasil (`BotChallengeBlockedError`); ver `references/tribunais.md` §STM.
 - Se o usuario pediu **jurisprudencia do TSE ou de um TRE** → na 0.7.0, o juscraper **nao busca** (`cjsg` levanta `NotImplementedError`): o scraper `tse` so baixa o PDF do inteiro teor de decisoes cujo codigo o usuario ja tem. A busca (`cjsg`) existe na `main` `[unreleased]` e abre o Chrome da maquina. Ver `references/tribunais.md` §TSE. Para metadados de processos eleitorais, use o Datajud.
@@ -228,7 +228,7 @@ assunto** sobre busca por palavra-chave textual. Justificativa:
 
 | Estrategia | Quando usar | Exemplo |
 |---|---|---|
-| Busca por assunto | Tema generico com codigo especifico disponivel | "direito a saude" → filtrar por codigo do assunto "Saude" (ex: 10070 no TJSP) |
+| Busca por assunto | Tema generico com codigo especifico disponivel | "direito a saude" → filtrar pelos codigos de assunto do ramo (no TJSP, 6688 = medicamentos na rede publica, 6715 = medicamentos por plano de saude) |
 | Busca textual | Conceito sem codigo de assunto; refinamento dentro de frame ja filtrado | termos tecnicos, nomes de leis, citacao de precedente |
 | Combinacao (assunto + texto) | Recomendado — filtrar por assunto e refinar por texto | `assunto=<codigo> AND pesquisa="fornecimento medicamento"` |
 
@@ -337,7 +337,7 @@ Utilitarios para manipulacao: `from juscraper.utils.cnj import clean_cnj, split_
 | Busca por nome de parte / OAB | Nao | Nao | Nao | Nao | Sim (`pesquisa`) |
 | Comunicacoes / DJe | Nao | Nao | Nao | Sim (`listar_comunicacoes`) | Nao |
 | Contagem rapida | eSAJ (`count_only=True`) e STF (`contar_decisoes`) | Sim (`contar_processos`) | Nao | Nao | Sim (`contar`) |
-| Autenticacao | Nenhuma (STF: cookie do WAF obtido via Playwright ou `waf_token`) | Nenhuma (key publica) | Obrigatoria (JWT do SSO do PJe) | Nenhuma | Obrigatoria (o mesmo JWT do JusBR) |
+| Autenticacao | Nenhuma | Nenhuma (key publica) | Obrigatoria (JWT do SSO do PJe) | Nenhuma | Obrigatoria (o mesmo JWT do JusBR) |
 
 Priorize sempre os scrapers diretos quando o tribunal estiver disponivel — eles fornecem
 dados mais ricos (ementas completas, filtros especificos) do que os agregadores. Os
